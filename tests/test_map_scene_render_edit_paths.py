@@ -40,7 +40,7 @@ def test_scene_default_state_and_paintable_content(synthetic_client_assets, monk
     try:
         assert scene.current_floor == 7
         assert scene.active_tool() == "brush"
-        assert scene.render_option("show_ground") is False or isinstance(scene.render_option("show_ground"), bool)
+        assert scene.render_option("show_ground") is False
         assert tile_has_paintable_content(TileStack(TileCoord(1, 1, 7), ground_id=100))
         assert not tile_has_paintable_content(TileStack(TileCoord(1, 1, 7)))
     finally:
