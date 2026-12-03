@@ -101,6 +101,7 @@ def _write_synthetic_pack(root: Path) -> Path:
     appearances = [
         (1, 100, (1,), {}),
         (1, 200, (2,), {}),
+        (1, 4599, (18,), {}),
         (1, 946, (10, 11, 12, 13), {"animated": True}),
         (1, 1082, (14,), {}),
         (1, 1755, (15,), {"bottom": True}),
