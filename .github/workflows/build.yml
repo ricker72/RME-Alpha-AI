@@ -98,8 +98,8 @@ jobs:
         run: |
           if (!(Test-Path 'dist/RME_Alpha_AI/RME_Alpha_AI.exe')) { throw 'Windows executable missing' }
           if (!(Test-Path 'dist/RME_Alpha_AI/_internal')) { throw 'Windows _internal directory missing' }
-          & 'dist/RME_Alpha_AI/RME_Alpha_AI.exe' --self-test
-          if ($LASTEXITCODE -ne 0) { throw 'Windows packaged self-test failed' }
+          $selfTest = Start-Process -FilePath 'dist/RME_Alpha_AI/RME_Alpha_AI.exe' -ArgumentList '--self-test' -Wait -PassThru
+          if ($selfTest.ExitCode -ne 0) { throw "Windows packaged self-test failed (exit code $($selfTest.ExitCode))" }
 
       - name: Verify Linux package and imports
         if: runner.os == 'Linux'
