@@ -5,8 +5,23 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from types import SimpleNamespace
+import xml.etree.ElementTree as ET
 
-from PySide6.QtWidgets import QApplication, QGraphicsScene
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QGraphicsScene, QListWidget
+
+from panels.rme_palette_dock import (
+    RME_PALETTE_NAMES,
+    RmePaletteDock,
+    _sanitize_zone_import,
+    format_palette_label,
+    is_new_items_tileset,
+)
+from workspace_core.editor.palette_models import (
+    ALL_RAW_TILESET_ID,
+    PaletteEntry,
+    TilesetDefinition,
+)
 
 from viewport.map_view import MapView
 from widgets.brush_state import BrushState
@@ -288,3 +303,273 @@ def test_map_view_move_paste_transform_delete_delegation():
         assert view.cut_selection().ok
     finally:
         view.deleteLater()
+
+
+class _DockMetadata:
+    def __init__(self):
+        self.records = {
+            "towns": [
+                {"id": 1, "town_id": 1, "name": "Thais"},
+                {"id": 2, "town_id": 2, "name": "Venore"},
+            ],
+            "houses": [
+                {"id": 10, "town_id": 1, "name": "Temple House"},
+                {"id": 11, "town_id": 2, "name": "Depot House"},
+            ],
+            "zones": [{"id": 20, "name": "Central", "x": 10, "y": 11, "z": 7}],
+        }
+
+    def list_records(self, kind):
+        return [dict(value) for value in self.records.get(kind, ())]
+
+    def upsert_record(self, kind, value):
+        record = dict(value)
+        record.setdefault("id", max((row["id"] for row in self.records.get(kind, ())), default=0) + 1)
+        rows = self.records.setdefault(kind, [])
+        rows[:] = [row for row in rows if row.get("id") != record["id"]]
+        rows.append(record)
+        return SimpleNamespace(ok=True, payload=dict(record), message="saved")
+
+    def delete_record(self, kind, record_id):
+        rows = self.records.setdefault(kind, [])
+        before = len(rows)
+        rows[:] = [row for row in rows if row.get("id") != int(record_id)]
+        return SimpleNamespace(ok=len(rows) < before, payload=None, message="deleted")
+
+
+class _DockTilesetManager:
+    def tilesets_for_category(self, category):
+        ident = ALL_RAW_TILESET_ID if category == "raw" else f"{category}:fixture"
+        return [TilesetDefinition(ident, f"{category.title()} Fixture", category, 0)]
+
+
+class _DockPaletteManager:
+    def __init__(self):
+        self.category = None
+        self.tileset = None
+        self.selected = []
+
+    def select_category(self, category):
+        self.category = category
+        self.tileset = None
+
+    def select_tileset(self, tileset):
+        self.tileset = tileset
+
+    def sprite_grid(self):
+        if self.category is None or self.tileset is None:
+            return []
+        category = self.category.id
+        brush_type = "ground" if category == "terrain" else "item"
+        return [
+            PaletteEntry(
+                id=f"{category}-entry-{index}",
+                name=f"{category.title()} Entry {index}",
+                category=category,
+                tileset=self.tileset.id,
+                brush_type=brush_type,
+                sprite=SpriteEntry("100", f"{category} sprite {index}", self.tileset.id),
+                tooltip=f"fixture {index}",
+            )
+            for index in range(35)
+        ]
+
+    def select_brush(self, brush_id, entry=None):
+        self.selected.append((brush_id, entry))
+        return None
+
+
+class _DockServices:
+    def __init__(self):
+        self.metadata = _DockMetadata()
+        self.editor = SimpleNamespace(
+            tileset_manager=_DockTilesetManager(),
+            palette_manager=_DockPaletteManager(),
+            viewport_controller=SimpleNamespace(
+                state=SimpleNamespace(visible_bounds=(0, 0, 64, 64))
+            ),
+        )
+        self._waypoints = [{"id": 30, "x": 12, "y": 13, "z": 7, "name": "Temple"}]
+
+    def get_all_waypoints(self):
+        return [dict(value) for value in self._waypoints]
+
+    def update_waypoint(self, waypoint_id, **changes):
+        for value in self._waypoints:
+            if value["id"] == int(waypoint_id):
+                value.update(changes)
+                return SimpleNamespace(ok=True, payload=dict(value))
+        return SimpleNamespace(ok=False, payload=None)
+
+    def remove_waypoint(self, waypoint_id):
+        before = len(self._waypoints)
+        self._waypoints = [value for value in self._waypoints if value["id"] != int(waypoint_id)]
+        return SimpleNamespace(ok=len(self._waypoints) < before)
+
+    def get_creature_catalog(self, kind):
+        entry = SimpleNamespace(
+            name="Cave Rat" if kind == "monster" else "Town Guard",
+            resolved=True,
+            source_kind="fixture",
+            source_path="fixture-creatures.xml",
+        )
+        return SimpleNamespace(entries=lambda requested: [entry] if requested == kind else [], diagnostics=())
+
+
+def test_palette_dock_lazy_pages_catalog_navigation_and_semantic_brushes():
+    _app()
+    services = _DockServices()
+    brush = BrushState()
+    dock = RmePaletteDock(services, brush)
+    try:
+        assert dock.palette_names() == RME_PALETTE_NAMES
+        assert dock.terrain_category_names() == ("Terrain Fixture",)
+        assert set(dock._palette_page_placeholders) == set(RME_PALETTE_NAMES[1:])
+
+        dock.select_palette("Item Palette")
+        controls = dock._catalog_controls["Item Palette"]
+        assert len(controls["entries"]) == 35
+        assert controls["grid"].count() == 30
+        dock._set_catalog_view("Item Palette", True)
+        assert controls["view"] == "list"
+        assert controls["grid"].viewMode() == QListWidget.ListMode
+        dock._set_catalog_page("Item Palette", 1)
+        assert controls["page"] == 1
+        assert controls["grid"].count() == 5
+        dock._change_catalog_page("Item Palette", -1)
+        assert controls["page"] == 0
+        dock._set_catalog_view("Item Palette", False)
+        assert controls["grid"].viewMode() == QListWidget.IconMode
+        dock._render_next_icon()
+        dock._select_catalog_item("Item Palette", controls["grid"].item(0))
+        assert services.editor.palette_manager.selected
+        assert brush.to_brush_data().tile_id == 100
+
+        raw_entry = PaletteEntry(
+            id="raw-fixture-entry", name="Raw Fixture", category="raw",
+            tileset=ALL_RAW_TILESET_ID, brush_type="raw",
+            sprite=SpriteEntry("100", "Raw Fixture", ALL_RAW_TILESET_ID),
+        )
+        assert dock.select_raw_entry(raw_entry)
+        assert dock._current_palette == "RAW Palette"
+        assert dock._catalog_controls["RAW Palette"]["view"] == "list"
+        assert dock.select_ground_entry(
+            PaletteEntry(
+                id="ground-entry", name="Ground", category="terrain",
+                tileset="terrain:fixture", brush_type="ground",
+                sprite=SpriteEntry("100", "Ground", "terrain:fixture"),
+            )
+        )
+        assert dock.select_material_entry(
+            PaletteEntry(
+                id="doodad-entry", name="Doodad", category="doodad",
+                tileset="doodad:fixture", brush_type="doodad",
+                sprite=SpriteEntry("100", "Doodad", "doodad:fixture"),
+            )
+        )
+        assert dock._current_palette == "Doodad Palette"
+        assert dock.select_material_entry(
+            SimpleNamespace(
+                id="fallback-entry", name="Fallback", category="other",
+                tileset="terrain:fixture", brush_type="unknown",
+                sprite=SpriteEntry("100", "Fallback", "terrain:fixture"),
+            )
+        )
+        assert dock._show_catalog_entry("not-a-page", raw_entry) is False
+        assert dock._show_catalog_entry("Item Palette", None) is False
+
+        dock._set_tool("eraser")
+        assert brush.brush_type == "eraser"
+        dock._set_semantic_brush("zone")
+        assert brush.brush_type == "zone"
+        dock._set_shape("Circle")
+        dock._set_brush_size(5)
+        dock.thickness_enabled.setChecked(True)
+        dock.thickness_slider.setValue(6)
+        assert brush.placement_mode == "circle"
+        assert brush.brush_size == 5
+        assert brush.to_brush_data().randomize is True
+
+        dock.select_palette("House Palette")
+        dock.house_town_combo.setCurrentIndex(dock.house_town_combo.findData(1))
+        assert dock.house_list.count() == 1
+        dock.house_list.setCurrentRow(0)
+        dock._set_semantic_brush("house")
+        assert brush.brush_type == "house"
+        dock._remove_house()
+        assert len(services.metadata.list_records("houses")) == 1
+
+        dock.select_palette("Waypoint Palette")
+        assert dock.waypoint_list.count() == 1
+        waypoint_item = dock.waypoint_list.item(0)
+        waypoint_item.setText("Depot")
+        dock._rename_waypoint(waypoint_item)
+        assert services._waypoints[0]["name"] == "Depot"
+        dock._select_waypoint(waypoint_item)
+        assert brush.brush_type == "waypoint"
+        dock._remove_waypoint()
+        assert dock.waypoint_list.count() == 0
+
+        dock.select_palette("Zone Palette")
+        assert dock.zone_list.count() == 1
+        zone_item = dock.zone_list.item(0)
+        zone_item.setText("North Gate")
+        dock._rename_zone(zone_item)
+        assert services.metadata.list_records("zones")[0]["name"] == "North Gate"
+        dock._remove_zone()
+        assert dock.zone_list.count() == 0
+
+        dock.select_palette("Monster Palette")
+        monster_controls = dock._catalog_controls["Monster Palette"]
+        assert monster_controls["list"].count() == 1
+        monster_item = monster_controls["list"].item(0)
+        monster_controls["list"].setCurrentItem(monster_item)
+        dock._select_creature("Monster Palette", monster_item)
+        assert brush.brush_type == "monster"
+        monster_controls["time"].setValue(45)
+        monster_controls["size"].setValue(3)
+        monster_controls["spawn"].click()
+        assert brush.brush_type == "spawn-monster"
+        assert "time=45" in brush.to_brush_data().variation
+
+        dock.select_palette("Npc Palette")
+        npc_controls = dock._catalog_controls["Npc Palette"]
+        npc_item = npc_controls["list"].item(0)
+        npc_controls["list"].setCurrentItem(npc_item)
+        dock._select_creature("Npc Palette", npc_item)
+        npc_controls["entity"].click()
+        assert brush.brush_type == "npc"
+        dock.refresh_document_state()
+        assert dock._entry_item_key(raw_entry) is None
+    finally:
+        dock._icon_timer.stop()
+        dock._anim_timer.stop()
+        dock.close()
+        dock.deleteLater()
+
+
+def test_palette_display_and_zone_import_helpers_fail_closed():
+    from panels.rme_palette_dock import (
+        _modern_brush_icon,
+        format_palette_label,
+        item_display_name,
+    )
+
+    assert format_palette_label(None, " Ground ") == "Ground"
+    assert format_palette_label(100, "Grass") == "100 - Grass"
+    assert format_palette_label(101, "") == "101"
+    assert item_display_name(None, " fallback ") == "fallback"
+    assert _modern_brush_icon("missing-test-icon").isNull()
+    assert is_new_items_tileset(TilesetDefinition("raw:new-items", "New Items", "raw"))
+    assert is_new_items_tileset(TilesetDefinition("items:new-weapons", "Weapons", "items"))
+    assert not is_new_items_tileset(TilesetDefinition("raw:all-items", "All Items", "raw"))
+
+    valid = _sanitize_zone_import(ET.fromstring(
+        '<zone id="2" name="Central"><position x="10" y="12" z="7"/></zone>'
+    ))
+    assert valid == {"id": 2, "name": "Central", "x": 10, "y": 12, "z": 7}
+    assert _sanitize_zone_import(ET.fromstring('<zone id="-1" name="Invalid"/>')) is None
+    assert _sanitize_zone_import(ET.fromstring('<zone name=" "/>')) is None
+    assert _sanitize_zone_import(ET.fromstring(
+        '<zone name="Out"><position x="9999" y="0" z="7"/></zone>'
+    )) is None
