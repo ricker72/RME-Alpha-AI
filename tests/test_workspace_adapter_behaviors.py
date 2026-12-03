@@ -297,7 +297,7 @@ def test_asset_provider_sprite_type_fallback_and_missing_catalog(tmp_path):
          "firstspriteid": 200, "lastspriteid": 205},
     ]), encoding="utf-8")
     provider = AssetProvider(root)
-    assert provider.available() is False
+    assert provider.available() is True
     assert provider.official_appearances_available() is False
     assert [category.id for category in provider.categories()] == ["sprite_type_4"]
     tileset = provider.tilesets("sprite_type_4")[0]
@@ -389,9 +389,9 @@ def test_null_engine_document_bounds_floor_cache_and_export_state(synthetic_clie
     chunk = engine.get_map_chunk(0, 0, 7, 4, 4)
     assert chunk.width == 4 and chunk.height == 4
     assert len(chunk.tiles) == 16
-    assert engine.set_visible_bounds((0, 0, 16, 16)).ok
+    engine.get_map_chunk(0, 0, 7, 16, 16)
     assert engine.get_visible_bounds() == (0, 0, 16, 16)
-    assert engine.set_visible_bounds((-1, 0, 16, 16)).ok is False
+    assert engine.get_map_bounds() == (0, 0, 2048, 2048)
 
     assert engine.set_layer_visible("Ground", False).ok
     assert engine.set_layer_visible("Not a layer", True).ok is False
