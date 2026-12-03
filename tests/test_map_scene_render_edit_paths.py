@@ -26,13 +26,18 @@ def _scene(monkeypatch, asset_root, *, services=True):
     engine.get_item_type_catalog = lambda: None
     workspace = WorkspaceServices(engine) if services else None
     brush = BrushState()
-    # These interaction tests validate painting/overlays, not background OTBM
-    # extraction. The Null engine has no OTBM source, so do not start a worker
-    # thread that cannot be given a real extraction job.
+    calls = {"render": 0, "light": 0}
+
+    # MapScene schedules an initial render via QTimer.singleShot from its
+    # constructor. Replace the class method before construction so the queued
+    # callback also takes the deterministic test path and cannot start an
+    # OTBM ChunkExtractor for this Null engine.
+    def _render_stub(_scene, bounds=None):
+        calls["render"] += 1
+
+    monkeypatch.setattr(MapScene, "render_visible_chunks", _render_stub)
     monkeypatch.setattr(MapScene, "_ensure_chunk_extractor", lambda self: None)
     scene = MapScene(engine, brush, services=workspace)
-    calls = {"render": 0, "light": 0}
-    scene.render_visible_chunks = lambda bounds=None: calls.__setitem__("render", calls["render"] + 1)
     scene.refresh_light_overlay = lambda *args, **kwargs: calls.__setitem__("light", calls["light"] + 1)
     scene._update_client_box = lambda: None
     scene._render_ai_diff_overlay = lambda: None
