@@ -105,3 +105,64 @@ def test_animated_fixture_exposes_palette_frames_and_diagnostics(synthetic_clien
     assert renderer.icon_frames_for_item(None) == ()
     assert renderer.icon_frames_for_item("not-an-id") == ()
     assert renderer.diagnostics() is not None
+def test_render_context_overlay_and_transparency_branches(synthetic_client_assets):
+    from workspace_core.interfaces import TileCoord, TileStack
+    renderer = _renderer(synthetic_client_assets)
+    tile = TileStack(
+        TileCoord(6, 6, 7), ground_id=100,
+        items=({"id": 200},), walkable=False,
+    )
+    context = RenderContext(
+        show_grid=True,
+        show_selection=True,
+        show_validation_overlay=True,
+        show_walkability_overlay=True,
+        highlight_items=True,
+        transparent_items=True,
+    )
+    result = renderer.render(tile, context)
+    assert result.pixmap is not None
+    assert not result.pixmap.isNull()
+    assert result.debug_info["draw_commands"] >= 2
+
+    strength = renderer.render(
+        TileStack(TileCoord(7, 7, 7), ground_id=2112),
+        RenderContext(show_light_strength=True),
+    )
+    assert strength.pixmap is not None
+    assert not strength.pixmap.isNull()
+
+
+def test_renderer_filtering_empty_context_and_dict_tile_inputs(synthetic_client_assets):
+    renderer = _renderer(synthetic_client_assets)
+    filtered = renderer.render(
+        {"x": 1, "y": 2, "z": 7, "item_id": 100},
+        RenderContext(show_only_modified=True),
+    )
+    assert filtered.pixmap is None
+    assert filtered.debug_info["filtered"] == "unmodified"
+
+    rendered = renderer.render(
+        {"x": 1, "y": 2, "z": 7, "item_id": 100, "items": [{"id": 200}]},
+        RenderContext(show_grid=True, show_selection=True),
+    )
+    assert rendered.pixmap is not None
+    assert rendered.stack_height == 1
+    assert renderer.render(
+        {"x": 3, "y": 3, "z": 7, "item_id": 0},
+    ).pixmap is None
+
+
+def test_renderer_visibility_fallback_creature_spawn_markers(synthetic_client_assets):
+    from workspace_core.interfaces import TileCoord, TileStack
+    renderer = _renderer(synthetic_client_assets)
+    monster = TileStack(
+        TileCoord(8, 8, 7), creature={"kind": "monster", "name": "unresolved"},
+    )
+    npc = TileStack(
+        TileCoord(9, 9, 7), creature={"kind": "npc", "name": "unresolved"},
+    )
+    assert renderer.render(monster, RenderContext(show_monsters=True)).pixmap is not None
+    assert renderer.render(monster, RenderContext(show_monsters=False)).pixmap is None
+    assert renderer.render(npc, RenderContext(show_npcs=True)).pixmap is not None
+    assert renderer.render(npc, RenderContext(show_npcs=False)).pixmap is None
