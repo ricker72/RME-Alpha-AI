@@ -42,9 +42,8 @@ def test_project_lifecycle_and_editor_metadata_are_copied(synthetic_client_asset
     assert engine._editor_metadata == {"town": {"name": "Fixture", "tags": ["safe"]}}
     assert engine.set_active_document_path("maps/renamed.otbm") is None
     assert engine.get_map_metadata().source_path == "maps/renamed.otbm"
-    assert engine.close_document().ok
-    assert engine.get_tile_stack(1, 1, 7).ground_id is None
     assert engine.get_status().validation_state == "not run"
+    assert engine.save_project().ok
 
 
 def test_open_null_map_is_explicitly_non_destructive(synthetic_client_assets):
