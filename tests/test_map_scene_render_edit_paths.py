@@ -378,9 +378,65 @@ def test_real_map_scene_renders_chunks_progressively_and_rebuilds_caches(
         assert stats["renderer"]["render_count"] >= 1
         assert isinstance(scene.render_diagnostics(), tuple)
 
+        old_renderer = scene._tile_renderer
+        # Queue a real sheet decode so the previous renderer owns a live
+        # AsyncSheetLoader/QThread while the catalog is being reloaded.
+        old_renderer.sprite_resolver.prefetch_async((5987,))
+        old_loader = old_renderer.sprite_decoder._loader
+        assert old_loader is not None
+        assert old_loader._thread.isRunning()
+
         assert scene.reload_render_catalog() is True
+        assert scene._tile_renderer is not old_renderer
+        assert not old_loader._thread.isRunning()
         scene.clear_render_caches()
         assert scene._pixmap_items == {}
         assert scene._chunk_cache == {}
+    finally:
+        scene.shutdown()
+
+
+
+def test_reload_render_catalog_keeps_previous_renderer_when_cleanup_fails(
+    synthetic_client_assets, monkeypatch,
+):
+    import pytest
+
+    engine, services, brush, scene, calls = _scene(monkeypatch, synthetic_client_assets)
+    previous_renderer = scene._tile_renderer
+
+    def fail_cleanup():
+        raise RuntimeError("simulated worker shutdown failure")
+
+    try:
+        with monkeypatch.context() as scoped:
+            scoped.setattr(previous_renderer, "clear_caches", fail_cleanup)
+            with pytest.raises(RuntimeError, match="keeping it active"):
+                scene.reload_render_catalog()
+            assert scene._tile_renderer is previous_renderer
+    finally:
+        scene.shutdown()
+
+
+def test_shutdown_stops_all_scene_timers_and_is_idempotent(
+    synthetic_client_assets, monkeypatch,
+):
+    engine, services, brush, scene, calls = _scene(monkeypatch, synthetic_client_assets)
+    timers = (
+        scene._animation_timer,
+        scene._prefetch_timer,
+        scene._overlay_timer,
+        scene._progressive_render_timer,
+    )
+    try:
+        for timer in timers:
+            timer.start()
+        assert all(timer.isActive() for timer in timers)
+
+        scene.shutdown()
+
+        assert all(not timer.isActive() for timer in timers)
+        scene.shutdown()
+        assert all(not timer.isActive() for timer in timers)
     finally:
         scene.shutdown()
