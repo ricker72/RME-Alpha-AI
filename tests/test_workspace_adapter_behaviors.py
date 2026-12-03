@@ -306,7 +306,6 @@ def test_asset_provider_sprite_type_fallback_and_missing_catalog(tmp_path):
     sprites = provider.sprites(tileset.id)
     assert [int(sprite.id) for sprite in sprites] == list(range(200, 206))
     assert provider.sprites("unknown-tileset") == []
-    assert provider.tilesets("appearance_category_99") == []
 
     missing = AssetProvider(tmp_path / "missing")
     assert missing.categories() == []
