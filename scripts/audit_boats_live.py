@@ -44,7 +44,7 @@ BOAT_IDS = frozenset(i for lo, hi in BOAT_RANGES for i in range(lo, hi + 1))
 
 def find_boat_tiles_from_raw_otbm(otbm_path: str, limit: int) -> list[tuple[int, int, int, int, list[int]]]:
     """Fuente de verdad del .otbm crudo (scripts/otbm_walk.py, sin el Core)."""
-    from otbm_walk import parse
+    from scripts.build.otbm_walk import parse
 
     found: list[tuple[int, int, int, int, list[int]]] = []
 
