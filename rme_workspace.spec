@@ -14,12 +14,39 @@ if not (CORE_ROOT / "core" / "editor" / "workspace_agent_service.py").is_file():
         "into vendor/agente_rme before building."
     )
 
+sys.path.insert(0, str(CORE_ROOT))
+
+required_core_resources = (
+    CORE_ROOT / "APPEARANCE_ITEM_CATALOG.json",
+    CORE_ROOT / "APPEARANCE_RENDER_CATALOG.json",
+    CORE_ROOT / "data" / "rme_connected_item_tables.json",
+    CORE_ROOT / "data" / "rme_ground_border_table.json",
+)
+missing_core_resources = [str(path) for path in required_core_resources if not path.is_file()]
+if missing_core_resources:
+    raise SystemExit(
+        "Certified Agente RME package data is incomplete: "
+        + ", ".join(missing_core_resources)
+    )
+
 datas = [
     (str(ROOT / "resources"), "resources"),
     (str(ROOT / "ReleaseNotes.md"), "."),
 ]
+# Core's connected-item tables are outside the Python package and are resolved
+# from the frozen application's _MEIPASS root at runtime.
+for resource in (CORE_ROOT / "data").rglob("*"):
+    if resource.is_file():
+        datas.append((str(resource), resource.relative_to(CORE_ROOT).parent.as_posix()))
+for resource in required_core_resources[:2]:
+    datas.append((str(resource), "."))
 datas += collect_data_files("core")
-hiddenimports = collect_submodules("core") + collect_submodules("lupa")
+datas += collect_data_files("rme_rendering")
+hiddenimports = (
+    collect_submodules("core")
+    + collect_submodules("rme_rendering")
+    + collect_submodules("lupa")
+)
 binaries = collect_dynamic_libs("lupa")
 
 a = Analysis(
