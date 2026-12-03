@@ -67,7 +67,7 @@ jobs:
 
       - name: Run tests with coverage (Windows/macOS)
         if: runner.os != 'Linux'
-        run: python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml --cov-fail-under=60
+        run: python -m pytest tests -q --tb=short --cov --cov-report=term --cov-report=xml --cov-fail-under=60
 
       - name: Upload coverage
         if: always() && hashFiles('coverage.xml') != ''
