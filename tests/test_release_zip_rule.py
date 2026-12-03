@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import zipfile
 
-import build_release
+from scripts.build import build_release
 
 
 def test_release_zip_and_sha256_on_desktop(tmp_path, monkeypatch):
