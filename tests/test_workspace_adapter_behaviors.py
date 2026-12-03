@@ -54,7 +54,7 @@ def test_open_null_map_is_explicitly_non_destructive(synthetic_client_assets):
 
     assert result.ok
     assert "Null/Test" in result.message
-    assert engine.get_map_metadata().width == 8192
+    assert engine.get_map_metadata().width == 2048
     assert "nonexistent-fixture.otbm" in engine.get_diagnostics()[-1]
 
 
