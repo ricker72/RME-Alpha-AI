@@ -5,7 +5,7 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QTextBrowser
 
 from mainwindow import PrivacyHud
 
@@ -24,7 +24,7 @@ def test_privacy_hud_content_covers_guarantees():
         assert "Privacidad" in hud.windowTitle() or "Privacidad" in hud._title.text()
         html = hud.findChildren(type(hud._ticker))[0].text()
         assert html  # ticker vivo
-        browsers = [c for c in hud.findChildren(object) if type(c).__name__ == "QTextBrowser"]
+        browsers = hud.findChildren(QTextBrowser)
         assert browsers
         text = browsers[0].toPlainText().casefold()
         assert "terceros" in text
