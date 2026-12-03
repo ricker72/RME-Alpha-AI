@@ -190,3 +190,109 @@ def test_scene_failed_stroke_without_active_services_fails_closed(synthetic_clie
         assert scene.begin_paint_stroke() is False
     finally:
         scene.shutdown()
+def test_scene_creature_properties_selectors_and_tile_helpers(synthetic_client_assets, monkeypatch):
+    from workspace_core.interfaces import TileStack
+    from PySide6.QtCore import QObject
+
+    engine, services, brush, scene, calls = _scene(monkeypatch, synthetic_client_assets)
+    coord = TileCoord(190, 191, 7)
+    assert engine.replace_tile_stack(
+        TileStack(coord, ground_id=100, creature={"kind": "monster", "name": "Rat", "direction": 0, "spawntime": 60})
+    ).ok
+    try:
+        assert scene.tile_stack_at(190, 191).ground_id == 100
+        assert scene.top_item_id(TileStack(coord, items=({"itemid": "201"},))) == 201
+        assert scene.top_item_id(TileStack(coord, items=("not-an-id",))) is None
+        assert scene.item_name(100) == "Item 100"
+        assert scene.can_select_creature_brush({"kind": "monster", "name": "Rat"})
+        assert scene.select_creature_brush({"kind": "monster", "name": "Rat"})
+        assert brush.to_brush_data().brush_type == "spawn-monster"
+        assert not scene.can_select_creature_brush({"kind": "unknown", "name": "x"})
+        assert not scene.can_select_creature_brush({"kind": "npc", "name": " "})
+
+        changed = scene.update_creature_properties(190, 191, spawntime=9999, direction=5)
+        assert changed.ok
+        creature = engine.get_tile_stack(190, 191, 7).creature
+        assert creature["spawntime"] == 3600
+        assert creature["direction"] == 1
+        assert not scene.update_creature_properties("bad", 191).ok
+        assert not scene.update_creature_properties(199, 199).ok
+        assert scene.stack_has_properties(engine.get_tile_stack(190, 191, 7))
+        assert not scene.stack_has_properties(None)
+        scene.request_properties_at(190, 191)
+        assert scene.selection_state().selected_tiles == (coord,)
+    finally:
+        scene.shutdown()
+
+
+def test_scene_preview_overlays_ai_diff_review_and_observations(synthetic_client_assets, monkeypatch):
+    from types import SimpleNamespace
+
+    engine, services, brush, scene, calls = _scene(monkeypatch, synthetic_client_assets)
+    coords = (TileCoord(10, 10, 7), TileCoord(11, 10, 7))
+    try:
+        scene.set_paste_preview_overlay(coords, valid=False)
+        assert scene.paste_preview_count == 2
+        scene.clear_paste_preview_overlay()
+        scene.set_transform_preview_overlay(coords, valid=True)
+        assert scene.transform_preview_count == 2
+        scene.clear_transform_preview_overlay()
+        scene.set_ai_diff_overlay(SimpleNamespace(entries=(
+            SimpleNamespace(coord=coords[0], change_type="add", valid=True),
+            SimpleNamespace(coord=coords[1], change_type="modify", valid=False),
+            SimpleNamespace(coord=TileCoord(10, 10, 6), change_type="remove", valid=True),
+        )))
+        assert scene.ai_diff_overlay_count == 2
+        scene.set_ai_review_block(coords + (TileCoord(10, 10, 6),))
+        assert len(scene._ai_review_block_items) == 2
+        scene.clear_ai_diff_overlay()
+        assert scene.ai_diff_overlay_count == 0
+        scene.set_viewport_observations({"observations": (
+            {"x": 10, "y": 10, "z": 7, "severity": "error", "message": "bad tile"},
+            {"x": 11, "y": 10, "z": 6, "severity": "warning", "message": "hidden floor"},
+        )})
+        assert len(scene._critic_items) == 1
+        scene.clear_viewport_observations()
+        assert scene._critic_items == []
+        scene.set_viewport_observations(None)
+        assert scene._critic_items == []
+    finally:
+        scene.shutdown()
+
+
+def test_scene_floor_layers_visible_bounds_and_context_brushes(synthetic_client_assets, monkeypatch):
+    engine, services, brush, scene, calls = _scene(monkeypatch, synthetic_client_assets)
+    try:
+        assert scene.can_select_house(None) is False
+        assert scene.select_house(None) is False
+        scene.set_active_tool("selection")
+        assert scene.active_tool() == "selection"
+        scene.set_selection_overlay((TileCoord(2, 2, 7),))
+        scene.set_show_all_floors(True)
+        assert scene.show_all_floors is True
+        scene.set_show_all_floors(True)
+        assert calls["render"] >= 1
+        scene.set_layer_visible("Ground", False)
+        assert engine.get_layers()[0].visible is False
+        scene.refresh_visible_bounds((0, 0, 32, 32))
+        scene.set_floor(10)
+        assert scene.current_floor == 10
+        assert engine.get_current_floor() == 10
+        scene.set_selection_visual_mode("normal")
+    finally:
+        scene.shutdown()
+
+
+def test_scene_top_item_and_creature_metadata_variants(synthetic_client_assets, monkeypatch):
+    from workspace_core.interfaces import TileStack
+
+    engine, services, brush, scene, calls = _scene(monkeypatch, synthetic_client_assets)
+    try:
+        assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), ground_id=100)) == 100
+        assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), items=({"item_id": 201},))) == 201
+        assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), items=({"id": "202"},))) == 202
+        assert scene.creature_of(TileStack(TileCoord(1, 2, 7), creature={"name": "Rat"})) == {"name": "Rat"}
+        assert scene.creature_of(TileStack(TileCoord(1, 2, 7), creature="Rat")) is None
+        assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), items=())) == 100
+    finally:
+        scene.shutdown()
