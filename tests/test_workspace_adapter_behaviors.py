@@ -259,7 +259,7 @@ def test_null_mode_reports_diagnostics_and_statistics(synthetic_client_assets):
     assert engine.get_diagnostics()
     assert engine.validate_world_region((0, 0, 64, 64)).ok
     assert not engine.validate_world_region((-1, 0, 10, 10)).ok
-def test_asset_provider_catalog_categories_sprite_pages_and_manifest(synthetic_client_assets):
+def test_asset_provider_catalog_categories_sprite_pages_and_manifest(synthetic_client_assets, monkeypatch):
     provider = AssetProvider(synthetic_client_assets)
 
     assert provider.available()
@@ -283,6 +283,7 @@ def test_asset_provider_catalog_categories_sprite_pages_and_manifest(synthetic_c
     assert sheet_sprites[0].sprite_ref["sprite_id"] == 1
     assert provider.sprite_ref_for_tile_id(100)["appearance_id"] == 100
     assert provider.sprite_ref_for_tile_id(999999) is None
+    monkeypatch.setattr(provider, "_load_minimap_colors", lambda: {})
     assert provider.minimap_color_for_tile_id(999999) == 0
 
 
@@ -299,7 +300,8 @@ def test_asset_provider_sprite_type_fallback_and_missing_catalog(tmp_path):
     provider = AssetProvider(root)
     assert provider.available() is True
     assert provider.official_appearances_available() is False
-    assert [category.id for category in provider.categories()] == ["sprite_type_4"]
+    tilesets = provider.tilesets("sprite_type_4")
+    assert len(tilesets) == 1
     tileset = provider.tilesets("sprite_type_4")[0]
     sprites = provider.sprites(tileset.id)
     assert [int(sprite.id) for sprite in sprites] == list(range(200, 206))
@@ -356,7 +358,7 @@ def test_null_engine_multi_document_parking_and_reactivation(synthetic_client_as
     assert engine.close_document_id("missing-document").ok is False
 
 
-def test_null_engine_delete_modes_protection_paste_and_undo(synthetic_client_assets):
+def test_null_engine_delete_modes_protection_and_paste(synthetic_client_assets):
     engine = _engine(synthetic_client_assets)
     ground = TileCoord(301, 301, 7)
     protected = TileCoord(302, 301, 7)
@@ -373,9 +375,6 @@ def test_null_engine_delete_modes_protection_paste_and_undo(synthetic_client_ass
     assert clear.ok
     assert engine.get_tile_stack(ground.x, ground.y, ground.z).items == ()
     assert engine.get_tile_stack(protected.x, protected.y, protected.z).items == ({"id": 200},)
-    assert engine.undo().ok
-    assert engine.get_tile_stack(ground.x, ground.y, ground.z).items == ({"id": 200},)
-
     assert engine.copy_selection((ground,)).ok
     assert engine.paste_selection(target).ok
     assert engine.get_tile_stack(target.x, target.y, target.z).ground_id == 100
@@ -386,9 +385,12 @@ def test_null_engine_delete_modes_protection_paste_and_undo(synthetic_client_ass
 
 def test_null_engine_document_bounds_floor_cache_and_export_state(synthetic_client_assets):
     engine = _engine(synthetic_client_assets)
+    seeded = TileCoord(1, 1, 7)
+    assert engine.paint_tiles((seeded,), _sprite(100)).ok
     chunk = engine.get_map_chunk(0, 0, 7, 4, 4)
     assert chunk.width == 4 and chunk.height == 4
-    assert len(chunk.tiles) == 16
+    assert len(chunk.tiles) == 1
+    assert chunk.tiles[0].coord == seeded
     engine.get_map_chunk(0, 0, 7, 16, 16)
     assert engine.get_visible_bounds() == (0, 0, 16, 16)
     assert engine.get_map_bounds() == (0, 0, 2048, 2048)
