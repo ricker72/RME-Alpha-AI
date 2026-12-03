@@ -26,6 +26,10 @@ def _scene(monkeypatch, asset_root, *, services=True):
     engine.get_item_type_catalog = lambda: None
     workspace = WorkspaceServices(engine) if services else None
     brush = BrushState()
+    # These interaction tests validate painting/overlays, not background OTBM
+    # extraction. The Null engine has no OTBM source, so do not start a worker
+    # thread that cannot be given a real extraction job.
+    monkeypatch.setattr(MapScene, "_ensure_chunk_extractor", lambda self: None)
     scene = MapScene(engine, brush, services=workspace)
     calls = {"render": 0, "light": 0}
     scene.render_visible_chunks = lambda bounds=None: calls.__setitem__("render", calls["render"] + 1)
