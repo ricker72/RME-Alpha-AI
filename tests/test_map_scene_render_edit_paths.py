@@ -338,9 +338,9 @@ def test_real_map_scene_renders_chunks_progressively_and_rebuilds_caches(
         assert scene._animation_context().floor == 7
 
         # Changing the clock rebuilds deadlines without discarding tile pixmaps.
-        before_pixmap = scene._pixmap_items[(4, 4, 7)].pixmap()
+        before_pixmap_key = scene._pixmap_items[(4, 4, 7)].pixmap().cacheKey()
         assert scene.set_animation_speed(1.5) == 1.5
-        assert scene._pixmap_items[(4, 4, 7)].pixmap() is before_pixmap
+        assert scene._pixmap_items[(4, 4, 7)].pixmap().cacheKey() == before_pixmap_key
         scene.set_animation_preview_enabled(False)
         assert not scene._animation_timer.isActive()
         scene.set_animation_preview_enabled(True)
