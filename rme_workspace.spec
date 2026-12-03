@@ -29,9 +29,16 @@ if missing_core_resources:
         + ", ".join(missing_core_resources)
     )
 
+snapshot_path = ROOT / "workspace_core" / "matrix_snapshot.json"
+if not snapshot_path.is_file():
+    raise SystemExit(
+        "Matrix Audit snapshot missing. Generate it before running PyInstaller."
+    )
+
 datas = [
     (str(ROOT / "resources"), "resources"),
     (str(ROOT / "ReleaseNotes.md"), "."),
+    (str(snapshot_path), "workspace_core"),
 ]
 # Core's connected-item tables are outside the Python package and are resolved
 # from the frozen application's _MEIPASS root at runtime.
