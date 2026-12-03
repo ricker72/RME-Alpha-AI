@@ -68,17 +68,24 @@ def _appearance(
     return fields
 
 
-def _bmp_atlas(path: Path, first_sprite: int, count: int, columns: int = 8) -> None:
+def _bmp_atlas(
+    path: Path,
+    first_sprite: int,
+    count: int,
+    columns: int = 8,
+    sprite_width: int = 32,
+    sprite_height: int = 32,
+) -> None:
     rows = (count + columns - 1) // columns
-    width = columns * 32
-    height = rows * 32
+    width = columns * sprite_width
+    height = rows * sprite_height
     row_bytes = width * 3
     padding = (4 - row_bytes % 4) % 4
     pixels = bytearray()
     for y in range(height - 1, -1, -1):
         row = bytearray()
         for x in range(width):
-            cell = (y // 32) * columns + (x // 32)
+            cell = (y // sprite_height) * columns + (x // sprite_width)
             sprite = first_sprite + cell
             red = 48 + (sprite * 37) % 192
             green = 48 + (sprite * 67) % 192
@@ -98,6 +105,9 @@ def _bmp_atlas(path: Path, first_sprite: int, count: int, columns: int = 8) -> N
 
 def _write_synthetic_pack(root: Path) -> Path:
     root.mkdir(parents=True, exist_ok=True)
+    outfit_sprite_ids = list(range(5987, 6035))
+    # RME's south-facing unmounted pose resolves sprite position 4.
+    outfit_sprite_ids[0], outfit_sprite_ids[4] = outfit_sprite_ids[4], outfit_sprite_ids[0]
     appearances = [
         (1, 100, (1,), {}),
         (1, 200, (2,), {}),
@@ -107,8 +117,9 @@ def _write_synthetic_pack(root: Path) -> Path:
         (1, 1755, (15,), {"bottom": True}),
         (1, 2112, (16,), {"light": (8, 215)}),
         (1, 17957, (17,), {}),
-        (2, 128, tuple(range(5987, 6011)), {
-            "pattern_x": 4, "pattern_y": 3, "layers": 2,
+        (1, 17958, (19,), {}),
+        (2, 128, tuple(outfit_sprite_ids), {
+            "pattern_x": 4, "pattern_y": 3, "pattern_z": 2, "layers": 2,
         }),
         (2, 728, tuple(range(6100, 6108)), {
             "pattern_x": 4, "pattern_y": 1, "pattern_z": 2,
@@ -126,20 +137,26 @@ def _write_synthetic_pack(root: Path) -> Path:
     dat_path.write_bytes(encoded)
 
     sheets = (
-        (1, 40, "sprites-core.bmp"),
-        (5987, 6010, "sprites-outfits.bmp"),
-        (6100, 6107, "sprites-mounts.bmp"),
+        (1, 40, "sprites-core.bmp", 0, 32, 32),
+        (5987, 6034, "sprites-outfits.bmp", 1, 32, 64),
+        (6100, 6107, "sprites-mounts.bmp", 2, 64, 32),
     )
     catalog = [{"type": "appearances", "file": dat_path.name}]
-    for first, last, filename in sheets:
+    for first, last, filename, sprite_type, sprite_width, sprite_height in sheets:
         catalog.append({
             "type": "sprite",
             "file": filename,
-            "spritetype": 0,
+            "spritetype": sprite_type,
             "firstspriteid": first,
             "lastspriteid": last,
         })
-        _bmp_atlas(root / filename, first, last - first + 1)
+        _bmp_atlas(
+            root / filename,
+            first,
+            last - first + 1,
+            sprite_width=sprite_width,
+            sprite_height=sprite_height,
+        )
     (root / "catalog-content.json").write_text(
         json.dumps(catalog, ensure_ascii=False, indent=2),
         encoding="utf-8",
