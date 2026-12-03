@@ -311,4 +311,4 @@ Diseñar la arquitectura modular (MCP Server Core, Project Adapter Layer, Tool R
 
 ---
 
-*Documento generado durante la Fase 1 del MCP Server universal para RME Alpha AI. Basado exclusivamente en código fuente real del repositorio ubicado en `C:\Users\samatha\Videos\rme_workspace\rme_workspace`.*
+*Documento generado durante la Fase 1 del MCP Server universal para RME Alpha AI. Basado exclusivamente en código fuente real del repositorio ubicado en `<RUTA_WORKSPACE_ORIGEN>`.*

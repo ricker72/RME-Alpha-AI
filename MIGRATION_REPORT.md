@@ -1,7 +1,7 @@
 # RME Alpha AI — Migration Report
 
-**Origen:** `C:\Users\samatha\Videos\rme_workspace\rme_workspace`  
-**Destino:** `C:\Users\samatha\OneDrive\Desktop\RME Alpha AI`  
+**Origen:** `<RUTA_ORIGEN>`  
+**Destino:** `<RUTA_DESTINO>`  
 **Fecha:** 2026-12-03  
 **Objetivo:** Migración de sources limpias y verificadas (Objetivo 3)
 
@@ -84,3 +84,4 @@ El destino no es aún un repositorio git. Inicializar con `git init` antes del p
 - Propietario: @ricker72
 - Licencia: MIT
 - Este repositorio es el destino remoto para el push de las sources migradas.
+

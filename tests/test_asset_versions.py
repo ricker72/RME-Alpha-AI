@@ -18,9 +18,9 @@ from workspace_core.asset_versions import (
     supported_versions,
 )
 
-PACK_1524 = Path(r"C:\Users\samatha\OneDrive\Desktop\15.24 localhost\assets")
-PACK_1530 = Path(r"C:\Users\samatha\OneDrive\Desktop\assets")
-PACK_1533 = Path(r"C:\Users\samatha\AppData\Local\Tibia\packages\Tibia\assets")
+PACK_1524 = Path(r"<RUTA_ASSETS_1524_WIN>")
+PACK_1530 = Path(r"<RUTA_ASSETS_WIN>")
+PACK_1533 = Path(r"<RUTA_ASSETS_TIBIA_WIN>")
 
 
 def test_version_table_has_three_packs():
@@ -257,3 +257,4 @@ def test_version_widgets_smoke():
     assert table.item(0, 0).text() == "15.30"
     assert "1 objs" in table.item(0, 1).text()
     assert table.item(1, 1).text() == "—"
+

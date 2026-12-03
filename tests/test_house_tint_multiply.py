@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-MAP = Path(r"C:\Users\samatha\OneDrive\Desktop\Naxed-Server-Revamp-15-\data-naxed15\world\Naxedmap11.otbm")
+MAP = Path(r"<RUTA_OTBM_WIN>")
 
 
 def _needs_map():
@@ -107,3 +107,4 @@ def test_tint_never_leaves_the_ground_cell():
                 if ia.pixel(px, py) == ib.pixel(px, py):
                     continue
                 assert ox <= px < ox + 32 and oy <= py < oy + 32, (x, y, px, py)
+

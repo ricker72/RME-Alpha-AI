@@ -8,7 +8,7 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-MAP = r"C:\Users\samatha\OneDrive\Desktop\Naxed-Server-Revamp-15-\data-naxed15\world\Naxedmap11.otbm"
+MAP = r"<RUTA_OTBM_WIN>"
 
 
 def _engine():
@@ -104,3 +104,4 @@ def test_background_extractor_delivers():
     assert {(t["x"], t["y"]) for t in received["tiles"]} == {
         (s.coord.x, s.coord.y) for s in sync.tiles
     }
+

@@ -30,7 +30,7 @@ pytestmark = pytest.mark.integration
 def _map_path() -> Path:
     configured = os.environ.get("RME_TEST_OTBM")
     candidate = Path(configured) if configured else Path(
-        r"C:\Users\samatha\OneDrive\Desktop\Mapas Referencia\Towns\Venore Town.otbm"
+        r"<RUTA_OTBM_VENORE_WIN>"
     )
     return candidate.resolve()
 
@@ -38,7 +38,7 @@ def _map_path() -> Path:
 def _naxed_house_map_path() -> Path:
     configured = os.environ.get("RME_TEST_NAXED_HOUSE_OTBM")
     candidate = Path(configured) if configured else Path(
-        r"C:\Users\samatha\OneDrive\Desktop\Naxed-Server-Revamp-15-\data-naxed15\world\Naxedmap11.otbm"
+        r"<RUTA_OTBM_WIN>"
     )
     return candidate.resolve()
 
@@ -277,3 +277,4 @@ def test_certified_real_house_sidecar_loads_all_records(monkeypatch):
     diagnostics = engine.get_diagnostics()
     assert any("Loaded 2153 monster file spawn(s)" in item for item in diagnostics)
     assert any("Loaded 57 npc file spawn(s)" in item for item in diagnostics)
+

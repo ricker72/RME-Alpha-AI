@@ -94,8 +94,8 @@ def test_new_items_have_sprites():
     from workspace_core.rendering.appearance_provider import AppearanceProvider
 
     folders = {
-        "15.30": Path(r"C:\Users\samatha\OneDrive\Desktop\assets"),
-        "15.33": Path(r"C:\Users\samatha\AppData\Local\Tibia\packages\Tibia\assets"),
+        "15.30": Path(r"<RUTA_ASSETS_WIN>"),
+        "15.33": Path(r"<RUTA_ASSETS_TIBIA_WIN>"),
     }
     checked = 0
     for tag, folder in folders.items():
@@ -110,3 +110,4 @@ def test_new_items_have_sprites():
         checked += 1
     if not checked:
         pytest.skip("sin packs oficiales locales")
+

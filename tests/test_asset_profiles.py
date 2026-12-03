@@ -19,7 +19,7 @@ from workspace_core.startup import (
     switch_active_profile,
 )
 
-NEW_PACK = Path(r"C:\Users\samatha\OneDrive\Desktop\assets")
+NEW_PACK = Path(r"<RUTA_ASSETS_WIN>")
 
 
 def _store(tmp_path):
@@ -193,3 +193,4 @@ def test_profiles_dialog_smoke(monkeypatch, tmp_path):
         assert store.load().asset_profiles == ()
     finally:
         dialog.close()
+

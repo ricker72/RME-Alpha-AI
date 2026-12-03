@@ -2,7 +2,7 @@
 
 **Objetivo 2 — Auditoría de seguridad y limpieza de sources**  
 **Estado:** COMPLETADO  
-**Repositorio auditado:** `C:\Users\samatha\Videos\rme_workspace\rme_workspace` (workspace actual, no es repo git)  
+**Repositorio auditado:** `<RUTA_WORKSPACE_ORIGEN>` (workspace original, no es repo git)  
 **Repo auxiliar `agente_rme`:** NO localizado en el workspace (no se pudo auditar)  
 **Fecha:** 2026-12-03  
 **Metodología:** revisión estática de sources con `grep`, lectura directa de archivos críticos, ejecución de `skill.repo_audit`, `skill.secrets_scan`, `skill.dependency_audit`, `skill.static_analysis`, `skill.edit_guard`.
