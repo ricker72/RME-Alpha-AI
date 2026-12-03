@@ -34,4 +34,5 @@ python_files = ["test_*.py"]
 addopts = "--tb=short"
 markers = [
     "integration: requires the installed certified Core and a controlled OTBM fixture",
+    "client_assets: requires an explicitly configured official client appearances file",
 ]

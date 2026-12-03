@@ -73,7 +73,7 @@ def _assets_available() -> bool:
         return False
 
 
-def test_benchmark_smoke():
+def test_benchmark_smoke(synthetic_client_assets):
     if not _assets_available():
         import pytest
 
@@ -81,7 +81,7 @@ def test_benchmark_smoke():
     from PySide6.QtWidgets import QApplication
 
     QApplication.instance() or QApplication([])
-    outcome = run_render_benchmark(tiles=20)
+    outcome = run_render_benchmark(tiles=20, ground_id=100)
     assert outcome["available"] is True
     assert outcome["cold_ok"] == 20 and outcome["cached_ok"] == 20
     assert outcome["cold_ms_per_tile"] >= 0

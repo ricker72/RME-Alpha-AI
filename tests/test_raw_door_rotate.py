@@ -38,7 +38,13 @@ def test_door_toggle_pairs():
     assert database.resolve_door_toggle(1295) is None
 
 
-def test_rotate_targets_from_items_xml():
+def test_rotate_targets_from_items_xml(monkeypatch):
+    from workspace_core import asset_versions
+
+    monkeypatch.setattr(
+        asset_versions, "active_asset_version",
+        lambda: {"ok": True, "version": "15.30"},
+    )
     database = _database()
     assert database.rotate_target_for_item_id(2025) == 2059
     assert database.rotate_target_for_item_id(34300) == 35156

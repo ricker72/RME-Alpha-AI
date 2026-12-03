@@ -84,18 +84,21 @@ def test_ground_corpus_artifact():
     assert payload["items"]
 
 
+@pytest.mark.client_assets
 def test_corpus_ids_resolve_in_client():
-    from workspace_core.client_assets import resolve_appearances_file, resolve_asset_root
+    import os
+    import pytest
     from workspace_core.rendering.appearance_provider import AppearanceProvider
 
-    try:
-        dat = resolve_appearances_file(resolve_asset_root())
-    except Exception:
-        dat = None
-    if dat is None:
-        import pytest
-
-        pytest.skip("sin appearances-*.dat")
+    configured = os.environ.get("RME_TEST_REAL_CLIENT_APPEARANCES", "").strip()
+    if not configured:
+        pytest.skip(
+            "integración de cliente omitida: define RME_TEST_REAL_CLIENT_APPEARANCES "
+            "con una apariencia oficial compatible para ejecutarla"
+        )
+    dat = Path(configured).expanduser()
+    if not dat.is_file():
+        pytest.fail(f"RME_TEST_REAL_CLIENT_APPEARANCES no existe: {dat}")
     payload = json.loads((Path("resources/ground_corpus.json")).read_text(encoding="utf-8"))
     provider = AppearanceProvider(dat)
     missing = [

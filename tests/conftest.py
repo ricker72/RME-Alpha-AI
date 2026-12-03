@@ -159,6 +159,14 @@ def isolate_local_client_configuration(monkeypatch):
         "RME_MATERIAL_ROOT",
     ):
         monkeypatch.delenv(variable, raising=False)
+    from workspace_core.asset_versions import clear_version_caches
+    from workspace_core.editor.rme_material_loader import _load_material_catalog
+
+    _load_material_catalog.cache_clear()
+    clear_version_caches()
+    yield
+    _load_material_catalog.cache_clear()
+    clear_version_caches()
 
 
 @pytest.fixture
