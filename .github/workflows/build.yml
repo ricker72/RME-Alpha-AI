@@ -32,6 +32,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Checkout certified Agente RME Core
+        if: matrix.os != 'macos-latest'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ricker72/agente_rme
+          ref: 6b0194d14bded9b2feeaf3a53cd6eabcb5e7a666
+          path: vendor/agente_rme
+          persist-credentials: false
+
       - name: Install system dependencies (Linux)
         if: runner.os == 'Linux'
         shell: bash
@@ -62,19 +71,45 @@ jobs:
         if: runner.os != 'Linux'
         run: python -m pytest tests -q --tb=short
 
+      - name: Install certified Core dependencies
+        if: matrix.os != 'macos-latest'
+        run: |
+          python -m pip install -r vendor/agente_rme/requirements.txt
+          python -m pip install -e vendor/agente_rme
+
       - name: Verify build matrix
         run: python -m tools.skills run skill.build_matrix
 
-      - name: Build executable (PyInstaller)
+      - name: Build executable (PyInstaller onedir)
         if: matrix.os != 'macos-latest'
-        run: python -m PyInstaller --clean --noconfirm --onefile --name RME_Alpha_AI main.py
+        env:
+          RME_AGENT_CORE_PATH: ${{ github.workspace }}/vendor/agente_rme
+        run: python -m PyInstaller --clean --noconfirm --distpath dist --workpath build rme_workspace.spec
+
+      - name: Verify Windows package and imports
+        if: runner.os == 'Windows'
+        env:
+          RME_AGENT_CORE_PATH: ${{ github.workspace }}/vendor/agente_rme
+        run: |
+          if (!(Test-Path 'dist/RME_Alpha_AI/RME_Alpha_AI.exe')) { throw 'Windows executable missing' }
+          if (!(Test-Path 'dist/RME_Alpha_AI/_internal')) { throw 'Windows _internal directory missing' }
+          & 'dist/RME_Alpha_AI/RME_Alpha_AI.exe' --self-test
+          if ($LASTEXITCODE -ne 0) { throw 'Windows packaged self-test failed' }
+
+      - name: Verify Linux package and imports
+        if: runner.os == 'Linux'
+        env:
+          RME_AGENT_CORE_PATH: ${{ github.workspace }}/vendor/agente_rme
+        shell: bash
+        run: |
+          test -x dist/RME_Alpha_AI/RME_Alpha_AI
+          test -d dist/RME_Alpha_AI/_internal
+          xvfb-run -a dist/RME_Alpha_AI/RME_Alpha_AI --self-test
 
       - name: Upload artifacts
-        if: always() && matrix.os != 'macos-latest'
+        if: success() && matrix.os != 'macos-latest'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
           name: artifacts-${{ matrix.os }}-${{ matrix.python-version }}
-          path: |
-            dist/
-            build/
-          if-no-files-found: warn
+          path: dist/RME_Alpha_AI/
+          if-no-files-found: error

@@ -1,0 +1,24 @@
+[run]
+branch = True
+relative_files = True
+source =
+    workspace_core
+    panels
+    viewport
+    widgets
+    main.py
+    mainwindow.py
+    app_theme.py
+omit =
+    */tests/*
+    */__pycache__/*
+    */.venv/*
+    */vendor/*
+
+[report]
+skip_covered = False
+show_missing = True
+exclude_lines =
+    pragma: no cover
+    if TYPE_CHECKING:
+    if __name__ == .__main__.:

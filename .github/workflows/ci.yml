@@ -63,7 +63,7 @@ jobs:
       - name: Run tests with coverage (Linux)
         if: runner.os == 'Linux'
         shell: bash
-        run: xvfb-run -a python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml --cov-fail-under=60
+        run: xvfb-run -a python -m pytest tests -q --tb=short --cov --cov-report=term --cov-report=xml --cov-fail-under=60
 
       - name: Run tests with coverage (Windows/macOS)
         if: runner.os != 'Linux'
@@ -74,3 +74,4 @@ jobs:
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac
         with:
           files: ./coverage.xml
+          fail_ci_if_error: false
