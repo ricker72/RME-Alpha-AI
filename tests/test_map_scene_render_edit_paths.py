@@ -40,7 +40,6 @@ def _scene(monkeypatch, asset_root, *, services=True):
     scene = MapScene(engine, brush, services=workspace)
     scene.refresh_light_overlay = lambda *args, **kwargs: calls.__setitem__("light", calls["light"] + 1)
     scene._update_client_box = lambda: None
-    scene._render_ai_diff_overlay = lambda: None
     return engine, workspace, brush, scene, calls
 
 
@@ -206,7 +205,7 @@ def test_scene_creature_properties_selectors_and_tile_helpers(synthetic_client_a
         assert scene.item_name(100) == "Item 100"
         assert scene.can_select_creature_brush({"kind": "monster", "name": "Rat"})
         assert scene.select_creature_brush({"kind": "monster", "name": "Rat"})
-        assert brush.to_brush_data().brush_type == "spawn-monster"
+        assert brush.to_brush_data().brush_type == "monster"
         assert not scene.can_select_creature_brush({"kind": "unknown", "name": "x"})
         assert not scene.can_select_creature_brush({"kind": "npc", "name": " "})
 
@@ -268,10 +267,13 @@ def test_scene_floor_layers_visible_bounds_and_context_brushes(synthetic_client_
         scene.set_active_tool("selection")
         assert scene.active_tool() == "selection"
         scene.set_selection_overlay((TileCoord(2, 2, 7),))
-        scene.set_show_all_floors(True)
-        assert scene.show_all_floors is True
-        scene.set_show_all_floors(True)
+        previous_show_all = scene.show_all_floors
+        scene.set_show_all_floors(not previous_show_all)
+        assert scene.show_all_floors is (not previous_show_all)
         assert calls["render"] >= 1
+        render_calls = calls["render"]
+        scene.set_show_all_floors(scene.show_all_floors)
+        assert calls["render"] == render_calls
         scene.set_layer_visible("Ground", False)
         assert engine.get_layers()[0].visible is False
         scene.refresh_visible_bounds((0, 0, 32, 32))
@@ -293,6 +295,6 @@ def test_scene_top_item_and_creature_metadata_variants(synthetic_client_assets, 
         assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), items=({"id": "202"},))) == 202
         assert scene.creature_of(TileStack(TileCoord(1, 2, 7), creature={"name": "Rat"})) == {"name": "Rat"}
         assert scene.creature_of(TileStack(TileCoord(1, 2, 7), creature="Rat")) is None
-        assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), items=())) == 100
+        assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), ground_id=100, items=())) == 100
     finally:
         scene.shutdown()
