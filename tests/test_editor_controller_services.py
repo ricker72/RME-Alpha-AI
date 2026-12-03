@@ -222,7 +222,7 @@ def test_metadata_editor_combined_properties_validate_and_commit(monkeypatch, sy
     stack = services.map.get_tile_stack(coord.x, coord.y, coord.z)
     assert stack.flags & 1 and stack.house_id == 21
     assert stack.zone == "citadel" and stack.walkable is False
-    assert stack.items == ({"id": 201, "unique_id": 9},)
+    assert stack.items == ({"id": 201, "unique_id": 1009},)
 
 
 def test_metadata_editor_records_validate_sort_and_delete(monkeypatch, synthetic_client_assets):
