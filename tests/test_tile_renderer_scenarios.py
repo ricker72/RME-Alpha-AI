@@ -66,7 +66,7 @@ def test_render_cache_hit_and_clear_cache(synthetic_client_assets):
     assert renderer.stats()["render_count"] >= 1
     renderer.invalidate_tile(3, 3, 7)
     renderer.clear_caches()
-    assert renderer.pixmap_cache.stats()["entries"] == 0
+    assert renderer.pixmap_cache.stats()["pixmaps_cached"] == 0
 
 
 def test_appearance_flags_light_and_spawn_fallback(synthetic_client_assets):
