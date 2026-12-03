@@ -1340,6 +1340,13 @@ class MapScene(QGraphicsScene):
             renderer = create_tile_renderer(tile_size=TILE_SIZE)
         except RuntimeError:
             return False
+        previous_renderer = self._tile_renderer
+        try:
+            previous_renderer.clear_caches()
+        except Exception as exc:
+            raise RuntimeError(
+                "Could not stop the previous tile renderer; keeping it active."
+            ) from exc
         self._tile_renderer = renderer
         for item in self._pixmap_items.values():
             self.removeItem(item)
@@ -3501,6 +3508,7 @@ class MapScene(QGraphicsScene):
             self._animation_timer,
             self._prefetch_timer,
             self._overlay_timer,
+            self._progressive_render_timer,
         ):
             timer.stop()
         self._tile_renderer.clear_caches()

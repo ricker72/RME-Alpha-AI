@@ -57,7 +57,7 @@ def test_unknown_appearance_ids_unit(monkeypatch):
         assert _unknown_appearance_ids((10, 20, 30, 30)) == (30,)
 
 
-def test_brush_from_element_flags_unknown_id():
+def test_brush_from_element_flags_unknown_id(synthetic_client_assets):
     if _assets_path() is None:
         pytest.skip("sin appearances-*.dat: el guardia es best-effort")
     element = ET.fromstring(
@@ -73,19 +73,20 @@ def test_brush_from_element_flags_unknown_id():
     assert not any("17957" in message for message in brush.diagnostics)
 
 
-def test_real_catalog_stale_ids_visible_and_fixed_clean():
+def test_real_catalog_stale_ids_visible_and_fixed_clean(synthetic_client_assets):
     if _assets_path() is None:
         pytest.skip("sin appearances-*.dat: el guardia es best-effort")
     from workspace_core.editor.rme_material_loader import RmeMaterialLoader
 
     # Datos: los ids rancios corregidos no deben seguir en el XML.
-    doodads = Path("resources/materials/brushs/doodads.xml").read_text(
+    material_root = Path(__file__).resolve().parents[1] / "resources" / "data-15.30"
+    doodads = (material_root / "brushs" / "doodads.xml").read_text(
         encoding="utf-8", errors="ignore"
     )
     assert 'id="200237"' not in doodads
     assert 'id="31401"' not in doodads
 
-    catalog = RmeMaterialLoader().load()
+    catalog = RmeMaterialLoader(material_root).load()
     by_name = {brush.name.lower(): brush for brush in catalog.brushes}
     # Caso corregido: ya no debe reportar ids desconocidos.
     brush = by_name.get("rafzan statue")

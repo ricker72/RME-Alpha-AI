@@ -53,6 +53,7 @@ class AsyncSheetLoader(QObject):
         self._thread = QThread(self)
         self._worker = _SheetDecodeWorker()
         self._worker.moveToThread(self._thread)
+        self._thread.finished.connect(self._worker.deleteLater)
         # Cross-thread signal: the slot always runs on the worker thread
         # (a direct method call would run in the caller's thread instead).
         self._dispatch.connect(self._worker.decode)
@@ -90,8 +91,17 @@ class AsyncSheetLoader(QObject):
             return len(self._pending)
 
     def shutdown(self) -> None:
+        """Stop the worker thread and fail loudly if it does not terminate."""
         with self._lock:
             self._pending.clear()
+        if not self._thread.isRunning():
+            return
+        self._thread.quit()
+        if not self._thread.wait(5000):
+            raise RuntimeError(
+                "AsyncSheetLoader worker thread did not stop within 5000 ms."
+            )
         if self._thread.isRunning():
-            self._thread.quit()
-            self._thread.wait(5000)
+            raise RuntimeError(
+                "AsyncSheetLoader worker thread is still running after shutdown."
+            )

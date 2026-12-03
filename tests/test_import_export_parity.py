@@ -5,6 +5,7 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from pathlib import Path
 from types import SimpleNamespace
 
 from workspace_core.editor.creature_catalog_loader import (
@@ -106,7 +107,8 @@ def test_export_tilesets_xml_round_trip():
     )
     import xml.etree.ElementTree as ET
 
-    catalog = RmeMaterialLoader().load()
+    material_root = Path(__file__).resolve().parents[1] / "resources" / "data-15.30"
+    catalog = RmeMaterialLoader(material_root).load()
     text = dump_tilesets_xml(catalog)
     root = ET.fromstring(text)
     assert root.tag == "materials"

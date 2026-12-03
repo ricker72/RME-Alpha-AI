@@ -175,7 +175,7 @@ def test_1530_outfits_and_mounts_registered(monkeypatch):
     assert len(set(mount_ids)) == len(mount_ids)
 
 
-def test_outfits_filtered_to_client_art():
+def test_outfits_filtered_to_client_art(synthetic_client_assets):
     from workspace_core.client_assets import resolve_appearances_file, resolve_asset_root
     from workspace_core.rendering.appearance_provider import AppearanceProvider
     import pytest
@@ -192,7 +192,7 @@ def test_outfits_filtered_to_client_art():
     assert all(entry["lookType"] in valid for entry in outfits)
 
 
-def test_hud_smoke(tmp_path):
+def test_hud_smoke(tmp_path, synthetic_client_assets):
     from PySide6.QtWidgets import QApplication
 
     from panels.npc_maker_hud import NpcMakerHud

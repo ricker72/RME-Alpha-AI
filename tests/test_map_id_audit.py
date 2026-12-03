@@ -50,7 +50,7 @@ def test_audit_missing_file():
     assert report["ok"] is False and report["warn"] is False
 
 
-def test_item_ints_render_commands():
+def test_item_ints_render_commands(synthetic_client_assets):
     from PySide6.QtWidgets import QApplication
     QApplication.instance() or QApplication([])
     from workspace_core.rendering.tile_renderer import create_tile_renderer
