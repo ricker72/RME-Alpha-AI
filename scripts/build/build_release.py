@@ -9,8 +9,8 @@ import sys
 import time
 from pathlib import Path
 
-from scripts.github_release_text import build_github_text
-from scripts.release_version import recommendation_text, recommend_next
+from scripts.build.github_release_text import build_github_text
+from scripts.build.release_version import recommendation_text, recommend_next
 
 
 ROOT = Path(__file__).resolve().parent

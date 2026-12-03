@@ -1,7 +1,7 @@
 """Version catalog scheme: v1.0.1-alpha -> v1.0.2-alpha -> ..."""
 from __future__ import annotations
 
-from scripts.release_version import VERSION_RE, recommend_next, recommendation_text
+from scripts.build.release_version import VERSION_RE, recommend_next, recommendation_text
 
 
 def test_bare_alpha_scheme():

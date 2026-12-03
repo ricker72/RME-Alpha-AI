@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scripts.release_version import VERSION_RE, recommend_next  # noqa: E402
+from scripts.build.release_version import VERSION_RE, recommend_next  # noqa: E402
 
 UPDATER = ROOT / "workspace_core" / "updater.py"
 NOTES = ROOT / "ReleaseNotes.md"

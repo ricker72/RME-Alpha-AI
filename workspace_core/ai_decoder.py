@@ -51,7 +51,7 @@ def decode_appearances(path: str | Path) -> dict[str, Any]:
 def analyze_world_otbm(path: str | Path, catalog: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
     """Extract playable-map evidence without retaining absolute geometry."""
     source = Path(path).expanduser().resolve()
-    from scripts.otbm_walk import parse
+    from scripts.build.otbm_walk import parse
 
     catalog = catalog or {}
     item_counts: Counter[int] = Counter()

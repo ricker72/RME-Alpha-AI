@@ -6,7 +6,7 @@ import struct
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from scripts.otbm_walk import parse
+from scripts.build.otbm_walk import parse
 
 FE, FF, FD = 0xFE, 0xFF, 0xFD
 
