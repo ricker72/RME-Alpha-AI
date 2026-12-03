@@ -80,6 +80,11 @@ jobs:
       - name: Verify build matrix
         run: python -m tools.skills run skill.build_matrix
 
+      - name: Generate Matrix Audit snapshot
+        if: matrix.os != 'macos-latest'
+        run: |
+          python -c "from pathlib import Path; from workspace_core.matrix_audit import scan_codebase, save_snapshot; root=Path.cwd(); report=scan_codebase(root); assert report.files_scanned > 0, 'Matrix Audit source scan returned zero files'; print(save_snapshot(report))"
+
       - name: Build executable (PyInstaller onedir)
         if: matrix.os != 'macos-latest'
         env:
