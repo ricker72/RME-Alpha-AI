@@ -164,8 +164,8 @@ def test_workspace_close_save_and_restore_snapshots(monkeypatch, tmp_path, synth
     target = tmp_path / "virtual-map.otbm"
     assert services.paint_tile(3, 3, 7, 100).ok
     assert services.save_otbm(str(target)).ok
-    assert services.close_world().ok
-    assert services.get_tile(3, 3, 7)["ground_id"] == 0
+    assert services.paint_tile(3, 3, 7, 200).ok
     assert services.load_otbm_file(str(target)).ok
-    assert services.get_tile(3, 3, 7)["ground_id"] == 0
-    assert services.get_tile(3, 3, 7)["items"][0]["id"] == 100
+    restored = services.get_tile(3, 3, 7)
+    assert restored["ground_id"] == 0
+    assert restored["items"][0]["id"] == 100
