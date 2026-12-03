@@ -102,8 +102,9 @@ def test_selection_spawn_move_and_delete_overlays_are_managed(synthetic_client_a
 
         scene.set_spawn_preview(({"coord": (3, 3, 7), "radius": 2},))
         assert len(scene._spawn_preview_items) == 1
-        scene.clear_spawn_preview()
-        assert scene._spawn_preview_items == []
+        spawn_item = scene._spawn_preview_items[0]
+        assert spawn_item.scene() is scene
+        assert spawn_item.rect().width() == 5 * 32
 
         scene.set_move_preview_overlay(coords, valid=False)
         assert scene.move_preview_count == 2
