@@ -1,0 +1,53 @@
+{
+  "skill": "skill.edit_guard",
+  "version": "0.1.0",
+  "timestamp": "20261203T041744Z",
+  "root": "C:\\Users\\samatha\\OneDrive\\Desktop\\RME Alpha AI",
+  "summary": {
+    "guard_passed": false,
+    "skills_checked": 4,
+    "skills_passed": 3,
+    "failures": [
+      "skill.secrets_scan: críticos=33, altos=30"
+    ],
+    "exit_code": 1
+  },
+  "results": [
+    {
+      "skill": "skill.repo_audit",
+      "executed": true,
+      "exit_code": 0,
+      "error": null,
+      "summary": {},
+      "passed": true,
+      "reason": "inventario OK"
+    },
+    {
+      "skill": "skill.secrets_scan",
+      "executed": true,
+      "exit_code": 0,
+      "error": null,
+      "summary": {},
+      "passed": false,
+      "reason": "críticos=33, altos=30"
+    },
+    {
+      "skill": "skill.dependency_audit",
+      "executed": true,
+      "exit_code": 0,
+      "error": null,
+      "summary": {},
+      "passed": true,
+      "reason": "sin críticos ni altos"
+    },
+    {
+      "skill": "skill.static_analysis",
+      "executed": true,
+      "exit_code": 0,
+      "error": null,
+      "summary": {},
+      "passed": true,
+      "reason": "sin críticos ni altos"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364b9af6e7
+
+      - name: Set up Python
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b0948ae9ac8e3179b4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate checksums (if zip exists)
+        run: |
+          if [ -f "RME.Alpha.AI.zip" ]; then
+            sha256sum RME.Alpha.AI.zip > RME.Alpha.AI.zip.sha256
+          else
+            echo "No RME.Alpha.AI.zip found; skipping checksum generation"
+            echo "RME_ALPHA_AI_ZIP_EXISTS=false" >> $GITHUB_ENV
+          fi
+
+      - name: Create release
+        uses: softprops/action-gh-release@de2c0eb89ae209790204237116339614b9b63115
+        with:
+          files: |
+            RME.Alpha.AI.zip
+            RME.Alpha.AI.zip.sha256
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true

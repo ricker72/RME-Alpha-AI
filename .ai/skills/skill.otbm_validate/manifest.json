@@ -1,0 +1,22 @@
+{
+  "name": "skill.otbm_validate",
+  "version": "0.1.0",
+  "description": "Validador semántico de mapas OTBM (estructura, items, atributos, referencias cruzadas)",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "otbm_path": "string (ruta al archivo .otbm a validar)",
+    "root_path": "string (default: workspace root)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {file_valid, errors, warnings, items_count, tiles_count, cross_refs_ok}"
+  },
+  "preconditions": [
+    "El archivo .otbm debe existir en la ruta indicada"
+  ],
+  "postconditions": [
+    ".ai/reports/<timestamp>/otbm_validate.json exists",
+    ".ai/reports/<timestamp>/otbm_validate.md exists"
+  ],
+  "safety_level": "read_only"
+}

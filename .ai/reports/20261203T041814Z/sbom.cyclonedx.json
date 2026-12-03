@@ -1,0 +1,28 @@
+{
+  "bom-format": "CycloneDX",
+  "spec-version": "1.4",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-03T04:18:14.123111+00:00",
+    "tools": [
+      {
+        "name": "skill.dependency_audit",
+        "version": "0.1.0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "pkg:pip/pyproject.toml",
+      "name": "pyproject.toml",
+      "version": "0.0.0"
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:pip/requirements.txt",
+      "name": "requirements.txt",
+      "version": "0.0.0"
+    }
+  ]
+}

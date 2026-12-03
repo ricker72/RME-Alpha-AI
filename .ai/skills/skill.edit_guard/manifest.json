@@ -1,0 +1,23 @@
+{
+  "name": "skill.edit_guard",
+  "version": "0.1.0",
+  "description": "Pre-commit hook lógico: bloquea ediciones si los skills de seguridad no pasaron. Se invoca ANTES de cualquier write. Devuelve salida ≠ 0 si algún skill de seguridad falla.",
+  "triggers": ["pre-edit", "pre-write", "ci"],
+  "inputs": {
+    "root_path": "string (default: workspace root)",
+    "skills_required": "lista de skills que deben pasar (default: skill.repo_audit, skill.secrets_scan, skill.dependency_audit, skill.static_analysis)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {guard_passed, skills_checked, failures, exit_code}"
+  },
+  "preconditions": [
+    "Los skills de seguridad deben existir en .ai/skills/"
+  ],
+  "postconditions": [
+    ".ai/reports/<timestamp>/edit_guard.json exists",
+    ".ai/reports/<timestamp>/edit_guard.md exists",
+    "código de salida ≠ 0 si algún skill de seguridad falla"
+  ],
+  "safety_level": "read_only"
+}
