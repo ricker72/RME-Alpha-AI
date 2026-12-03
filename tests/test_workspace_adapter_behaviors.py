@@ -259,3 +259,144 @@ def test_null_mode_reports_diagnostics_and_statistics(synthetic_client_assets):
     assert engine.get_diagnostics()
     assert engine.validate_world_region((0, 0, 64, 64)).ok
     assert not engine.validate_world_region((-1, 0, 10, 10)).ok
+def test_asset_provider_catalog_categories_sprite_pages_and_manifest(synthetic_client_assets):
+    provider = AssetProvider(synthetic_client_assets)
+
+    assert provider.available()
+    assert provider.official_appearances_available()
+    manifest = provider.manifest()
+    assert manifest["available"] is True
+    assert manifest["official_appearances"] is True
+    assert manifest["sprite_sheets"] == 3
+
+    categories = provider.categories()
+    appearance_category = next(item for item in categories if item.id == "appearance_category_1")
+    pages = provider.tilesets(appearance_category.id)
+    assert pages and pages[0].category_id == appearance_category.id
+    appearance_sprites = provider.sprites(pages[0].id)
+    assert any(sprite.id == "100" for sprite in appearance_sprites)
+
+    sheet_sets = provider.tilesets("sprite_type_0")
+    assert sheet_sets
+    sheet_sprites = provider.sprites(sheet_sets[0].id)
+    assert sheet_sprites
+    assert sheet_sprites[0].sprite_ref["sprite_id"] == 1
+    assert provider.sprite_ref_for_tile_id(100)["appearance_id"] == 100
+    assert provider.sprite_ref_for_tile_id(999999) is None
+    assert provider.minimap_color_for_tile_id(999999) == 0
+
+
+def test_asset_provider_sprite_type_fallback_and_missing_catalog(tmp_path):
+    import json
+    from workspace_core.adapter import AssetProvider
+
+    root = tmp_path / "sprite-only"
+    root.mkdir()
+    (root / "catalog-content.json").write_text(json.dumps([
+        {"type": "sprite", "file": "sheet.bmp", "spritetype": 4,
+         "firstspriteid": 200, "lastspriteid": 205},
+    ]), encoding="utf-8")
+    provider = AssetProvider(root)
+    assert provider.available() is False
+    assert provider.official_appearances_available() is False
+    assert [category.id for category in provider.categories()] == ["sprite_type_4"]
+    tileset = provider.tilesets("sprite_type_4")[0]
+    sprites = provider.sprites(tileset.id)
+    assert [int(sprite.id) for sprite in sprites] == list(range(200, 206))
+    assert provider.sprites("unknown-tileset") == []
+    assert provider.tilesets("appearance_category_99") == []
+
+    missing = AssetProvider(tmp_path / "missing")
+    assert missing.categories() == []
+    assert missing.tilesets() == []
+    assert missing.sprites("not-found") == []
+    assert missing.manifest()["catalog_entries"] == 0
+
+
+def test_asset_provider_minimap_color_database_and_invalid_database(tmp_path, synthetic_client_assets):
+    import sqlite3
+    from workspace_core.adapter import AssetProvider
+
+    database = tmp_path / "planner.sqlite3"
+    with sqlite3.connect(database) as connection:
+        connection.execute("CREATE TABLE items (item_id INTEGER, appearance_id INTEGER)")
+        connection.execute("CREATE TABLE appearance_flags (appearance_id INTEGER, automap_color INTEGER)")
+        connection.execute("INSERT INTO items VALUES (100, 100)")
+        connection.execute("INSERT INTO appearance_flags VALUES (100, 42)")
+    assert AssetProvider._load_minimap_colors_from_database(database) == {100: 42}
+    assert AssetProvider._load_minimap_colors_from_database(tmp_path / "absent.sqlite3") == {}
+
+    invalid = tmp_path / "invalid.sqlite3"
+    invalid.write_text("not a database", encoding="utf-8")
+    assert AssetProvider._load_minimap_colors_from_database(invalid) == {}
+
+
+def test_null_engine_multi_document_parking_and_reactivation(synthetic_client_assets):
+    engine = _engine(synthetic_client_assets)
+    first = engine.new_document()
+    a = TileCoord(101, 102, 7)
+    assert engine.paint_brush((a,), BrushData(tile_id=100, brush_type="ground")).ok
+    assert engine.set_active_document_path("maps/first.otbm") is None
+
+    second = engine.new_document()
+    assert engine.get_tile_stack(a.x, a.y, a.z).ground_id is None
+    b = TileCoord(201, 202, 7)
+    assert engine.paint_brush((b,), BrushData(tile_id=200, brush_type="ground")).ok
+    assert engine.switch_document(first).ok
+    assert engine.get_tile_stack(a.x, a.y, a.z).ground_id == 100
+    assert engine.get_tile_stack(b.x, b.y, b.z).ground_id is None
+
+    inventory = {row["doc_id"]: row for row in engine.list_documents()}
+    assert inventory[first]["active"] is True
+    assert inventory[second]["active"] is False
+    assert inventory[second]["project_path"] is None
+    assert engine.active_document_id() == first
+    assert engine.switch_document("missing-document").ok is False
+    assert engine.close_document_id(second).ok
+    assert engine.close_document_id("missing-document").ok is False
+
+
+def test_null_engine_delete_modes_protection_paste_and_undo(synthetic_client_assets):
+    engine = _engine(synthetic_client_assets)
+    ground = TileCoord(301, 301, 7)
+    protected = TileCoord(302, 301, 7)
+    target = TileCoord(303, 301, 7)
+    assert engine.replace_tile_stack(TileStack(ground, ground_id=100, items=({"id": 200}, {"id": 201}))).ok
+    assert engine.replace_tile_stack(TileStack(protected, ground_id=100, items=({"id": 200},), protection_zone=True)).ok
+
+    deleted = engine.delete_selection((ground, protected), "clear_top_item")
+    assert deleted.ok
+    assert engine.get_tile_stack(ground.x, ground.y, ground.z).items == ({"id": 200},)
+    assert engine.get_tile_stack(protected.x, protected.y, protected.z).items == ({"id": 200},)
+
+    clear = engine.delete_selection((ground, protected), "clear_items_only")
+    assert clear.ok
+    assert engine.get_tile_stack(ground.x, ground.y, ground.z).items == ()
+    assert engine.get_tile_stack(protected.x, protected.y, protected.z).items == ({"id": 200},)
+    assert engine.undo().ok
+    assert engine.get_tile_stack(ground.x, ground.y, ground.z).items == ({"id": 200},)
+
+    assert engine.copy_selection((ground,)).ok
+    assert engine.paste_selection(target).ok
+    assert engine.get_tile_stack(target.x, target.y, target.z).ground_id == 100
+    assert engine.paste_tile_states(()) .ok is False
+    assert engine.delete_selection((protected,), "clear_tile_stack").ok
+    assert engine.get_tile_stack(protected.x, protected.y, protected.z).ground_id == 100
+
+
+def test_null_engine_document_bounds_floor_cache_and_export_state(synthetic_client_assets):
+    engine = _engine(synthetic_client_assets)
+    chunk = engine.get_map_chunk(0, 0, 7, 4, 4)
+    assert chunk.width == 4 and chunk.height == 4
+    assert len(chunk.tiles) == 16
+    assert engine.set_visible_bounds((0, 0, 16, 16)).ok
+    assert engine.get_visible_bounds() == (0, 0, 16, 16)
+    assert engine.set_visible_bounds((-1, 0, 16, 16)).ok is False
+
+    assert engine.set_layer_visible("Ground", False).ok
+    assert engine.set_layer_visible("Not a layer", True).ok is False
+    state = engine.capture_export_state()
+    engine.restore_export_state({**state, "export_state": "idle", "project_path": "maps/restored.otbm"})
+    assert engine.get_map_metadata().source_path == "maps/restored.otbm"
+    assert engine.get_status().export_state == "idle"
+    assert engine.get_assets()["official_appearances"] is True
