@@ -298,3 +298,89 @@ def test_scene_top_item_and_creature_metadata_variants(synthetic_client_assets, 
         assert scene.top_item_id(TileStack(TileCoord(1, 2, 7), ground_id=100, items=())) == 100
     finally:
         scene.shutdown()
+
+
+def test_real_map_scene_renders_chunks_progressively_and_rebuilds_caches(
+    synthetic_client_assets, monkeypatch,
+):
+    from workspace_core.editor.viewport_observer import ViewportObserverService
+
+    _app()
+    monkeypatch.setattr(ViewportObserverService, "warmup_async", lambda self: None)
+    engine = BaseWorkspaceEngine(AssetProvider(synthetic_client_assets))
+    engine.get_item_type_catalog = lambda: None
+    services = WorkspaceServices(engine)
+
+    static_coord = TileCoord(4, 4, 7)
+    animated_coord = TileCoord(5, 4, 7)
+    assert engine.replace_tile_stack(
+        TileStack(static_coord, ground_id=100, items=({"id": 200},))
+    ).ok
+    assert engine.replace_tile_stack(
+        TileStack(animated_coord, ground_id=100, items=({"id": 946},))
+    ).ok
+
+    # Suppress only the constructor's queued initial viewport render. Restore
+    # the real renderer before the assertions below; no rendering method is
+    # replaced during the test itself.
+    with monkeypatch.context() as scoped:
+        scoped.setattr(MapScene, "render_visible_chunks", lambda self, bounds=None: None)
+        scoped.setattr(MapScene, "_ensure_chunk_extractor", lambda self: None)
+        scene = MapScene(engine, BrushState(), services=services)
+
+    try:
+        scene.render_visible_chunks((0, 0, 12, 12))
+        assert (4, 4, 7) in scene._pixmap_items
+        assert (5, 4, 7) in scene._pixmap_items
+        assert scene._chunk_cache
+        assert scene._animated_tile_states
+        assert scene.animation_stats()["errors"] == 0
+        assert scene._animation_context().floor == 7
+
+        # Changing the clock rebuilds deadlines without discarding tile pixmaps.
+        before_pixmap = scene._pixmap_items[(4, 4, 7)].pixmap()
+        assert scene.set_animation_speed(1.5) == 1.5
+        assert scene._pixmap_items[(4, 4, 7)].pixmap() is before_pixmap
+        scene.set_animation_preview_enabled(False)
+        assert not scene._animation_timer.isActive()
+        scene.set_animation_preview_enabled(True)
+
+        scene.set_render_option("ghost_higher_floors", True)
+        assert scene.render_option("ghost_higher_floors") is True
+        scene.set_render_option("show_items", False)
+        assert scene.render_option("show_items") is False
+        scene.set_render_option("show_items", True)
+        scene.set_show_all_floors(False)
+        assert scene.show_all_floors is False
+        scene.set_show_all_floors(True)
+        assert scene.show_all_floors is True
+
+        # Force the bounded progressive path (400 visible cells > batch limit).
+        scene.set_grid_visible(True)
+        scene.render_visible_chunks((0, 0, 20, 20))
+        assert scene._progressive_render_timer.isActive()
+        assert scene._render_stats["progressive_render_pending"] > 0
+        for _ in range(6):
+            scene._render_progressive_batch()
+        assert not scene._progressive_render_timer.isActive()
+        assert scene._render_stats["progressive_render_pending"] == 0
+        scene.set_grid_visible(False)
+
+        # Dirty-tile invalidation patches the retained chunk from current map
+        # state and then refreshes only the affected cell.
+        assert engine.replace_tile_stack(
+            TileStack(static_coord, ground_id=200, items=({"id": 201},))
+        ).ok
+        scene.invalidate_changed_chunks((static_coord,))
+        assert scene._pixmap_items[(4, 4, 7)].pixmap() is not None
+        stats = scene.render_stats()
+        assert stats["tiles_rendered"] >= 2
+        assert stats["renderer"]["render_count"] >= 1
+        assert isinstance(scene.render_diagnostics(), tuple)
+
+        assert scene.reload_render_catalog() is True
+        scene.clear_render_caches()
+        assert scene._pixmap_items == {}
+        assert scene._chunk_cache == {}
+    finally:
+        scene.shutdown()
