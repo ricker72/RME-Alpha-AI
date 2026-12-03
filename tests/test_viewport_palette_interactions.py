@@ -7,7 +7,6 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QGraphicsScene, QListWidget
 
 from panels.rme_palette_dock import (
