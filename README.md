@@ -296,11 +296,15 @@ Your existing houses and maps are 100% safe. The extension will be announced her
 
 | Requirement | Details |
 |-------------|---------|
-| 🪟 OS | Windows 10/11, 64-bit |
+| 🪟 OS | Windows 10/11, 64-bit (plataforma principal) |
+| 🐧 OS | Linux (Ubuntu 22.04+, CI verde) |
+| 🍎 OS | macOS 12+, CI verde |
 | 🎮 Client assets | A Tibia client `/assets` folder with `appearances-*.dat` + `catalog-content.json` (asked for on first launch; **not bundled** for legal reasons) |
 | 🎨 GPU | Recommended for the accelerated viewport (software fallback included) |
 | 💾 RAM | 4 GB minimum, 8 GB recommended for large maps |
 | 🐍 Source runs only | Python 3.11+ and `pip install PySide6`, then `python main.py` |
+
+> **Cross-platform:** The source runs on Windows, Linux, and macOS. See [`docs/CROSS_PLATFORM.md`](docs/CROSS_PLATFORM.md) for per-OS requirements, packaged distributions, and troubleshooting. CI runs on all three OSes via GitHub Actions.
 
 ### AI providers (optional but recommended)
 
