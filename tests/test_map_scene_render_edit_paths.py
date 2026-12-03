@@ -74,12 +74,15 @@ def test_render_option_validation_instant_and_full_refresh(synthetic_client_asse
 def test_light_controls_clamp_and_only_refresh_on_change(synthetic_client_assets, monkeypatch):
     engine, services, brush, scene, calls = _scene(monkeypatch, synthetic_client_assets)
     try:
+        scene.set_light_percent(75)
+        assert scene.light_percent() == 75
+        assert calls["light"] == 1
         scene.set_light_percent(180)
         assert scene.light_percent() == 100
-        assert calls["light"] == 1
+        assert calls["light"] == 2
         scene.set_light_percent(0)
         assert scene.light_percent() == 0
-        assert calls["light"] == 2
+        assert calls["light"] == 3
         scene.set_shadow_percent(-5)
         assert scene.shadow_percent() == 0
         scene.set_light_respect_collisions(False)
