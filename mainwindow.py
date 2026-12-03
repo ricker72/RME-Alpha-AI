@@ -45,6 +45,8 @@ from PySide6.QtWidgets import (
     QTextBrowser,
 )
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QColor
+# Register QtNetwork meta-types before standalone HUD/widget discovery.
+from PySide6 import QtNetwork as _QtNetwork
 from PySide6.QtCore import QObject, Qt, QSettings, QRect, QSize, QThread, QTimer, Signal, Slot, QBuffer, QIODevice
 from PySide6.QtWidgets import QGraphicsOpacityEffect
 from PySide6.QtCore import QPropertyAnimation
