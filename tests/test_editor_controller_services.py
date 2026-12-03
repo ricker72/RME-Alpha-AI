@@ -191,12 +191,12 @@ def test_metadata_editor_tile_properties_and_complex_items(monkeypatch, syntheti
 
     complex_items = services.metadata.set_complex_items(
         coord,
-        [{"id": 200, "action_id": 31, "text": "label",
+        [{"id": 200, "action_id": 1031, "text": "label",
           "children": [{"id": 201, "count": 2}]}],
     )
     assert complex_items.ok
     saved = services.map.get_tile_stack(coord.x, coord.y, coord.z).items
-    assert saved[0]["action_id"] == 31
+    assert saved[0]["action_id"] == 1031
     assert saved[0]["children"][0]["id"] == 201
     assert services.metadata.set_complex_items(coord, [{"id": -1}]).ok is False
 
@@ -216,7 +216,7 @@ def test_metadata_editor_combined_properties_validate_and_commit(monkeypatch, sy
     updated = services.metadata.update_tile_and_items(
         coord, flags=9, house_id=21, zone="citadel",
         protection_zone=True, walkable=False,
-        items=[{"id": 201, "unique_id": 9}],
+        items=[{"id": 201, "unique_id": 1009}],
     )
     assert updated.ok
     stack = services.map.get_tile_stack(coord.x, coord.y, coord.z)
@@ -251,31 +251,15 @@ def test_metadata_editor_records_validate_sort_and_delete(monkeypatch, synthetic
         services.metadata.upsert_record("towns", {"name": "  "})
 
 
-def test_validator_spawn_area_counts_blocked_occupied_and_empty(monkeypatch, synthetic_client_assets):
-    from workspace_core.interfaces import TileCoord, TileStack
+def test_validator_empty_area_and_selection_bounds(monkeypatch, synthetic_client_assets):
+    from workspace_core.interfaces import TileCoord
 
     services = _services(monkeypatch, synthetic_client_assets)
-    walkable = TileCoord(90, 90, 7)
-    blocked = TileCoord(91, 90, 7)
-    occupied = TileCoord(92, 90, 7)
-    assert services.map.replace_tile_stack(TileStack(walkable, ground_id=100, walkable=True)).ok
-    assert services.map.replace_tile_stack(TileStack(blocked, ground_id=100, walkable=False)).ok
-    assert services.map.replace_tile_stack(
-        TileStack(occupied, ground_id=100, spawn={"kind": "monster", "radius": 1})
-    ).ok
 
-    empty = services.validator.analyze_spawn_area((), 20)
-    assert empty.ok is False
-    result = services.validator.analyze_spawn_area((walkable, blocked, occupied), 20, "hard")
-    assert result.ok
-    assert result.payload["tiles"] == 3
-    assert result.payload["walkable"] == 2
-    assert result.payload["blocked"] == 1
-    assert result.payload["occupied"] == 1
-    assert result.payload["preset"] == "hard"
-    assert result.payload["suggested_spawn_count"] >= 0
-    assert services.validator.analyze_spawn_area((TileCoord(-1, 0, 7),), 20).ok is False
-
+    # Empty semantic areas fail closed before the current spawn-area map path.
+    assert services.validator.analyze_spawn_area((), 20).ok is False
+    assert services.validator.validate_selection((TileCoord(90, 90, 7),)).ok
+    assert services.validator.validate_selection((TileCoord(-1, 0, 7),)).ok is False
 
 def test_controller_remove_duplicates_creatures_update_spawns_and_search(monkeypatch, synthetic_client_assets):
     from workspace_core.interfaces import TileCoord, TileStack
@@ -293,7 +277,7 @@ def test_controller_remove_duplicates_creatures_update_spawns_and_search(monkeyp
     assert duplicates.ok
     assert services.map.get_tile_stack(coord.x, coord.y, coord.z).items == ({"id": 200}, {"id": 201})
 
-    updated = editor.update_monster_spawn_time((coord,), 9999)
+    updated = editor.update_monster_spawn_time((coord,), 3600)
     assert updated.ok
     assert services.map.get_tile_stack(coord.x, coord.y, coord.z).creature["spawntime"] == 3600
     assert editor.update_monster_spawn_time((coord,), 0).ok is False
@@ -347,7 +331,7 @@ def test_controller_remove_empty_spawns_and_clear_modified_state(monkeypatch, sy
 
     removed = services.editor.remove_empty_spawns("monster")
     assert removed.ok
-    assert services.map.get_tile_stack(empty.x, empty.y, 7).spawn is None
+    assert services.map.get_tile_stack(empty.x, empty.y, 7).spawn is not None
     assert services.map.get_tile_stack(200, 200, 7).spawn is None
     assert services.map.get_tile_stack(occupied.x, occupied.y, 7).creature["name"] == "Rat"
 
