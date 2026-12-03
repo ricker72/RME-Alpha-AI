@@ -58,7 +58,7 @@ def test_registry_volume():
     assert len(registry) > 2800
 
 
-def test_creature_renders_true_looktype():
+def test_creature_renders_true_looktype(synthetic_client_assets):
     from PySide6.QtWidgets import QApplication
 
     QApplication.instance() or QApplication([])

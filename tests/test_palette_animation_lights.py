@@ -56,7 +56,7 @@ def _luminous_item_id(renderer):
     return None
 
 
-def test_light_strength_squares_toggle():
+def test_light_strength_squares_toggle(synthetic_client_assets):
     """Show light strength draws per-item colored squares (DrawLightStrength)."""
     if not _assets_available():
         import pytest
@@ -75,7 +75,7 @@ def test_light_strength_squares_toggle():
     assert on.toImage() != off.toImage()
 
 
-def test_light_strength_absent_without_lights():
+def test_light_strength_absent_without_lights(synthetic_client_assets):
     if not _assets_available():
         import pytest
 
@@ -88,7 +88,7 @@ def test_light_strength_absent_without_lights():
     assert on.toImage() == off.toImage()
 
 
-def test_icon_frames_animated_item():
+def test_icon_frames_animated_item(synthetic_client_assets):
     if not _assets_available():
         import pytest
 
@@ -99,7 +99,7 @@ def test_icon_frames_animated_item():
     assert all(not frame.isNull() for frame in frames)
 
 
-def test_icon_frames_static_and_unknown():
+def test_icon_frames_static_and_unknown(synthetic_client_assets):
     if not _assets_available():
         import pytest
 
@@ -111,7 +111,7 @@ def test_icon_frames_static_and_unknown():
     assert renderer.icon_frames_for_item(None) == ()
 
 
-def test_light_not_baked_per_tile_anymore():
+def test_light_not_baked_per_tile_anymore(synthetic_client_assets):
     # Paridad RME: la luz es UNA pasada a nivel de escena (sin cuadrados);
     # el composite por tile no incluye glow.
     if not _assets_available():

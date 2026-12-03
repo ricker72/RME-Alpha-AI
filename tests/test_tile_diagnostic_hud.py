@@ -98,7 +98,7 @@ def _assets_available() -> bool:
         return False
 
 
-def test_examine_items_only_without_coord():
+def test_examine_items_only_without_coord(synthetic_client_assets):
     if not _assets_available():
         pytest.skip("sin appearances-*.dat")
     _app()
@@ -120,7 +120,7 @@ def test_examine_items_only_without_coord():
         hud.close()
 
 
-def test_examine_with_coord_runs_tile_section():
+def test_examine_with_coord_runs_tile_section(synthetic_client_assets):
     if not _assets_available():
         pytest.skip("sin appearances-*.dat")
     _app()
@@ -138,7 +138,7 @@ def test_examine_with_coord_runs_tile_section():
         hud.close()
 
 
-def test_run_tile_diagnosis_accepts_none_coord():
+def test_run_tile_diagnosis_accepts_none_coord(synthetic_client_assets):
     if not _assets_available():
         pytest.skip("sin appearances-*.dat")
     report = run_tile_diagnosis([8492], None)

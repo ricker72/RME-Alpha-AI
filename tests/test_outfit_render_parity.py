@@ -31,7 +31,7 @@ def _commands(renderer, look, z=7):
     return renderer.draw_commands(stack, RenderContext(elapsed_ms=0))
 
 
-def test_mask_never_drawn_standalone():
+def test_mask_never_drawn_standalone(synthetic_client_assets):
     renderer = _renderer()
     commands = _commands(renderer, {"looktype": 128, "addon": 3, "direction": 2})
     assert len(commands) == 1
@@ -47,7 +47,7 @@ def test_mask_never_drawn_standalone():
     assert not (set(command.sprite_ids) & mask_positions)
 
 
-def test_unmounted_pose_ignores_floor():
+def test_unmounted_pose_ignores_floor(synthetic_client_assets):
     renderer = _renderer()
     look = {"looktype": 128, "addon": 3, "direction": 2}
     even = _commands(renderer, look, z=6)
@@ -57,7 +57,7 @@ def test_unmounted_pose_ignores_floor():
     assert even[0].sprite_ids[0] == 5987
 
 
-def test_colored_outfit_combines_without_mask():
+def test_colored_outfit_combines_without_mask(synthetic_client_assets):
     renderer = _renderer()
     commands = _commands(
         renderer,
@@ -74,7 +74,7 @@ def test_colored_outfit_combines_without_mask():
     assert result.pixmap is not None and not result.pixmap.isNull()
 
 
-def test_mounted_preview_composites_mount_and_rider():
+def test_mounted_preview_composites_mount_and_rider(synthetic_client_assets):
     from panels.npc_maker_hud import NpcMakerHud
 
     _renderer()
@@ -102,7 +102,7 @@ def test_mounted_preview_composites_mount_and_rider():
         hud.close()
 
 
-def test_mount_survives_apply_and_color_ui():
+def test_mount_survives_apply_and_color_ui(synthetic_client_assets):
     from PySide6.QtCore import Qt
 
     from panels.npc_maker_hud import NpcMakerHud
