@@ -833,6 +833,7 @@ class RmeWorkspaceMainWindow(QMainWindow):
         )
         help_menu.addMenu(privacy_menu)
         help_menu.addAction(self._make_action("&Diagnostics", None, self.show_diagnostics_dialog))
+        help_menu.addAction(self._make_action("Matrix Render Audit...", None, self.show_matrix_audit_hud))
         help_menu.addAction(self._make_action("Open &Log Folder", None, self.open_log_folder))
 
         # Preserve the menu contract and shortcuts of Canary/RME. Functions
@@ -3615,6 +3616,22 @@ class RmeWorkspaceMainWindow(QMainWindow):
     # -----------------------------------------------------------------
     # Diagnostics
     # -----------------------------------------------------------------
+    def show_matrix_audit_hud(self) -> None:
+        from panels.matrix_audit_hud import MatrixAuditHud
+
+        hud = getattr(self, "_matrix_audit_hud", None)
+        try:
+            visible = hud is not None and hud.isVisible()
+        except RuntimeError:
+            visible = False
+            hud = None
+        if not visible:
+            hud = MatrixAuditHud(self)
+            self._matrix_audit_hud = hud
+            hud.show()
+        hud.raise_()
+        hud.activateWindow()
+
     def show_diagnostics_dialog(self) -> None:
         report = self._services.diagnostics.get_full_report()
         text = "\n".join(

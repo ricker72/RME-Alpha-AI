@@ -64,6 +64,7 @@ test_pw.txt
 
 # PyInstaller spec
 *.spec
+!rme_workspace.spec
 
 # MCP / IPC runtime
 .mcp_sessions/

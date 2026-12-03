@@ -13,7 +13,7 @@ from scripts.build.github_release_text import build_github_text
 from scripts.build.release_version import recommendation_text, recommend_next
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 STAGING_BUILD = ROOT / ".rme_build_staging"
 STAGING_DIST = ROOT / ".rme_dist_staging"
 CURRENT_DIST = ROOT / "dist_current"
