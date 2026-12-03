@@ -105,6 +105,7 @@ def run_self_test() -> int:
         "resources/rmeAIstudio.png",
         "resources/asset_versions.json",
         "resources/creatures/monsters.xml",
+        "workspace_core/matrix_snapshot.json",
         "data/rme_connected_item_tables.json",
         "data/rme_ground_border_table.json",
         "APPEARANCE_ITEM_CATALOG.json",
