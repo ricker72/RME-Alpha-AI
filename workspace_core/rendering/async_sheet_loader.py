@@ -53,6 +53,7 @@ class AsyncSheetLoader(QObject):
         self._thread = QThread(self)
         self._worker = _SheetDecodeWorker()
         self._worker.moveToThread(self._thread)
+        self._thread.finished.connect(self._worker.deleteLater)
         # Cross-thread signal: the slot always runs on the worker thread
         # (a direct method call would run in the caller's thread instead).
         self._dispatch.connect(self._worker.decode)
