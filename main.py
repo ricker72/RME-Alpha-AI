@@ -105,6 +105,10 @@ def run_self_test() -> int:
         "resources/rmeAIstudio.png",
         "resources/asset_versions.json",
         "resources/creatures/monsters.xml",
+        "data/rme_connected_item_tables.json",
+        "data/rme_ground_border_table.json",
+        "APPEARANCE_ITEM_CATALOG.json",
+        "APPEARANCE_RENDER_CATALOG.json",
         "ReleaseNotes.md",
     )
     failures: list[str] = []
@@ -116,6 +120,7 @@ def run_self_test() -> int:
         "workspace_core.adapter",
         "workspace_core.services",
         "workspace_core.rendering.tile_renderer",
+        "rme_rendering",
         "panels.matrix_audit_hud",
         "panels.npc_maker_hud",
         "core.editor.workspace_agent_service",
