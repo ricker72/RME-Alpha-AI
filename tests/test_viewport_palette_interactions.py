@@ -25,6 +25,9 @@ class _SceneStub(QGraphicsScene):
         self._selection = ()
         self._tool = "brush"
 
+    def active_tool(self):
+        return self._tool
+
     def set_floor(self, floor):
         self.current_floor = floor
         self.calls.append(("floor", floor))
