@@ -342,13 +342,13 @@ def test_controller_remove_empty_spawns_and_clear_modified_state(monkeypatch, sy
         TileStack(occupied, ground_id=100, creature={"kind": "monster", "name": "Rat"})
     ).ok
     assert services.map.replace_tile_stack(
-        TileStack(TileCoord(162, 160, 7), ground_id=100, spawn={"kind": "monster", "radius": 2})
+        TileStack(TileCoord(200, 200, 7), ground_id=100, spawn={"kind": "monster", "radius": 2})
     ).ok
 
     removed = services.editor.remove_empty_spawns("monster")
     assert removed.ok
     assert services.map.get_tile_stack(empty.x, empty.y, 7).spawn is None
-    assert services.map.get_tile_stack(162, 160, 7).spawn is None
+    assert services.map.get_tile_stack(200, 200, 7).spawn is None
     assert services.map.get_tile_stack(occupied.x, occupied.y, 7).creature["name"] == "Rat"
 
     assert services.paint_tile(170, 170, 7, 100).ok
