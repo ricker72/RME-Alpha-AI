@@ -112,7 +112,7 @@ def test_validator_asset_diagnostics_and_null_service_contracts(monkeypatch, syn
     assert services.validator.get_validation_state() == "invalid"
     assert services.asset.get_item_type_info(123)["item_id"] == 123
     assert services.diagnostics.get_status().mode == "Null"
-    assert services.diagnostics.get_full_report()["mode"] == "Null"
+    assert services.diagnostics.get_full_report()["core_mode"] == "Null"
     assert services.ai.provider_mode() == "auto"
     assert not services.ai.set_provider_mode("unsupported").ok
     assert not services.ai.preview_current().ok
