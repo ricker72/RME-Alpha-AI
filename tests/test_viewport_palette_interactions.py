@@ -480,8 +480,6 @@ def test_palette_dock_lazy_pages_catalog_navigation_and_semantic_brushes():
 
         dock._set_tool("eraser")
         assert brush.brush_type == "eraser"
-        dock._set_semantic_brush("zone")
-        assert brush.brush_type == "zone"
         dock._set_shape("Circle")
         dock._set_brush_size(5)
         dock.thickness_enabled.setChecked(True)
@@ -502,6 +500,7 @@ def test_palette_dock_lazy_pages_catalog_navigation_and_semantic_brushes():
         dock.select_palette("Waypoint Palette")
         assert dock.waypoint_list.count() == 1
         waypoint_item = dock.waypoint_list.item(0)
+        dock.waypoint_list.setCurrentItem(waypoint_item)
         waypoint_item.setText("Depot")
         dock._rename_waypoint(waypoint_item)
         assert services._waypoints[0]["name"] == "Depot"
@@ -512,7 +511,10 @@ def test_palette_dock_lazy_pages_catalog_navigation_and_semantic_brushes():
 
         dock.select_palette("Zone Palette")
         assert dock.zone_list.count() == 1
+        dock._set_semantic_brush("zone")
+        assert brush.brush_type == "zone"
         zone_item = dock.zone_list.item(0)
+        dock.zone_list.setCurrentItem(zone_item)
         zone_item.setText("North Gate")
         dock._rename_zone(zone_item)
         assert services.metadata.list_records("zones")[0]["name"] == "North Gate"
