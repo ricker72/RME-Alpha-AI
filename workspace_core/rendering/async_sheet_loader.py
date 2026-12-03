@@ -90,8 +90,17 @@ class AsyncSheetLoader(QObject):
             return len(self._pending)
 
     def shutdown(self) -> None:
+        """Stop the worker thread and fail loudly if it does not terminate."""
         with self._lock:
             self._pending.clear()
+        if not self._thread.isRunning():
+            return
+        self._thread.quit()
+        if not self._thread.wait(5000):
+            raise RuntimeError(
+                "AsyncSheetLoader worker thread did not stop within 5000 ms."
+            )
         if self._thread.isRunning():
-            self._thread.quit()
-            self._thread.wait(5000)
+            raise RuntimeError(
+                "AsyncSheetLoader worker thread is still running after shutdown."
+            )
