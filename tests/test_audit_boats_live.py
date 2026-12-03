@@ -17,8 +17,7 @@ from scripts.audit_boats_live import (
 )
 
 MINIBOATS = Path(
-    r"C:\Users\samatha\OneDrive\Documentos\GitHub\agente_rme"
-    r"\projects\Mapas Referencia\Nature\MiniBoats.otbm"
+    "tests/fixtures/agente_rme/MiniBoats.otbm"
 )
 
 

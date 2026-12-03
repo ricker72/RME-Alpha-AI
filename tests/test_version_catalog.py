@@ -31,7 +31,7 @@ def test_updater_accepts_bare_alpha():
 
 def test_bump_script_syncs_updater_and_notes(tmp_path, monkeypatch):
     import re
-    import scripts.bump_version as bump
+    import scripts.build.bump_version as bump
 
     fake_updater = tmp_path / "updater.py"
     fake_updater.write_text('CURRENT_RELEASE = "v1.0.0-alpha.2"\n', encoding="utf-8")

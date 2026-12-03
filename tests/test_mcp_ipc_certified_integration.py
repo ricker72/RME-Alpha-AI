@@ -30,7 +30,7 @@ pytestmark = pytest.mark.integration
 def _map_path() -> Path:
     configured = os.environ.get("RME_TEST_OTBM")
     candidate = Path(configured) if configured else Path(
-        r"<RUTA_OTBM_VENORE_WIN>"
+        "tests/fixtures/test_map.otbm"
     )
     return candidate.resolve()
 
@@ -38,13 +38,13 @@ def _map_path() -> Path:
 def _naxed_house_map_path() -> Path:
     configured = os.environ.get("RME_TEST_NAXED_HOUSE_OTBM")
     candidate = Path(configured) if configured else Path(
-        r"<RUTA_OTBM_WIN>"
+        "tests/fixtures/test_map.otbm"
     )
     return candidate.resolve()
 
 
 def _agent_root() -> Path:
-    return Path(os.environ.get("RME_AGENT_ROOT", r"C:\Users\samatha\OneDrive\Documentos\GitHub\agente_rme")).resolve()
+    return Path(os.environ.get("RME_AGENT_ROOT", "tests/fixtures/agente_rme")).resolve()
 
 
 def _send(sock: socket.socket, payload: dict) -> None:

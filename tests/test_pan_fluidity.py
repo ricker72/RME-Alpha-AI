@@ -8,11 +8,15 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-MAP = r"<RUTA_OTBM_WIN>"
+MAP = "tests/fixtures/test_map.otbm"
 
 
 def _engine():
+    from pathlib import Path
     from workspace_core.adapter import CertifiedCoreAdapter
+
+    if not Path(MAP).is_file():
+        return None
 
     engine = CertifiedCoreAdapter()
     assert engine.open_otbm(MAP).ok
@@ -38,6 +42,8 @@ def _snapshot(stack):
 @pytest.mark.skipif(sys.platform != "win32", reason="Ruta .otbm de Windows del desarrollador")
 def test_area_candidates_preserve_extraction():
     engine = _engine()
+    if engine is None:
+        pytest.skip(f"OTBM fixture not found: {MAP}")
     areas = list(engine._otbm_index.get("tile_areas", ()) or ())
     assert len(areas) > 100000
     candidates = engine._area_candidates(140, 40, 7, 20, 20)
@@ -53,6 +59,8 @@ def test_area_candidates_preserve_extraction():
 @pytest.mark.skipif(sys.platform != "win32", reason="Ruta .otbm de Windows del desarrollador")
 def test_adopt_matches_sync_path():
     engine = _engine()
+    if engine is None:
+        pytest.skip(f"OTBM fixture not found: {MAP}")
     sync_chunk = engine.get_map_chunk(140, 40, 7, 16, 16)
     assert sync_chunk.tiles
     raw = engine._otbm_reader.extract_chunk_indexed(
@@ -78,6 +86,8 @@ def test_background_extractor_delivers():
 
     QApplication.instance() or QApplication([])
     engine = _engine()
+    if engine is None:
+        pytest.skip(f"OTBM fixture not found: {MAP}")
     spec = engine.async_extract_spec(140, 40, 7, 8, 8)
     assert spec and spec["path"]
     extractor = ChunkExtractor()

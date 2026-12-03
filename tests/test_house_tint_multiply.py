@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-MAP = Path(r"<RUTA_OTBM_WIN>")
+MAP = Path("tests/fixtures/test_map.otbm")
 
 
 def _needs_map():
@@ -55,6 +55,8 @@ def test_multiply_keeps_texture_detail():
 
     renderer = _renderer()
     engine = CertifiedCoreAdapter()
+    if not MAP.is_file():
+        pytest.skip(f"OTBM fixture not found: {MAP}")
     assert engine.open_otbm(str(MAP)).ok
     chunk = engine.get_map_chunk(100, 30, 7, 160, 60)
     target = next(
@@ -83,6 +85,8 @@ def test_tint_never_leaves_the_ground_cell():
 
     renderer = _renderer()
     engine = CertifiedCoreAdapter()
+    if not MAP.is_file():
+        pytest.skip(f"OTBM fixture not found: {MAP}")
     assert engine.open_otbm(str(MAP)).ok
     chunk = engine.get_map_chunk(100, 30, 7, 160, 60)
     by_coord = {(s.coord.x, s.coord.y): s for s in chunk.tiles}

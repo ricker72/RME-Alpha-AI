@@ -94,8 +94,8 @@ def test_new_items_have_sprites():
     from workspace_core.rendering.appearance_provider import AppearanceProvider
 
     folders = {
-        "15.30": Path(r"<RUTA_ASSETS_WIN>"),
-        "15.33": Path(r"<RUTA_ASSETS_TIBIA_WIN>"),
+        "15.30": Path("tests/fixtures/assets_1530"),
+        "15.33": Path("tests/fixtures/assets_1533"),
     }
     checked = 0
     for tag, folder in folders.items():

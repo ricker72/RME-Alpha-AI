@@ -19,7 +19,7 @@ from workspace_core.startup import (
     switch_active_profile,
 )
 
-NEW_PACK = Path(r"<RUTA_ASSETS_WIN>")
+NEW_PACK = Path("tests/fixtures/assets_1530")
 
 
 def _store(tmp_path):

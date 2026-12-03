@@ -196,8 +196,8 @@ def test_two_version_renderers_coexist(monkeypatch):
     from workspace_core.rendering.tile_renderer import create_tile_renderer
 
     monkeypatch.setattr(client_assets, "_preferences", lambda: (None, None))
-    old_pack = Path(r"<RUTA_ASSETS_1524_WIN>")
-    new_pack = Path(r"<RUTA_ASSETS_WIN>")
+    old_pack = Path("tests/fixtures/assets_1524")
+    new_pack = Path("tests/fixtures/assets_1530")
     if not old_pack.is_dir() or next(new_pack.glob("appearances-*.dat"), None) is None:
         pytest.skip("packs reales ausentes")
 

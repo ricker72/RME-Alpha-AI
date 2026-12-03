@@ -18,9 +18,9 @@ from workspace_core.asset_versions import (
     supported_versions,
 )
 
-PACK_1524 = Path(r"<RUTA_ASSETS_1524_WIN>")
-PACK_1530 = Path(r"<RUTA_ASSETS_WIN>")
-PACK_1533 = Path(r"<RUTA_ASSETS_TIBIA_WIN>")
+PACK_1524 = Path("tests/fixtures/assets_1524")
+PACK_1530 = Path("tests/fixtures/assets_1530")
+PACK_1533 = Path("tests/fixtures/assets_1533")
 
 
 def test_version_table_has_three_packs():

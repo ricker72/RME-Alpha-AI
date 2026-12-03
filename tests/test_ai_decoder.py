@@ -8,7 +8,7 @@ def test_world_analyzer_reports_playability_evidence(tmp_path, monkeypatch):
     # existing test suite rather than inventing a second parser.
     fixture = tmp_path / "map.otbm"
     fixture.write_bytes(b"\x00" * 4)
-    monkeypatch.setattr("scripts.otbm_walk.parse", lambda path, visit: 4)
+    monkeypatch.setattr("scripts.build.otbm_walk.parse", lambda path, visit: 4)
     result = analyze_world_otbm(fixture)
     assert result["status"] == "PASS"
     assert "construction_order" in result["planner_guidance"]
