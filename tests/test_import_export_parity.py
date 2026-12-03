@@ -5,6 +5,7 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from pathlib import Path
 from types import SimpleNamespace
 
 from workspace_core.editor.creature_catalog_loader import (
