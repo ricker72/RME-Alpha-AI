@@ -259,7 +259,7 @@ def test_map_view_selection_and_overlay_forwarding():
         assert committed.tile_count == 2
         assert view.select_all_current_floor().tile_count == 10
         view.clear_selection()
-        assert ("clear_selection",) in scene.calls
+        assert ("clear_selection_state",) in scene.calls
         assert view.input_state()["selecting"] is False
     finally:
         view.deleteLater()
