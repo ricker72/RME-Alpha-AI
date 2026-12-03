@@ -1,0 +1,19 @@
+{
+  "name": "skill.build_matrix",
+  "version": "0.1.0",
+  "description": "Verificación de compilación multiplataforma local y verificación de artefactos",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {platforms_checked, build_tools_available, artifacts_verified, errors}"
+  },
+  "preconditions": [],
+  "postconditions": [
+    ".ai/reports/<timestamp>/build_matrix.json exists",
+    ".ai/reports/<timestamp>/build_matrix.md exists"
+  ],
+  "safety_level": "read_only"
+}

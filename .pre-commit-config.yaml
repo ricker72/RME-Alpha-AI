@@ -1,0 +1,63 @@
+# RME Alpha AI — pre-commit configuration
+repos:
+  - repo: local
+    hooks:
+      - id: repo-audit
+        name: skill.repo_audit
+        entry: python -m tools.skills run skill.repo_audit
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: "Inventory tree, binaries, .gitignore, sizes, licenses, orphans"
+
+      - id: secrets-scan
+        name: skill.secrets_scan
+        entry: python -m tools.skills run skill.secrets_scan
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: "Scan for keys, tokens, IPs, endpoints, DSNs, certificates"
+        stages: [commit]
+
+      - id: dependency-audit
+        name: skill.dependency_audit
+        entry: python -m tools.skills run skill.dependency_audit
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: "pip-audit, npm audit, cargo audit, SBOM"
+
+      - id: static-analysis
+        name: skill.static_analysis
+        entry: python -m tools.skills run skill.static_analysis
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: "ruff, mypy, bandit, semgrep, clang-tidy, cppcheck"
+
+      - id: edit-guard
+        name: skill.edit_guard
+        entry: python -m tools.skills run skill.edit_guard
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: "Pre-commit guard: blocks writes if security skills fail"
+        stages: [commit]
+        fail_fast: true
+
+      - id: test-runner
+        name: skill.test_runner
+        entry: python -m tools.skills run skill.test_runner --threshold 80
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: "Run test suite with coverage threshold"
+        stages: [commit]
+
+      - id: docs-sync
+        name: skill.docs_sync
+        entry: python -m tools.skills run skill.docs_sync
+        language: system
+        types: [markdown]
+        pass_filenames: false
+        description: "Verify README, CHANGELOG, docs/ are in sync"

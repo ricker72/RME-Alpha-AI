@@ -1,0 +1,41 @@
+# RME Alpha AI — .gitattributes
+# Normalize line endings and text encoding for cross-platform consistency.
+
+* text=auto eol=lf
+
+*.py text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.md text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.rst text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.pyd binary
+*.whl binary
+*.zip binary
+*.pkl binary
+
+poetry.lock text eol=lf
+pipfile.lock text eol=lf

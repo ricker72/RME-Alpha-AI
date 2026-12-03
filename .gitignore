@@ -1,0 +1,77 @@
+# RME Alpha AI — .gitignore
+
+# Compiled / build artefacts (never version binaries)
+builds/
+dist/
+dist_current/
+_internal/
+*.exe
+*.dll
+*.so
+*.dylib
+*.pyd
+*.pyc
+*.pyo
+*.pdb
+*.egg
+*.whl
+*.nupkg
+*.vsix
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OS
+$RECYCLE.BIN/
+
+# Local secrets and config
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+*.crt
+*.p12
+
+# Logs
+*.log
+*.err
+status.txt
+test_pw.txt
+
+# PyInstaller spec
+*.spec
+
+# MCP / IPC runtime
+.mcp_sessions/
+
+# DSH / agent profiles (local only)
+.opencode/
+.cursor/
+
+# Releases (shipped as zip, not via Git)
+RME.Alpha.AI.zip
+RME.Alpha.AI.zip.sha256

@@ -1,0 +1,24 @@
+{
+  "name": "skill.mcp_server",
+  "version": "0.1.0",
+  "description": "Plantilla y bootstrap de un MCP server que exponga los skills anteriores por stdio/HTTP",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)",
+    "transport": "string (stdio|http, default: stdio)",
+    "port": "number (default: 8765, solo para http)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {server_created, tools_exposed, transport, entry_point}"
+  },
+  "preconditions": [
+    "Al menos 3 skills deben existir en .ai/skills/"
+  ],
+  "postconditions": [
+    "tools/mcp_server/ existe con server.py",
+    ".ai/reports/<timestamp>/mcp_server.json exists",
+    ".ai/reports/<timestamp>/mcp_server.md exists"
+  ],
+  "safety_level": "read_only"
+}

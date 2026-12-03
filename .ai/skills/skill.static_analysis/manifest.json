@@ -1,0 +1,19 @@
+{
+  "name": "skill.static_analysis",
+  "version": "0.1.0",
+  "description": "Análisis estático: ruff, mypy, bandit, semgrep, clang-tidy, cppcheck según lenguaje detectado",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {files_analyzed, tools_used, issues, critical, high, medium, low, info}"
+  },
+  "preconditions": [],
+  "postconditions": [
+    ".ai/reports/<timestamp>/static_analysis.json exists",
+    ".ai/reports/<timestamp>/static_analysis.md exists"
+  ],
+  "safety_level": "read_only"
+}

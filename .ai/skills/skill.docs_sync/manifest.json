@@ -1,0 +1,19 @@
+{
+  "name": "skill.docs_sync",
+  "version": "0.1.0",
+  "description": "Verifica que README.md, CHANGELOG.md, docs/ reflejen los cambios del proyecto",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {readme_exists, changelog_exists, docs_count, missing_docs, stale_sections}"
+  },
+  "preconditions": [],
+  "postconditions": [
+    ".ai/reports/<timestamp>/docs_sync.json exists",
+    ".ai/reports/<timestamp>/docs_sync.md exists"
+  ],
+  "safety_level": "read_only"
+}

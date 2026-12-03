@@ -1,0 +1,36 @@
+{
+  "skill": "skill.dependency_audit",
+  "version": "0.1.0",
+  "timestamp": "20261203T041814Z",
+  "root": "C:\\Users\\samatha\\OneDrive\\Desktop\\RME Alpha AI",
+  "summary": {
+    "manifests_detected": {
+      "pip": [
+        "pyproject.toml",
+        "requirements.txt"
+      ],
+      "npm": [],
+      "cargo": []
+    },
+    "files_scanned": 2,
+    "tools_used": [
+      "pip-audit"
+    ],
+    "advisories": 1,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 1,
+    "sbom_generated": true
+  },
+  "advisories": [
+    {
+      "tool": "pip-audit",
+      "severity": "INFO",
+      "package": "n/a",
+      "version": "n/a",
+      "advisory": "pip-audit no está instalado; saltando auditoría Python"
+    }
+  ]
+}

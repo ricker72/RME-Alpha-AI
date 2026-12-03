@@ -1,0 +1,19 @@
+{
+  "name": "skill.dependency_audit",
+  "version": "0.1.0",
+  "description": "Auditoría de dependencias: pip-audit, npm audit, cargo audit, osv-scanner, SBOM (CycloneDX/SPDX)",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {files_scanned, tools_used, advisories, critical, high, medium, low, sbom_generated}"
+  },
+  "preconditions": [],
+  "postconditions": [
+    ".ai/reports/<timestamp>/dependency_audit.json exists",
+    ".ai/reports/<timestamp>/dependency_audit.md exists"
+  ],
+  "safety_level": "read_only"
+}

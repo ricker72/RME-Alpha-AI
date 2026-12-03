@@ -1,0 +1,54 @@
+{
+  "skill": "skill.static_analysis",
+  "version": "0.1.0",
+  "timestamp": "20261203T042857Z",
+  "root": "C:\\Users\\samatha\\OneDrive\\Desktop\\RME Alpha AI",
+  "summary": {
+    "languages_detected": {
+      "python": 407
+    },
+    "files_analyzed": 407,
+    "tools_used": [
+      "ruff",
+      "mypy",
+      "bandit",
+      "semgrep"
+    ],
+    "issues": 4,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 4
+  },
+  "issues": [
+    {
+      "tool": "ruff",
+      "severity": "INFO",
+      "file": "n/a",
+      "line": 0,
+      "message": "ruff no está instalado; saltando análisis Python"
+    },
+    {
+      "tool": "mypy",
+      "severity": "INFO",
+      "file": "n/a",
+      "line": 0,
+      "message": "mypy no está instalado; saltando análisis de tipos Python"
+    },
+    {
+      "tool": "bandit",
+      "severity": "INFO",
+      "file": "n/a",
+      "line": 0,
+      "message": "bandit no está instalado; saltando análisis de seguridad Python"
+    },
+    {
+      "tool": "semgrep",
+      "severity": "INFO",
+      "file": "n/a",
+      "line": 0,
+      "message": "semgrep no está instalado; saltando análisis estático"
+    }
+  ]
+}

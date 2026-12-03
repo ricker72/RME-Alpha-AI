@@ -1,0 +1,16 @@
+{
+  "skill": "skill.test_runner",
+  "version": "0.1.0",
+  "timestamp": "20261203T042859Z",
+  "root": "C:\\Users\\samatha\\OneDrive\\Desktop\\RME Alpha AI",
+  "summary": {
+    "framework": "pytest",
+    "threshold": 80,
+    "tests_run": 0,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "coverage_percent": null,
+    "passed_threshold": true
+  }
+}

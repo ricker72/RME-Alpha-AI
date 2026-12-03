@@ -1,0 +1,19 @@
+{
+  "name": "skill.secrets_scan",
+  "version": "0.1.0",
+  "description": "Escaneo de claves, tokens, IPs, endpoints, DSNs, .env, API_KEY, SECRET, password=, certificados, *.pem, *.pfx",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {files_scanned, findings, critical, high, medium, low, info}"
+  },
+  "preconditions": [],
+  "postconditions": [
+    ".ai/reports/<timestamp>/secrets_scan.json exists",
+    ".ai/reports/<timestamp>/secrets_scan.md exists"
+  ],
+  "safety_level": "read_only"
+}

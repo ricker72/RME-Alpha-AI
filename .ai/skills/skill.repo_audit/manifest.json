@@ -1,0 +1,19 @@
+{
+  "name": "skill.repo_audit",
+  "version": "0.1.0",
+  "description": "Inventario del árbol, detección de binarios, .gitignore, tamaños, licencias, archivos huérfanos",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {files, dirs, binaries, total_size_bytes, orphaned, gitignore_exists, licenses}"
+  },
+  "preconditions": [],
+  "postconditions": [
+    ".ai/reports/<timestamp>/repo_audit.json exists",
+    ".ai/reports/<timestamp>/repo_audit.md exists"
+  ],
+  "safety_level": "read_only"
+}

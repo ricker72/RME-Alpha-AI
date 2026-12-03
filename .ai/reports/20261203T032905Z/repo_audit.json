@@ -1,0 +1,5786 @@
+{
+  "skill": "skill.repo_audit",
+  "version": "0.1.0",
+  "timestamp": "20261203T032905Z",
+  "root": "C:\\Users\\samatha\\OneDrive\\Desktop\\RME Alpha AI",
+  "summary": {
+    "files": 888,
+    "dirs": 45,
+    "binaries": 65,
+    "total_size_bytes": 36424756,
+    "total_size_human": "34.74 MiB",
+    "orphaned": [],
+    "gitignore_exists": true,
+    "gitignore_path": ".gitignore",
+    "licenses": []
+  },
+  "binaries": [
+    {
+      "path": "resources\\fonts\\DejaVuSans.ttf",
+      "size": 757076,
+      "size_human": "739.33 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_1.png",
+      "size": 388,
+      "size_human": "388 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_1_small.png",
+      "size": 268,
+      "size_human": "268 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_2.png",
+      "size": 412,
+      "size_human": "412 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_2_small.png",
+      "size": 286,
+      "size_human": "286 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_3.png",
+      "size": 460,
+      "size_human": "460 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_3_small.png",
+      "size": 341,
+      "size_human": "341 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_4.png",
+      "size": 417,
+      "size_human": "417 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_4_small.png",
+      "size": 334,
+      "size_human": "334 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_5.png",
+      "size": 451,
+      "size_human": "451 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_5_small.png",
+      "size": 346,
+      "size_human": "346 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_6.png",
+      "size": 397,
+      "size_human": "397 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_6_small.png",
+      "size": 323,
+      "size_human": "323 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_7.png",
+      "size": 406,
+      "size_human": "406 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_7_small.png",
+      "size": 343,
+      "size_human": "343 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_locked.png",
+      "size": 425,
+      "size_human": "425 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_locked_small.png",
+      "size": 287,
+      "size_human": "287 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_magic.png",
+      "size": 386,
+      "size_human": "386 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_magic_small.png",
+      "size": 257,
+      "size_human": "257 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_normal.png",
+      "size": 374,
+      "size_human": "374 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_normal_small.png",
+      "size": 260,
+      "size_human": "260 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_quest.png",
+      "size": 381,
+      "size_human": "381 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_quest_small.png",
+      "size": 245,
+      "size_human": "245 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\eraser.png",
+      "size": 417,
+      "size_human": "417 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\eraser_small.png",
+      "size": 285,
+      "size_human": "285 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\gem_edit.png",
+      "size": 278,
+      "size_human": "278 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\gem_move.png",
+      "size": 255,
+      "size_human": "255 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\icon\\rme_icon.ico",
+      "size": 16958,
+      "size_human": "16.56 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\icon\\rme_icon.png",
+      "size": 8413,
+      "size_human": "8.22 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_logout.png",
+      "size": 465,
+      "size_human": "465 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_logout_small.png",
+      "size": 329,
+      "size_human": "329 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_pvp.png",
+      "size": 453,
+      "size_human": "453 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_pvp_small.png",
+      "size": 331,
+      "size_human": "331 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\optional_border.png",
+      "size": 353,
+      "size_human": "353 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\optional_border_small.png",
+      "size": 250,
+      "size_human": "250 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\protection_zone.png",
+      "size": 401,
+      "size_human": "401 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\protection_zone_small.png",
+      "size": 312,
+      "size_human": "312 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\pvp_zone.png",
+      "size": 450,
+      "size_human": "450 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\pvp_zone_small.png",
+      "size": 332,
+      "size_human": "332 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_1.png",
+      "size": 341,
+      "size_human": "341 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_1_small.png",
+      "size": 252,
+      "size_human": "252 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_2.png",
+      "size": 332,
+      "size_human": "332 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_2_small.png",
+      "size": 241,
+      "size_human": "241 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_3.png",
+      "size": 348,
+      "size_human": "348 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_3_small.png",
+      "size": 247,
+      "size_human": "247 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_4.png",
+      "size": 270,
+      "size_human": "270 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_4_small.png",
+      "size": 199,
+      "size_human": "199 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_5.png",
+      "size": 246,
+      "size_human": "246 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_5_small.png",
+      "size": 180,
+      "size_human": "180 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_6.png",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_6_small.png",
+      "size": 158,
+      "size_human": "158 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_7.png",
+      "size": 177,
+      "size_human": "177 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_7_small.png",
+      "size": 126,
+      "size_human": "126 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\Spawn_Monster.png",
+      "size": 1563,
+      "size_human": "1.53 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\Spawn_Npc.png",
+      "size": 1307,
+      "size_human": "1.28 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_hatch.png",
+      "size": 460,
+      "size_human": "460 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_hatch_small.png",
+      "size": 263,
+      "size_human": "263 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_normal.png",
+      "size": 371,
+      "size_human": "371 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_normal_small.png",
+      "size": 228,
+      "size_human": "228 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\preview_modernized.png",
+      "size": 14414,
+      "size_human": "14.08 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\rmeAIstudio.ico",
+      "size": 231085,
+      "size_human": "225.67 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\rmeAIstudio.png",
+      "size": 2029512,
+      "size_human": "1.94 MiB",
+      "is_binary": true
+    },
+    {
+      "path": "tools\\skills\\__pycache__\\__init__.cpython-314.pyc",
+      "size": 367,
+      "size_human": "367 B",
+      "is_binary": true
+    },
+    {
+      "path": "tools\\skills\\__pycache__\\__main__.cpython-314.pyc",
+      "size": 287,
+      "size_human": "287 B",
+      "is_binary": true
+    },
+    {
+      "path": "tools\\skills\\__pycache__\\cli.cpython-314.pyc",
+      "size": 8392,
+      "size_human": "8.20 KiB",
+      "is_binary": true
+    }
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 678,
+      "size_human": "678 B",
+      "is_binary": false
+    },
+    {
+      "path": ".github\\copilot-instructions.md",
+      "size": 263,
+      "size_human": "263 B",
+      "is_binary": false
+    },
+    {
+      "path": ".gitignore",
+      "size": 772,
+      "size_human": "772 B",
+      "is_binary": false
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "size": 2094,
+      "size_human": "2.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "app_theme.py",
+      "size": 5159,
+      "size_human": "5.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "biome_material_combinations.py",
+      "size": 13001,
+      "size_human": "12.70 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size": 8171,
+      "size_human": "7.98 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "check_tint3.py",
+      "size": 3561,
+      "size_human": "3.48 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "diagnose_tile.py",
+      "size": 6152,
+      "size_human": "6.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\AGENTS.md",
+      "size": 888,
+      "size_human": "888 B",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\ARCHITECTURE.md",
+      "size": 1678,
+      "size_human": "1.64 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\AUDIT_REPORT.md",
+      "size": 13837,
+      "size_human": "13.51 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\CI.md",
+      "size": 1362,
+      "size_human": "1.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\CROSS_PLATFORM.md",
+      "size": 1309,
+      "size_human": "1.28 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\RME_ALPHA_AI_MCP_INTEGRATION.md",
+      "size": 8934,
+      "size_human": "8.72 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\RME_ALPHA_AI_MCP_SECURITY_DESIGN.md",
+      "size": 6286,
+      "size_human": "6.14 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\SECURITY.md",
+      "size": 1752,
+      "size_human": "1.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\SKILLS.md",
+      "size": 2069,
+      "size_human": "2.02 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "docs\\WORKTREE.md",
+      "size": 845,
+      "size_human": "845 B",
+      "is_binary": false
+    },
+    {
+      "path": "fix.py",
+      "size": 140,
+      "size_human": "140 B",
+      "is_binary": false
+    },
+    {
+      "path": "generation_governance.py",
+      "size": 4065,
+      "size_human": "3.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "generation_integration.py",
+      "size": 5857,
+      "size_human": "5.72 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "i18n.py",
+      "size": 42659,
+      "size_human": "41.66 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "inspect_animation_appearance.py",
+      "size": 4093,
+      "size_human": "4.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "list.ps1",
+      "size": 8,
+      "size_human": "8 B",
+      "is_binary": false
+    },
+    {
+      "path": "list_brushes.py",
+      "size": 113,
+      "size_human": "113 B",
+      "is_binary": false
+    },
+    {
+      "path": "list_dir.py",
+      "size": 105,
+      "size_human": "105 B",
+      "is_binary": false
+    },
+    {
+      "path": "list_resources.py",
+      "size": 141,
+      "size_human": "141 B",
+      "is_binary": false
+    },
+    {
+      "path": "main.py",
+      "size": 9247,
+      "size_human": "9.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mainwindow.py",
+      "size": 205089,
+      "size_human": "200.28 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "MANUAL_USUARIO.md",
+      "size": 7770,
+      "size_human": "7.59 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "map_biome_orchestrator.py",
+      "size": 11748,
+      "size_human": "11.47 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "map_generation_pipeline.py",
+      "size": 3573,
+      "size_human": "3.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mat.py",
+      "size": 205,
+      "size_human": "205 B",
+      "is_binary": false
+    },
+    {
+      "path": "MCP_ARCHITECTURE.md",
+      "size": 22490,
+      "size_human": "21.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\__init__.py",
+      "size": 1909,
+      "size_human": "1.86 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\build_integration.py",
+      "size": 6291,
+      "size_human": "6.14 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\command_execution_engine.py",
+      "size": 6464,
+      "size_human": "6.31 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\diagnostics_engine.py",
+      "size": 4756,
+      "size_human": "4.64 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\error_handling.py",
+      "size": 3341,
+      "size_human": "3.26 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\file_system_manager.py",
+      "size": 8251,
+      "size_human": "8.06 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\interfaces.py",
+      "size": 11246,
+      "size_human": "10.98 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\logging_system.py",
+      "size": 3327,
+      "size_human": "3.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\project_adapter\\__init__.py",
+      "size": 455,
+      "size_human": "455 B",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\project_adapter\\rme_adapter.py",
+      "size": 11746,
+      "size_human": "11.47 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\project_context_manager.py",
+      "size": 3330,
+      "size_human": "3.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\prompt_registry.py",
+      "size": 1622,
+      "size_human": "1.58 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\resource_registry.py",
+      "size": 1691,
+      "size_human": "1.65 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\response_management.py",
+      "size": 2842,
+      "size_human": "2.78 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\security_layer.py",
+      "size": 3312,
+      "size_human": "3.23 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\server.py",
+      "size": 9900,
+      "size_human": "9.67 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\tool_registry.py",
+      "size": 2147,
+      "size_human": "2.10 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "mcp_server_core\\validation_engine.py",
+      "size": 8197,
+      "size_human": "8.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "MIGRATION_REPORT.md",
+      "size": 3156,
+      "size_human": "3.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\__init__.py",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\action_history_panel.py",
+      "size": 3725,
+      "size_human": "3.64 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\ai_dock.py",
+      "size": 21818,
+      "size_human": "21.31 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\animation_inspector_hud.py",
+      "size": 27555,
+      "size_human": "26.91 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\asset_profiles_dialog.py",
+      "size": 8063,
+      "size_human": "7.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\cli_chat_panel.py",
+      "size": 9207,
+      "size_human": "8.99 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\cli_control_panel.py",
+      "size": 4473,
+      "size_human": "4.37 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\coordinates_panel.py",
+      "size": 1191,
+      "size_human": "1.16 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\diagnostics_console.py",
+      "size": 1137,
+      "size_human": "1.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\generation_review_panel.py",
+      "size": 4573,
+      "size_human": "4.47 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\goto_coordinates_dialog.py",
+      "size": 2066,
+      "size_human": "2.02 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\houses_panel.py",
+      "size": 266,
+      "size_human": "266 B",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\layer_panel.py",
+      "size": 1378,
+      "size_human": "1.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\light_control_dialog.py",
+      "size": 8051,
+      "size_human": "7.86 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\live_hud.py",
+      "size": 11757,
+      "size_human": "11.48 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\lua_studio_hud.py",
+      "size": 26010,
+      "size_human": "25.40 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\map_properties_panel.py",
+      "size": 9012,
+      "size_human": "8.80 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\material_sync_hud.py",
+      "size": 49262,
+      "size_human": "48.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\mcp_control_dock.py",
+      "size": 19753,
+      "size_human": "19.29 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\metadata_records_panel.py",
+      "size": 7342,
+      "size_human": "7.17 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\minimap_panel.py",
+      "size": 4564,
+      "size_human": "4.46 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\npc_maker_hud.py",
+      "size": 47335,
+      "size_human": "46.23 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\npcs_panel.py",
+      "size": 258,
+      "size_human": "258 B",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\properties_panel.py",
+      "size": 18040,
+      "size_human": "17.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\rme_extra_dialogs.py",
+      "size": 4406,
+      "size_human": "4.30 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\rme_jump_dialogs.py",
+      "size": 21258,
+      "size_human": "20.76 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\rme_palette_dock.py",
+      "size": 54086,
+      "size_human": "52.82 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\rme_search_dialogs.py",
+      "size": 8095,
+      "size_human": "7.91 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\script_creator_hud.py",
+      "size": 29077,
+      "size_human": "28.40 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\selection_export_dock.py",
+      "size": 2739,
+      "size_human": "2.67 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\spawns_panel.py",
+      "size": 266,
+      "size_human": "266 B",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\sprite_grid.py",
+      "size": 8449,
+      "size_human": "8.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\sqlite_materials_inspector.py",
+      "size": 13672,
+      "size_human": "13.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\style_profile_panel.py",
+      "size": 3780,
+      "size_human": "3.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\terrain_palette.py",
+      "size": 2478,
+      "size_human": "2.42 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\tile_diagnostic_hud.py",
+      "size": 15473,
+      "size_human": "15.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\tileset_palette.py",
+      "size": 2617,
+      "size_human": "2.56 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\towns_panel.py",
+      "size": 262,
+      "size_human": "262 B",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\version_widgets.py",
+      "size": 3330,
+      "size_human": "3.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\waypoints_panel.py",
+      "size": 865,
+      "size_human": "865 B",
+      "is_binary": false
+    },
+    {
+      "path": "panels\\zones_panel.py",
+      "size": 262,
+      "size_human": "262 B",
+      "is_binary": false
+    },
+    {
+      "path": "procedural_map_generator.py",
+      "size": 26326,
+      "size_human": "25.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "PROJECT_ARCHITECTURE_ANALYSIS.md",
+      "size": 24578,
+      "size_human": "24.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 917,
+      "size_human": "917 B",
+      "is_binary": false
+    },
+    {
+      "path": "README.md",
+      "size": 19083,
+      "size_human": "18.64 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "ReleaseNotes.md",
+      "size": 36946,
+      "size_human": "36.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "requirements.txt",
+      "size": 62,
+      "size_human": "62 B",
+      "is_binary": false
+    },
+    {
+      "path": "res.py",
+      "size": 106,
+      "size_human": "106 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\asset_versions.json",
+      "size": 1279,
+      "size_human": "1.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\creatures\\monsters.xml",
+      "size": 115110,
+      "size_human": "112.41 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\creatures\\npcs.xml",
+      "size": 131240,
+      "size_human": "128.16 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\borders\\borders.xml",
+      "size": 97912,
+      "size_human": "95.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\borders.xml",
+      "size": 82,
+      "size_human": "82 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\animals.xml",
+      "size": 269,
+      "size_human": "269 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\brushes.xml",
+      "size": 662,
+      "size_human": "662 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\constructions.xml",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\decorations.xml",
+      "size": 312,
+      "size_human": "312 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\doodads.xml",
+      "size": 655329,
+      "size_human": "639.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\fields.xml",
+      "size": 1910,
+      "size_human": "1.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\flowers.xml",
+      "size": 2652,
+      "size_human": "2.59 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\grass.xml",
+      "size": 1954,
+      "size_human": "1.91 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\grounds.xml",
+      "size": 107201,
+      "size_human": "104.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\holes.xml",
+      "size": 958,
+      "size_human": "958 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\natural_products.xml",
+      "size": 714,
+      "size_human": "714 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\statues.xml",
+      "size": 283,
+      "size_human": "283 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\stones.xml",
+      "size": 31447,
+      "size_human": "30.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\tiny_borders.xml",
+      "size": 511,
+      "size_human": "511 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\trees.xml",
+      "size": 18683,
+      "size_human": "18.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs\\walls.xml",
+      "size": 80600,
+      "size_human": "78.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\brushs.xml",
+      "size": 701,
+      "size_human": "701 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\items\\items.xml",
+      "size": 4160380,
+      "size_human": "3.97 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\items.xml",
+      "size": 4160380,
+      "size_human": "3.97 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\materials.db",
+      "size": 1851392,
+      "size_human": "1.77 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\materials.db-shm",
+      "size": 32768,
+      "size_human": "32.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\materials.db-wal",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\materials.xml",
+      "size": 485,
+      "size_human": "485 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\addons_and_quest_items.xml",
+      "size": 4291,
+      "size_human": "4.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\animals.xml",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\architecture.xml",
+      "size": 7140,
+      "size_human": "6.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\archway.xml",
+      "size": 158,
+      "size_human": "158 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\banners.xml",
+      "size": 861,
+      "size_human": "861 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\blank.xml",
+      "size": 23910,
+      "size_human": "23.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\boats.xml",
+      "size": 571,
+      "size_human": "571 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\borders.xml",
+      "size": 7299,
+      "size_human": "7.13 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\bottom.xml",
+      "size": 285,
+      "size_human": "285 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\bridges.xml",
+      "size": 464,
+      "size_human": "464 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\common.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\constructions.xml",
+      "size": 184,
+      "size_human": "184 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\containers.xml",
+      "size": 1082,
+      "size_human": "1.06 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\contest_prizes.xml",
+      "size": 195,
+      "size_human": "195 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\corpses.xml",
+      "size": 10341,
+      "size_human": "10.10 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\creature_outfits.xml",
+      "size": 132,
+      "size_human": "132 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\creature_products.xml",
+      "size": 4991,
+      "size_human": "4.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\crystals.xml",
+      "size": 340,
+      "size_human": "340 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\decorations.xml",
+      "size": 517,
+      "size_human": "517 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\depots.xml",
+      "size": 202,
+      "size_human": "202 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\desert.xml",
+      "size": 1619,
+      "size_human": "1.58 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\dools.xml",
+      "size": 4088,
+      "size_human": "3.99 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\equipments_amulets.xml",
+      "size": 1431,
+      "size_human": "1.40 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\equipments_armors.xml",
+      "size": 1525,
+      "size_human": "1.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\equipments_boots.xml",
+      "size": 1103,
+      "size_human": "1.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\equipments_helmets.xml",
+      "size": 2004,
+      "size_human": "1.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\equipments_legs.xml",
+      "size": 889,
+      "size_human": "889 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\equipments_rings.xml",
+      "size": 1001,
+      "size_human": "1001 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\equipments_shields.xml",
+      "size": 1057,
+      "size_human": "1.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\exterior.xml",
+      "size": 20032,
+      "size_human": "19.56 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\festive_items.xml",
+      "size": 1111,
+      "size_human": "1.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\fields.xml",
+      "size": 301,
+      "size_human": "301 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\fluid_containers.xml",
+      "size": 326,
+      "size_human": "326 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\food.xml",
+      "size": 863,
+      "size_human": "863 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\full_grounds.xml",
+      "size": 586,
+      "size_human": "586 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\furniture.xml",
+      "size": 622,
+      "size_human": "622 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\grass.xml",
+      "size": 228,
+      "size_human": "228 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\grounds_mountains.xml",
+      "size": 622,
+      "size_human": "622 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\grounds_nature.xml",
+      "size": 4991,
+      "size_human": "4.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\grounds_ornamented.xml",
+      "size": 14200,
+      "size_human": "13.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\grounds_tiny_borders.xml",
+      "size": 2176,
+      "size_human": "2.12 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\hangables.xml",
+      "size": 18387,
+      "size_human": "17.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\interior.xml",
+      "size": 20513,
+      "size_human": "20.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\kitchen.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\levers.xml",
+      "size": 232,
+      "size_human": "232 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\magic_fields.xml",
+      "size": 1797,
+      "size_human": "1.75 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\magical_items.xml",
+      "size": 247,
+      "size_human": "247 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\mountains.xml",
+      "size": 7280,
+      "size_human": "7.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\musical_instruments.xml",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\natural_products.xml",
+      "size": 384,
+      "size_human": "384 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature.xml",
+      "size": 15438,
+      "size_human": "15.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_brushes.xml",
+      "size": 344,
+      "size_human": "344 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_flowers.xml",
+      "size": 824,
+      "size_human": "824 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_grass.xml",
+      "size": 950,
+      "size_human": "950 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_holes.xml",
+      "size": 374,
+      "size_human": "374 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_stones.xml",
+      "size": 3861,
+      "size_human": "3.77 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_stones_crystals.xml",
+      "size": 1418,
+      "size_human": "1.38 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_tiny_borders.xml",
+      "size": 4137,
+      "size_human": "4.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\nature_trees.xml",
+      "size": 3822,
+      "size_human": "3.73 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\new_amulets.xml",
+      "size": 176,
+      "size_human": "176 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\new_creature_products.xml",
+      "size": 255,
+      "size_human": "255 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\new_helmets.xml",
+      "size": 136,
+      "size_human": "136 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\new_items.xml",
+      "size": 1734,
+      "size_human": "1.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\new_other_items.xml",
+      "size": 513,
+      "size_human": "513 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\new_soul_cores.xml",
+      "size": 179,
+      "size_human": "179 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\new_weapons.xml",
+      "size": 159,
+      "size_human": "159 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\oldschool.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\pipes.xml",
+      "size": 515,
+      "size_human": "515 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\potions.xml",
+      "size": 391,
+      "size_human": "391 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\quest_objects.xml",
+      "size": 175,
+      "size_human": "175 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\raillings.xml",
+      "size": 1834,
+      "size_human": "1.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\refuse.xml",
+      "size": 104,
+      "size_human": "104 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\remains.xml",
+      "size": 105,
+      "size_human": "105 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\rocks.xml",
+      "size": 103,
+      "size_human": "103 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\roofs.xml",
+      "size": 5415,
+      "size_human": "5.29 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\rubbish.xml",
+      "size": 147,
+      "size_human": "147 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\runes.xml",
+      "size": 179,
+      "size_human": "179 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\sea.xml",
+      "size": 2211,
+      "size_human": "2.16 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\signs.xml",
+      "size": 2388,
+      "size_human": "2.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\skulls_bones.xml",
+      "size": 1787,
+      "size_human": "1.75 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\snow.xml",
+      "size": 1643,
+      "size_human": "1.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\splash.xml",
+      "size": 769,
+      "size_human": "769 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\stairs.xml",
+      "size": 7807,
+      "size_human": "7.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\statues.xml",
+      "size": 4514,
+      "size_human": "4.41 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\store.xml",
+      "size": 295,
+      "size_human": "295 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\taming_items.xml",
+      "size": 823,
+      "size_human": "823 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\teleports.xml",
+      "size": 665,
+      "size_human": "665 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\tools.xml",
+      "size": 1217,
+      "size_human": "1.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\trash.xml",
+      "size": 555,
+      "size_human": "555 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\trinkets.xml",
+      "size": 2642,
+      "size_human": "2.58 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\trophies.xml",
+      "size": 679,
+      "size_human": "679 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\unknown.xml",
+      "size": 4229,
+      "size_human": "4.13 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\utilities.xml",
+      "size": 128,
+      "size_human": "128 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\valuables.xml",
+      "size": 827,
+      "size_human": "827 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\walls.xml",
+      "size": 27079,
+      "size_human": "26.44 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_ammo.xml",
+      "size": 679,
+      "size_human": "679 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_axe.xml",
+      "size": 1394,
+      "size_human": "1.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_club.xml",
+      "size": 1567,
+      "size_human": "1.53 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_distance.xml",
+      "size": 800,
+      "size_human": "800 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_replica.xml",
+      "size": 133,
+      "size_human": "133 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_spellbook.xml",
+      "size": 303,
+      "size_human": "303 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_sword.xml",
+      "size": 1729,
+      "size_human": "1.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\weapons_wand_and_rod.xml",
+      "size": 746,
+      "size_human": "746 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets\\writeables.xml",
+      "size": 4054,
+      "size_human": "3.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\tilesets.xml",
+      "size": 4431,
+      "size_human": "4.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.30\\VERSION.json",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\borders\\borders.xml",
+      "size": 97912,
+      "size_human": "95.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\borders.xml",
+      "size": 82,
+      "size_human": "82 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\animals.xml",
+      "size": 269,
+      "size_human": "269 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\brushes.xml",
+      "size": 662,
+      "size_human": "662 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\constructions.xml",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\decorations.xml",
+      "size": 312,
+      "size_human": "312 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\doodads.xml",
+      "size": 655329,
+      "size_human": "639.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\fields.xml",
+      "size": 1910,
+      "size_human": "1.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\flowers.xml",
+      "size": 2652,
+      "size_human": "2.59 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\grass.xml",
+      "size": 1954,
+      "size_human": "1.91 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\grounds.xml",
+      "size": 107201,
+      "size_human": "104.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\holes.xml",
+      "size": 958,
+      "size_human": "958 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\natural_products.xml",
+      "size": 714,
+      "size_human": "714 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\statues.xml",
+      "size": 283,
+      "size_human": "283 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\stones.xml",
+      "size": 31447,
+      "size_human": "30.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\tiny_borders.xml",
+      "size": 511,
+      "size_human": "511 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\trees.xml",
+      "size": 18683,
+      "size_human": "18.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs\\walls.xml",
+      "size": 80600,
+      "size_human": "78.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\brushs.xml",
+      "size": 701,
+      "size_human": "701 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\items\\items.xml",
+      "size": 4160380,
+      "size_human": "3.97 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\items.xml",
+      "size": 4256316,
+      "size_human": "4.06 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\materials.db",
+      "size": 1851392,
+      "size_human": "1.77 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\materials.db-shm",
+      "size": 32768,
+      "size_human": "32.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\materials.db-wal",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\materials.xml",
+      "size": 485,
+      "size_human": "485 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\addons_and_quest_items.xml",
+      "size": 4291,
+      "size_human": "4.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\animals.xml",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\architecture.xml",
+      "size": 7140,
+      "size_human": "6.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\archway.xml",
+      "size": 158,
+      "size_human": "158 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\banners.xml",
+      "size": 861,
+      "size_human": "861 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\blank.xml",
+      "size": 23910,
+      "size_human": "23.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\boats.xml",
+      "size": 571,
+      "size_human": "571 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\borders.xml",
+      "size": 7299,
+      "size_human": "7.13 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\bottom.xml",
+      "size": 285,
+      "size_human": "285 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\bridges.xml",
+      "size": 464,
+      "size_human": "464 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\common.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\constructions.xml",
+      "size": 184,
+      "size_human": "184 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\containers.xml",
+      "size": 1082,
+      "size_human": "1.06 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\contest_prizes.xml",
+      "size": 195,
+      "size_human": "195 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\corpses.xml",
+      "size": 10341,
+      "size_human": "10.10 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\creature_outfits.xml",
+      "size": 132,
+      "size_human": "132 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\creature_products.xml",
+      "size": 4991,
+      "size_human": "4.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\crystals.xml",
+      "size": 340,
+      "size_human": "340 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\decorations.xml",
+      "size": 517,
+      "size_human": "517 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\depots.xml",
+      "size": 202,
+      "size_human": "202 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\desert.xml",
+      "size": 1619,
+      "size_human": "1.58 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\dools.xml",
+      "size": 4088,
+      "size_human": "3.99 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\equipments_amulets.xml",
+      "size": 1431,
+      "size_human": "1.40 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\equipments_armors.xml",
+      "size": 1525,
+      "size_human": "1.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\equipments_boots.xml",
+      "size": 1103,
+      "size_human": "1.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\equipments_helmets.xml",
+      "size": 2004,
+      "size_human": "1.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\equipments_legs.xml",
+      "size": 889,
+      "size_human": "889 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\equipments_rings.xml",
+      "size": 1001,
+      "size_human": "1001 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\equipments_shields.xml",
+      "size": 1057,
+      "size_human": "1.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\exterior.xml",
+      "size": 20032,
+      "size_human": "19.56 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\festive_items.xml",
+      "size": 1111,
+      "size_human": "1.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\fields.xml",
+      "size": 301,
+      "size_human": "301 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\fluid_containers.xml",
+      "size": 326,
+      "size_human": "326 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\food.xml",
+      "size": 863,
+      "size_human": "863 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\full_grounds.xml",
+      "size": 586,
+      "size_human": "586 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\furniture.xml",
+      "size": 622,
+      "size_human": "622 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\grass.xml",
+      "size": 228,
+      "size_human": "228 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\grounds_mountains.xml",
+      "size": 622,
+      "size_human": "622 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\grounds_nature.xml",
+      "size": 4991,
+      "size_human": "4.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\grounds_ornamented.xml",
+      "size": 14200,
+      "size_human": "13.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\grounds_tiny_borders.xml",
+      "size": 2176,
+      "size_human": "2.12 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\hangables.xml",
+      "size": 18387,
+      "size_human": "17.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\interior.xml",
+      "size": 20513,
+      "size_human": "20.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\kitchen.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\levers.xml",
+      "size": 232,
+      "size_human": "232 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\magic_fields.xml",
+      "size": 1797,
+      "size_human": "1.75 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\magical_items.xml",
+      "size": 247,
+      "size_human": "247 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\mountains.xml",
+      "size": 7280,
+      "size_human": "7.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\musical_instruments.xml",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\natural_products.xml",
+      "size": 384,
+      "size_human": "384 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature.xml",
+      "size": 15438,
+      "size_human": "15.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_brushes.xml",
+      "size": 344,
+      "size_human": "344 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_flowers.xml",
+      "size": 824,
+      "size_human": "824 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_grass.xml",
+      "size": 950,
+      "size_human": "950 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_holes.xml",
+      "size": 374,
+      "size_human": "374 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_stones.xml",
+      "size": 3861,
+      "size_human": "3.77 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_stones_crystals.xml",
+      "size": 1418,
+      "size_human": "1.38 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_tiny_borders.xml",
+      "size": 4137,
+      "size_human": "4.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\nature_trees.xml",
+      "size": 3822,
+      "size_human": "3.73 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\new_items.xml",
+      "size": 134,
+      "size_human": "134 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\oldschool.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\pipes.xml",
+      "size": 515,
+      "size_human": "515 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\potions.xml",
+      "size": 391,
+      "size_human": "391 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\quest_objects.xml",
+      "size": 175,
+      "size_human": "175 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\raillings.xml",
+      "size": 1834,
+      "size_human": "1.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\refuse.xml",
+      "size": 104,
+      "size_human": "104 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\remains.xml",
+      "size": 105,
+      "size_human": "105 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\rocks.xml",
+      "size": 103,
+      "size_human": "103 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\roofs.xml",
+      "size": 5415,
+      "size_human": "5.29 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\rubbish.xml",
+      "size": 147,
+      "size_human": "147 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\runes.xml",
+      "size": 179,
+      "size_human": "179 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\sea.xml",
+      "size": 2211,
+      "size_human": "2.16 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\signs.xml",
+      "size": 2388,
+      "size_human": "2.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\skulls_bones.xml",
+      "size": 1787,
+      "size_human": "1.75 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\snow.xml",
+      "size": 1643,
+      "size_human": "1.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\splash.xml",
+      "size": 769,
+      "size_human": "769 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\stairs.xml",
+      "size": 7807,
+      "size_human": "7.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\statues.xml",
+      "size": 4514,
+      "size_human": "4.41 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\store.xml",
+      "size": 295,
+      "size_human": "295 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\taming_items.xml",
+      "size": 823,
+      "size_human": "823 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\teleports.xml",
+      "size": 665,
+      "size_human": "665 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\tools.xml",
+      "size": 1217,
+      "size_human": "1.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\trash.xml",
+      "size": 555,
+      "size_human": "555 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\trinkets.xml",
+      "size": 2642,
+      "size_human": "2.58 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\trophies.xml",
+      "size": 679,
+      "size_human": "679 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\unknown.xml",
+      "size": 4229,
+      "size_human": "4.13 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\utilities.xml",
+      "size": 128,
+      "size_human": "128 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\valuables.xml",
+      "size": 827,
+      "size_human": "827 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\walls.xml",
+      "size": 27079,
+      "size_human": "26.44 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_ammo.xml",
+      "size": 679,
+      "size_human": "679 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_axe.xml",
+      "size": 1394,
+      "size_human": "1.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_club.xml",
+      "size": 1567,
+      "size_human": "1.53 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_distance.xml",
+      "size": 800,
+      "size_human": "800 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_replica.xml",
+      "size": 133,
+      "size_human": "133 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_spellbook.xml",
+      "size": 303,
+      "size_human": "303 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_sword.xml",
+      "size": 1729,
+      "size_human": "1.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\weapons_wand_and_rod.xml",
+      "size": 746,
+      "size_human": "746 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets\\writeables.xml",
+      "size": 4054,
+      "size_human": "3.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\tilesets.xml",
+      "size": 4431,
+      "size_human": "4.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\data-15.33\\VERSION.json",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\fonts\\DejaVuSans.ttf",
+      "size": 757076,
+      "size_human": "739.33 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\ground_corpus.json",
+      "size": 104525,
+      "size_human": "102.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\items\\items.xml",
+      "size": 3172403,
+      "size_human": "3.03 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\borders\\borders.xml",
+      "size": 97912,
+      "size_human": "95.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\borders.xml",
+      "size": 82,
+      "size_human": "82 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\animals.xml",
+      "size": 269,
+      "size_human": "269 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\brushes.xml",
+      "size": 662,
+      "size_human": "662 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\constructions.xml",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\decorations.xml",
+      "size": 312,
+      "size_human": "312 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\doodads.xml",
+      "size": 655329,
+      "size_human": "639.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\fields.xml",
+      "size": 1910,
+      "size_human": "1.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\flowers.xml",
+      "size": 2652,
+      "size_human": "2.59 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\grass.xml",
+      "size": 1954,
+      "size_human": "1.91 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\grounds.xml",
+      "size": 107201,
+      "size_human": "104.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\holes.xml",
+      "size": 958,
+      "size_human": "958 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\natural_products.xml",
+      "size": 714,
+      "size_human": "714 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\statues.xml",
+      "size": 283,
+      "size_human": "283 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\stones.xml",
+      "size": 31447,
+      "size_human": "30.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\tiny_borders.xml",
+      "size": 511,
+      "size_human": "511 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\trees.xml",
+      "size": 18683,
+      "size_human": "18.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs\\walls.xml",
+      "size": 80600,
+      "size_human": "78.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\brushs.xml",
+      "size": 701,
+      "size_human": "701 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\materials.db",
+      "size": 1851392,
+      "size_human": "1.77 MiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\materials.db-shm",
+      "size": 32768,
+      "size_human": "32.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\materials.db-wal",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\materials.xml",
+      "size": 485,
+      "size_human": "485 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\addons_and_quest_items.xml",
+      "size": 4291,
+      "size_human": "4.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\animals.xml",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\architecture.xml",
+      "size": 7140,
+      "size_human": "6.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\archway.xml",
+      "size": 158,
+      "size_human": "158 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\banners.xml",
+      "size": 861,
+      "size_human": "861 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\blank.xml",
+      "size": 23910,
+      "size_human": "23.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\boats.xml",
+      "size": 571,
+      "size_human": "571 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\borders.xml",
+      "size": 7169,
+      "size_human": "7.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\bottom.xml",
+      "size": 285,
+      "size_human": "285 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\bridges.xml",
+      "size": 464,
+      "size_human": "464 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\common.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\constructions.xml",
+      "size": 184,
+      "size_human": "184 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\containers.xml",
+      "size": 1082,
+      "size_human": "1.06 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\contest_prizes.xml",
+      "size": 195,
+      "size_human": "195 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\corpses.xml",
+      "size": 10341,
+      "size_human": "10.10 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\creature_outfits.xml",
+      "size": 132,
+      "size_human": "132 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\creature_products.xml",
+      "size": 4991,
+      "size_human": "4.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\crystals.xml",
+      "size": 340,
+      "size_human": "340 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\decorations.xml",
+      "size": 517,
+      "size_human": "517 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\depots.xml",
+      "size": 202,
+      "size_human": "202 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\desert.xml",
+      "size": 1619,
+      "size_human": "1.58 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\dools.xml",
+      "size": 4088,
+      "size_human": "3.99 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\equipments_amulets.xml",
+      "size": 1431,
+      "size_human": "1.40 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\equipments_armors.xml",
+      "size": 1525,
+      "size_human": "1.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\equipments_boots.xml",
+      "size": 1103,
+      "size_human": "1.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\equipments_helmets.xml",
+      "size": 2004,
+      "size_human": "1.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\equipments_legs.xml",
+      "size": 889,
+      "size_human": "889 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\equipments_rings.xml",
+      "size": 1001,
+      "size_human": "1001 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\equipments_shields.xml",
+      "size": 1057,
+      "size_human": "1.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\exterior.xml",
+      "size": 20032,
+      "size_human": "19.56 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\festive_items.xml",
+      "size": 1111,
+      "size_human": "1.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\fields.xml",
+      "size": 301,
+      "size_human": "301 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\fluid_containers.xml",
+      "size": 326,
+      "size_human": "326 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\food.xml",
+      "size": 863,
+      "size_human": "863 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\full_grounds.xml",
+      "size": 586,
+      "size_human": "586 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\furniture.xml",
+      "size": 622,
+      "size_human": "622 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\grass.xml",
+      "size": 228,
+      "size_human": "228 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\grounds_mountains.xml",
+      "size": 622,
+      "size_human": "622 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\grounds_nature.xml",
+      "size": 4991,
+      "size_human": "4.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\grounds_ornamented.xml",
+      "size": 14200,
+      "size_human": "13.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\grounds_tiny_borders.xml",
+      "size": 2176,
+      "size_human": "2.12 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\hangables.xml",
+      "size": 18387,
+      "size_human": "17.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\interior.xml",
+      "size": 20513,
+      "size_human": "20.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\kitchen.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\levers.xml",
+      "size": 232,
+      "size_human": "232 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\magic_fields.xml",
+      "size": 1797,
+      "size_human": "1.75 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\magical_items.xml",
+      "size": 247,
+      "size_human": "247 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\mountains.xml",
+      "size": 7280,
+      "size_human": "7.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\musical_instruments.xml",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\natural_products.xml",
+      "size": 384,
+      "size_human": "384 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature.xml",
+      "size": 15438,
+      "size_human": "15.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_brushes.xml",
+      "size": 344,
+      "size_human": "344 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_flowers.xml",
+      "size": 824,
+      "size_human": "824 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_grass.xml",
+      "size": 950,
+      "size_human": "950 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_holes.xml",
+      "size": 374,
+      "size_human": "374 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_stones.xml",
+      "size": 3861,
+      "size_human": "3.77 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_stones_crystals.xml",
+      "size": 1418,
+      "size_human": "1.38 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_tiny_borders.xml",
+      "size": 4137,
+      "size_human": "4.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\nature_trees.xml",
+      "size": 3822,
+      "size_human": "3.73 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\oldschool.xml",
+      "size": 121,
+      "size_human": "121 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\pipes.xml",
+      "size": 515,
+      "size_human": "515 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\potions.xml",
+      "size": 391,
+      "size_human": "391 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\quest_objects.xml",
+      "size": 175,
+      "size_human": "175 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\raillings.xml",
+      "size": 1834,
+      "size_human": "1.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\refuse.xml",
+      "size": 104,
+      "size_human": "104 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\remains.xml",
+      "size": 105,
+      "size_human": "105 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\rocks.xml",
+      "size": 103,
+      "size_human": "103 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\roofs.xml",
+      "size": 5415,
+      "size_human": "5.29 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\rubbish.xml",
+      "size": 147,
+      "size_human": "147 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\runes.xml",
+      "size": 179,
+      "size_human": "179 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\sea.xml",
+      "size": 2211,
+      "size_human": "2.16 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\signs.xml",
+      "size": 2388,
+      "size_human": "2.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\skulls_bones.xml",
+      "size": 1787,
+      "size_human": "1.75 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\snow.xml",
+      "size": 1643,
+      "size_human": "1.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\splash.xml",
+      "size": 769,
+      "size_human": "769 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\stairs.xml",
+      "size": 7807,
+      "size_human": "7.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\statues.xml",
+      "size": 4514,
+      "size_human": "4.41 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\store.xml",
+      "size": 295,
+      "size_human": "295 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\taming_items.xml",
+      "size": 823,
+      "size_human": "823 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\teleports.xml",
+      "size": 665,
+      "size_human": "665 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\tools.xml",
+      "size": 1217,
+      "size_human": "1.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\trash.xml",
+      "size": 555,
+      "size_human": "555 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\trinkets.xml",
+      "size": 2642,
+      "size_human": "2.58 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\trophies.xml",
+      "size": 679,
+      "size_human": "679 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\unknown.xml",
+      "size": 4229,
+      "size_human": "4.13 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\utilities.xml",
+      "size": 128,
+      "size_human": "128 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\valuables.xml",
+      "size": 827,
+      "size_human": "827 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\walls.xml",
+      "size": 27079,
+      "size_human": "26.44 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_ammo.xml",
+      "size": 679,
+      "size_human": "679 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_axe.xml",
+      "size": 1394,
+      "size_human": "1.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_club.xml",
+      "size": 1567,
+      "size_human": "1.53 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_distance.xml",
+      "size": 800,
+      "size_human": "800 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_replica.xml",
+      "size": 133,
+      "size_human": "133 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_spellbook.xml",
+      "size": 303,
+      "size_human": "303 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_sword.xml",
+      "size": 1729,
+      "size_human": "1.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\weapons_wand_and_rod.xml",
+      "size": 746,
+      "size_human": "746 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets\\writeables.xml",
+      "size": 4054,
+      "size_human": "3.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\tilesets.xml",
+      "size": 4431,
+      "size_human": "4.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\materials\\VERSION.json",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_1.png",
+      "size": 388,
+      "size_human": "388 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_1_small.png",
+      "size": 268,
+      "size_human": "268 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_2.png",
+      "size": 412,
+      "size_human": "412 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_2_small.png",
+      "size": 286,
+      "size_human": "286 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_3.png",
+      "size": 460,
+      "size_human": "460 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_3_small.png",
+      "size": 341,
+      "size_human": "341 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_4.png",
+      "size": 417,
+      "size_human": "417 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_4_small.png",
+      "size": 334,
+      "size_human": "334 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_5.png",
+      "size": 451,
+      "size_human": "451 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_5_small.png",
+      "size": 346,
+      "size_human": "346 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_6.png",
+      "size": 397,
+      "size_human": "397 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_6_small.png",
+      "size": 323,
+      "size_human": "323 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_7.png",
+      "size": 406,
+      "size_human": "406 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\circular_7_small.png",
+      "size": 343,
+      "size_human": "343 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_locked.png",
+      "size": 425,
+      "size_human": "425 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_locked_small.png",
+      "size": 287,
+      "size_human": "287 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_magic.png",
+      "size": 386,
+      "size_human": "386 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_magic_small.png",
+      "size": 257,
+      "size_human": "257 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_normal.png",
+      "size": 374,
+      "size_human": "374 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_normal_small.png",
+      "size": 260,
+      "size_human": "260 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_quest.png",
+      "size": 381,
+      "size_human": "381 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\door_quest_small.png",
+      "size": 245,
+      "size_human": "245 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\eraser.png",
+      "size": 417,
+      "size_human": "417 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\eraser_small.png",
+      "size": 285,
+      "size_human": "285 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\gem_edit.png",
+      "size": 278,
+      "size_human": "278 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\gem_move.png",
+      "size": 255,
+      "size_human": "255 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\icon\\rme_icon.ico",
+      "size": 16958,
+      "size_human": "16.56 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\icon\\rme_icon.png",
+      "size": 8413,
+      "size_human": "8.22 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\icon\\rme_icon.xpm",
+      "size": 8997,
+      "size_human": "8.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_logout.png",
+      "size": 465,
+      "size_human": "465 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_logout_small.png",
+      "size": 329,
+      "size_human": "329 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_pvp.png",
+      "size": 453,
+      "size_human": "453 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\no_pvp_small.png",
+      "size": 331,
+      "size_human": "331 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\optional_border.png",
+      "size": 353,
+      "size_human": "353 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\optional_border_small.png",
+      "size": 250,
+      "size_human": "250 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\protection_zone.png",
+      "size": 401,
+      "size_human": "401 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\protection_zone_small.png",
+      "size": 312,
+      "size_human": "312 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\pvp_zone.png",
+      "size": 450,
+      "size_human": "450 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\pvp_zone_small.png",
+      "size": 332,
+      "size_human": "332 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_1.png",
+      "size": 341,
+      "size_human": "341 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_1_small.png",
+      "size": 252,
+      "size_human": "252 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_2.png",
+      "size": 332,
+      "size_human": "332 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_2_small.png",
+      "size": 241,
+      "size_human": "241 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_3.png",
+      "size": 348,
+      "size_human": "348 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_3_small.png",
+      "size": 247,
+      "size_human": "247 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_4.png",
+      "size": 270,
+      "size_human": "270 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_4_small.png",
+      "size": 199,
+      "size_human": "199 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_5.png",
+      "size": 246,
+      "size_human": "246 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_5_small.png",
+      "size": 180,
+      "size_human": "180 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_6.png",
+      "size": 213,
+      "size_human": "213 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_6_small.png",
+      "size": 158,
+      "size_human": "158 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_7.png",
+      "size": 177,
+      "size_human": "177 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\rectangular_7_small.png",
+      "size": 126,
+      "size_human": "126 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\Spawn_Monster.png",
+      "size": 1563,
+      "size_human": "1.53 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\Spawn_Npc.png",
+      "size": 1307,
+      "size_human": "1.28 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_hatch.png",
+      "size": 460,
+      "size_human": "460 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_hatch_small.png",
+      "size": 263,
+      "size_human": "263 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_normal.png",
+      "size": 371,
+      "size_human": "371 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\brushes\\window_normal_small.png",
+      "size": 228,
+      "size_human": "228 B",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\manifest.json",
+      "size": 152,
+      "size_human": "152 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\modern_brushes\\preview_modernized.png",
+      "size": 14414,
+      "size_human": "14.08 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\modern_brushes\\README.md",
+      "size": 610,
+      "size_human": "610 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\ATTRIBUTION.md",
+      "size": 2896,
+      "size_human": "2.83 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\colors.json",
+      "size": 12116,
+      "size_human": "11.83 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\colors.json.bak-hue18",
+      "size": 11189,
+      "size_human": "10.93 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\mounts.json",
+      "size": 19943,
+      "size_human": "19.48 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\mounts.json.bak-1530",
+      "size": 16717,
+      "size_human": "16.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\outfits.json",
+      "size": 27658,
+      "size_human": "27.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\outfits.json.bak-1530",
+      "size": 22842,
+      "size_human": "22.31 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\npc_maker\\shop_items.json",
+      "size": 79051,
+      "size_human": "77.20 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\rme_alpha_version.txt",
+      "size": 741,
+      "size_human": "741 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\rmeAIstudio.ico",
+      "size": 231085,
+      "size_human": "225.67 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\rmeAIstudio.png",
+      "size": 2029512,
+      "size_human": "1.94 MiB",
+      "is_binary": true
+    },
+    {
+      "path": "resources\\script_creator\\ATTRIBUTION.md",
+      "size": 747,
+      "size_human": "747 B",
+      "is_binary": false
+    },
+    {
+      "path": "resources\\script_creator\\system_prompt.txt",
+      "size": 6074,
+      "size_human": "5.93 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "rme_batch_cli.py",
+      "size": 11992,
+      "size_human": "11.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "rme_cli.py",
+      "size": 24749,
+      "size_human": "24.17 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "runtime_hooks\\qt_dll_path.py",
+      "size": 1036,
+      "size_human": "1.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "runtime_metrics.py",
+      "size": 2958,
+      "size_human": "2.89 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\audit_boats_live.py",
+      "size": 6375,
+      "size_human": "6.23 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\bump_version.py",
+      "size": 3771,
+      "size_human": "3.68 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\diagnose_creature_sidecars.py",
+      "size": 3876,
+      "size_human": "3.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\gen_matrix_snapshot.py",
+      "size": 947,
+      "size_human": "947 B",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\github_release_text.py",
+      "size": 881,
+      "size_human": "881 B",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\goal.py",
+      "size": 7710,
+      "size_human": "7.53 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\goal.sqlite3",
+      "size": 16384,
+      "size_human": "16.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\merge_classic_spawns.py",
+      "size": 4891,
+      "size_human": "4.78 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\otbm_walk.py",
+      "size": 6306,
+      "size_human": "6.16 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\package_clean_release.py",
+      "size": 2424,
+      "size_human": "2.37 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\release_version.py",
+      "size": 2063,
+      "size_human": "2.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\secret_guard.py",
+      "size": 3212,
+      "size_human": "3.14 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "scripts\\startup_bench.py",
+      "size": 2545,
+      "size_human": "2.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "search.py",
+      "size": 512,
+      "size_human": "512 B",
+      "is_binary": false
+    },
+    {
+      "path": "style_profile.py",
+      "size": 2118,
+      "size_human": "2.07 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "sub.py",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "sub2.py",
+      "size": 118,
+      "size_human": "118 B",
+      "is_binary": false
+    },
+    {
+      "path": "sub3.py",
+      "size": 124,
+      "size_human": "124 B",
+      "is_binary": false
+    },
+    {
+      "path": "test1.ps1",
+      "size": 27,
+      "size_human": "27 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_ai_decoder.py",
+      "size": 1014,
+      "size_human": "1014 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_ai_version_inventory.py",
+      "size": 4007,
+      "size_human": "3.91 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_animation_fluidity.py",
+      "size": 4748,
+      "size_human": "4.64 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_animation_inspector_hud.py",
+      "size": 3106,
+      "size_human": "3.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_animation_legacyx_parity.py",
+      "size": 4468,
+      "size_human": "4.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_anti_abuse.py",
+      "size": 5069,
+      "size_human": "4.95 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_appearance_frame_group_selection.py",
+      "size": 1039,
+      "size_human": "1.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_area_analysis.py",
+      "size": 471,
+      "size_human": "471 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_asset_profiles.py",
+      "size": 6839,
+      "size_human": "6.68 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_asset_versions.py",
+      "size": 9382,
+      "size_human": "9.16 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_audit_boats_live.py",
+      "size": 3720,
+      "size_human": "3.63 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_biome_material_combinations.py",
+      "size": 3258,
+      "size_human": "3.18 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_brush_erase_parity.py",
+      "size": 3579,
+      "size_human": "3.50 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_cli_chat_panel.py",
+      "size": 711,
+      "size_human": "711 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_cli_control_panel.py",
+      "size": 569,
+      "size_human": "569 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_client_asset_decoder.py",
+      "size": 649,
+      "size_human": "649 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_construction_layers.py",
+      "size": 534,
+      "size_human": "534 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_copy_selection_bulk.py",
+      "size": 3768,
+      "size_human": "3.68 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_creature_catalog_bundled.py",
+      "size": 4030,
+      "size_human": "3.94 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_creature_lua_dirs.py",
+      "size": 3620,
+      "size_human": "3.54 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_creature_only_tiles.py",
+      "size": 5058,
+      "size_human": "4.94 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_creature_registry.py",
+      "size": 3173,
+      "size_human": "3.10 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_creature_spawn_visibility.py",
+      "size": 12661,
+      "size_human": "12.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_direct_blueprint_guard.py",
+      "size": 301,
+      "size_human": "301 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_doodad_composite_parity.py",
+      "size": 3259,
+      "size_human": "3.18 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_engine_multidoc.py",
+      "size": 3220,
+      "size_human": "3.14 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_find_reload_parity.py",
+      "size": 2224,
+      "size_human": "2.17 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_floor7_animation_prune.py",
+      "size": 2614,
+      "size_human": "2.55 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_gameplay_plan.py",
+      "size": 654,
+      "size_human": "654 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_generation_governance.py",
+      "size": 1195,
+      "size_human": "1.17 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_generation_integration.py",
+      "size": 597,
+      "size_human": "597 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_generation_review_panel.py",
+      "size": 807,
+      "size_human": "807 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_ground_chance_parity.py",
+      "size": 2903,
+      "size_human": "2.83 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_house_sidecar_loader.py",
+      "size": 1523,
+      "size_human": "1.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_house_tint_multiply.py",
+      "size": 4282,
+      "size_human": "4.18 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_hybrid_assets.py",
+      "size": 6694,
+      "size_human": "6.54 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_hybrid_planner_decoder.py",
+      "size": 5566,
+      "size_human": "5.44 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_import_export_parity.py",
+      "size": 6012,
+      "size_human": "5.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_intent_classifier.py",
+      "size": 541,
+      "size_human": "541 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_light_field.py",
+      "size": 3939,
+      "size_human": "3.85 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_light_overlay_bulk.py",
+      "size": 2786,
+      "size_human": "2.72 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_live_hud.py",
+      "size": 4870,
+      "size_human": "4.76 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_live_menu_window.py",
+      "size": 1946,
+      "size_human": "1.90 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_live_profile_switch.py",
+      "size": 8419,
+      "size_human": "8.22 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_lua_subcore.py",
+      "size": 7437,
+      "size_human": "7.26 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_map_biome_orchestrator.py",
+      "size": 4502,
+      "size_human": "4.40 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_map_cleanup_tools.py",
+      "size": 7340,
+      "size_human": "7.17 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_map_generation_pipeline.py",
+      "size": 1061,
+      "size_human": "1.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_map_id_audit.py",
+      "size": 2173,
+      "size_human": "2.12 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_map_properties_dialog.py",
+      "size": 2995,
+      "size_human": "2.92 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_map_tabs_multimap.py",
+      "size": 2635,
+      "size_human": "2.57 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_map_view_edit_gestures.py",
+      "size": 15288,
+      "size_human": "14.93 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_appearance_guard.py",
+      "size": 4063,
+      "size_human": "3.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_plan_resolver.py",
+      "size": 778,
+      "size_human": "778 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase0.py",
+      "size": 10418,
+      "size_human": "10.17 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase1.py",
+      "size": 12759,
+      "size_human": "12.46 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase10.py",
+      "size": 3397,
+      "size_human": "3.32 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase2.py",
+      "size": 6690,
+      "size_human": "6.53 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase3.py",
+      "size": 7011,
+      "size_human": "6.85 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase4.py",
+      "size": 7280,
+      "size_human": "7.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase5.py",
+      "size": 2058,
+      "size_human": "2.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase6.py",
+      "size": 10887,
+      "size_human": "10.63 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase7.py",
+      "size": 7340,
+      "size_human": "7.17 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase8.py",
+      "size": 5170,
+      "size_human": "5.05 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_material_sync_fase9.py",
+      "size": 7401,
+      "size_human": "7.23 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_matrix_audit.py",
+      "size": 7094,
+      "size_human": "6.93 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_mcp_ipc_certified_integration.py",
+      "size": 13196,
+      "size_human": "12.89 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_mcp_ipc_security.py",
+      "size": 4184,
+      "size_human": "4.09 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_mcp_proposal_ownership.py",
+      "size": 4628,
+      "size_human": "4.52 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_mcp_proxy_recovery.py",
+      "size": 4047,
+      "size_human": "3.95 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_metrics_hud.py",
+      "size": 2481,
+      "size_human": "2.42 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_minimap_floor_buttons.py",
+      "size": 1827,
+      "size_human": "1.78 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_monster_balance.py",
+      "size": 1047,
+      "size_human": "1.02 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_new_items_tileset.py",
+      "size": 4390,
+      "size_human": "4.29 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_npc_maker.py",
+      "size": 9790,
+      "size_human": "9.56 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_otbm_gate.py",
+      "size": 3583,
+      "size_human": "3.50 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_otbm_walk.py",
+      "size": 4813,
+      "size_human": "4.70 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_outfit_render_parity.py",
+      "size": 4559,
+      "size_human": "4.45 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_paint_stroke_live.py",
+      "size": 2372,
+      "size_human": "2.32 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_palette_animation_lights.py",
+      "size": 5324,
+      "size_human": "5.20 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_pan_fluidity.py",
+      "size": 3606,
+      "size_human": "3.52 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_border_stage13.py",
+      "size": 1147,
+      "size_human": "1.12 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_brushes_stage2.py",
+      "size": 2450,
+      "size_human": "2.39 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_brushes_stage8.py",
+      "size": 2448,
+      "size_human": "2.39 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_io_stage11.py",
+      "size": 1451,
+      "size_human": "1.42 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_io_stage7.py",
+      "size": 1355,
+      "size_human": "1.32 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_live_stage4.py",
+      "size": 2405,
+      "size_human": "2.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_live_stage9.py",
+      "size": 1303,
+      "size_human": "1.27 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_minimap_stage12.py",
+      "size": 1077,
+      "size_human": "1.05 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_protobuf_stage14.py",
+      "size": 2287,
+      "size_human": "2.23 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_protobuf_stage15.py",
+      "size": 2417,
+      "size_human": "2.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_protobuf_stage16.py",
+      "size": 2549,
+      "size_human": "2.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_protobuf_stage17.py",
+      "size": 1339,
+      "size_human": "1.31 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_renderer_stage3.py",
+      "size": 2791,
+      "size_human": "2.73 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_stage1.py",
+      "size": 3497,
+      "size_human": "3.42 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_stage10.py",
+      "size": 1628,
+      "size_human": "1.59 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_system_stage6.py",
+      "size": 2681,
+      "size_human": "2.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_parity_ui_stage5.py",
+      "size": 2566,
+      "size_human": "2.51 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_planner_contract.py",
+      "size": 785,
+      "size_human": "785 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_preview_fidelity_stage18.py",
+      "size": 2882,
+      "size_human": "2.81 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_privacy_hud.py",
+      "size": 1390,
+      "size_human": "1.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_procedural_map_generator.py",
+      "size": 7729,
+      "size_human": "7.55 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_raw_door_rotate.py",
+      "size": 1642,
+      "size_human": "1.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_release_zip_rule.py",
+      "size": 2319,
+      "size_human": "2.26 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_replace_items_dialog.py",
+      "size": 1843,
+      "size_human": "1.80 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_rme_batch_cli.py",
+      "size": 916,
+      "size_human": "916 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_rme_jump_dialogs.py",
+      "size": 5164,
+      "size_human": "5.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_script_creator.py",
+      "size": 8542,
+      "size_human": "8.34 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_select_raw_parity.py",
+      "size": 6329,
+      "size_human": "6.18 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_semantic_materializer_boundary.py",
+      "size": 13287,
+      "size_human": "12.98 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_semantic_planner_compiler.py",
+      "size": 820,
+      "size_human": "820 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_semantic_selector_contract.py",
+      "size": 266,
+      "size_human": "266 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_shade_overlay_toggle.py",
+      "size": 2509,
+      "size_human": "2.45 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_spawn_area_analysis.py",
+      "size": 216,
+      "size_human": "216 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_spawn_playability_gate.py",
+      "size": 325,
+      "size_human": "325 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_spawn_post_audit.py",
+      "size": 186,
+      "size_human": "186 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_spawn_transaction_contract.py",
+      "size": 163,
+      "size_human": "163 B",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_startup_dock_visibility.py",
+      "size": 1462,
+      "size_human": "1.43 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_startup_perf.py",
+      "size": 3672,
+      "size_human": "3.59 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_style_profile.py",
+      "size": 1085,
+      "size_human": "1.06 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_tile_diagnostic_hud.py",
+      "size": 4180,
+      "size_human": "4.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_version_catalog.py",
+      "size": 2137,
+      "size_human": "2.09 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_version_materials.py",
+      "size": 5344,
+      "size_human": "5.22 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tests\\test_window_tools_parity.py",
+      "size": 1919,
+      "size_human": "1.87 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tools\\mcp_server\\server.py",
+      "size": 6239,
+      "size_human": "6.09 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tools\\mcp_server\\test_mcp_server.py",
+      "size": 1277,
+      "size_human": "1.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "tools\\skills\\__init__.py",
+      "size": 187,
+      "size_human": "187 B",
+      "is_binary": false
+    },
+    {
+      "path": "tools\\skills\\__main__.py",
+      "size": 51,
+      "size_human": "51 B",
+      "is_binary": false
+    },
+    {
+      "path": "tools\\skills\\__pycache__\\__init__.cpython-314.pyc",
+      "size": 367,
+      "size_human": "367 B",
+      "is_binary": true
+    },
+    {
+      "path": "tools\\skills\\__pycache__\\__main__.cpython-314.pyc",
+      "size": 287,
+      "size_human": "287 B",
+      "is_binary": true
+    },
+    {
+      "path": "tools\\skills\\__pycache__\\cli.cpython-314.pyc",
+      "size": 8392,
+      "size_human": "8.20 KiB",
+      "is_binary": true
+    },
+    {
+      "path": "tools\\skills\\cli.py",
+      "size": 5180,
+      "size_human": "5.06 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "updater_main.py",
+      "size": 3426,
+      "size_human": "3.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "viewport\\__init__.py",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "viewport\\chunk_extractor.py",
+      "size": 4084,
+      "size_human": "3.99 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "viewport\\map_scene.py",
+      "size": 162157,
+      "size_human": "158.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "viewport\\map_view.py",
+      "size": 58001,
+      "size_human": "56.64 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "widgets\\__init__.py",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "widgets\\brush_state.py",
+      "size": 9249,
+      "size_human": "9.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "widgets\\dc_button.py",
+      "size": 660,
+      "size_human": "660 B",
+      "is_binary": false
+    },
+    {
+      "path": "widgets\\sprite_pixmap.py",
+      "size": 1637,
+      "size_human": "1.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "widgets\\status_bar.py",
+      "size": 7557,
+      "size_human": "7.38 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "windows_secret_store.py",
+      "size": 2168,
+      "size_human": "2.12 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\__init__.py",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\adapter.py",
+      "size": 189753,
+      "size_human": "185.31 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\ai_decoder.py",
+      "size": 6678,
+      "size_human": "6.52 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\app_info.py",
+      "size": 596,
+      "size_human": "596 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\area_analysis.py",
+      "size": 1225,
+      "size_human": "1.20 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\artifact_retention.py",
+      "size": 4835,
+      "size_human": "4.72 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\asset_constants.py",
+      "size": 422,
+      "size_human": "422 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\asset_versions.py",
+      "size": 22524,
+      "size_human": "22.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\__init__.py",
+      "size": 2090,
+      "size_human": "2.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\base_brush.py",
+      "size": 6238,
+      "size_human": "6.09 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\border_brush.py",
+      "size": 4782,
+      "size_human": "4.67 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\carpet_brush.py",
+      "size": 1733,
+      "size_human": "1.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\decoration_brush.py",
+      "size": 1774,
+      "size_human": "1.73 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\doodad_brush.py",
+      "size": 3336,
+      "size_human": "3.26 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\door_brush.py",
+      "size": 1844,
+      "size_human": "1.80 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\eraser_brush.py",
+      "size": 1009,
+      "size_human": "1009 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\flood_fill_brush.py",
+      "size": 7516,
+      "size_human": "7.34 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\ground_brush.py",
+      "size": 1832,
+      "size_human": "1.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\house_brush.py",
+      "size": 4942,
+      "size_human": "4.83 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\house_exit_brush.py",
+      "size": 691,
+      "size_human": "691 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\lava_brush.py",
+      "size": 1433,
+      "size_human": "1.40 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\magic_effect_brush.py",
+      "size": 1476,
+      "size_human": "1.44 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\monster_brush.py",
+      "size": 151,
+      "size_human": "151 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\mountain_brush.py",
+      "size": 6113,
+      "size_human": "5.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\nature_brush.py",
+      "size": 4343,
+      "size_human": "4.24 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\no_pvp_brush.py",
+      "size": 1888,
+      "size_human": "1.84 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\npc_brush.py",
+      "size": 139,
+      "size_human": "139 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\protection_zone_brush.py",
+      "size": 1983,
+      "size_human": "1.94 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\random_brush.py",
+      "size": 4111,
+      "size_human": "4.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\raw_brush.py",
+      "size": 733,
+      "size_human": "733 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\replace_brush.py",
+      "size": 5457,
+      "size_human": "5.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\rope_spot_brush.py",
+      "size": 1895,
+      "size_human": "1.85 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\spawn_brush.py",
+      "size": 1529,
+      "size_human": "1.49 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\stair_brush.py",
+      "size": 1830,
+      "size_human": "1.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\table_brush.py",
+      "size": 675,
+      "size_human": "675 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\teleport_brush.py",
+      "size": 2633,
+      "size_human": "2.57 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\terrain_generator_brush.py",
+      "size": 4566,
+      "size_human": "4.46 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\town_brush.py",
+      "size": 5653,
+      "size_human": "5.52 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\wall_brush.py",
+      "size": 5751,
+      "size_human": "5.62 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\water_brush.py",
+      "size": 1425,
+      "size_human": "1.39 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\waypoint_brush.py",
+      "size": 7283,
+      "size_human": "7.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\brushes\\zone_brush.py",
+      "size": 1280,
+      "size_human": "1.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\client_asset_decoder.py",
+      "size": 3206,
+      "size_human": "3.13 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\client_assets.py",
+      "size": 9286,
+      "size_human": "9.07 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\commands.py",
+      "size": 2853,
+      "size_human": "2.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\construction_layers.py",
+      "size": 1831,
+      "size_human": "1.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\core_utils.py",
+      "size": 1301,
+      "size_human": "1.27 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\data\\rme_connected_item_tables.json",
+      "size": 11979,
+      "size_human": "11.70 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\__init__.py",
+      "size": 3585,
+      "size_human": "3.50 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\action_history.py",
+      "size": 2401,
+      "size_human": "2.34 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\ai_visual_proposal.py",
+      "size": 14830,
+      "size_human": "14.48 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\border_options.py",
+      "size": 399,
+      "size_human": "399 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\border_solver.py",
+      "size": 10670,
+      "size_human": "10.42 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\brush_database.py",
+      "size": 35948,
+      "size_human": "35.11 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\brush_pattern_engine.py",
+      "size": 12278,
+      "size_human": "11.99 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\brush_preview_controller.py",
+      "size": 2650,
+      "size_human": "2.59 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\brush_tables.py",
+      "size": 3376,
+      "size_human": "3.30 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\certified_map_mutation_bridge.py",
+      "size": 4173,
+      "size_human": "4.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\clipboard_engine.py",
+      "size": 10768,
+      "size_human": "10.52 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\command_manager.py",
+      "size": 2010,
+      "size_human": "1.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\connected_item_brush_engine.py",
+      "size": 6077,
+      "size_human": "5.93 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\controller.py",
+      "size": 83146,
+      "size_human": "81.20 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\copy_buffer.py",
+      "size": 823,
+      "size_human": "823 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\creature_catalog_loader.py",
+      "size": 13767,
+      "size_human": "13.44 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\creature_spawn_brush_engine.py",
+      "size": 5145,
+      "size_human": "5.02 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\delete_controller.py",
+      "size": 6590,
+      "size_human": "6.44 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\dirty_chunk_manager.py",
+      "size": 778,
+      "size_human": "778 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\document_lifecycle.py",
+      "size": 4140,
+      "size_human": "4.04 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\doodad_brush_engine.py",
+      "size": 35831,
+      "size_human": "34.99 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\iomap_otbm.py",
+      "size": 5081,
+      "size_human": "4.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\iomap_otmm.py",
+      "size": 858,
+      "size_human": "858 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\iominimap.py",
+      "size": 5070,
+      "size_human": "4.95 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\map_document.py",
+      "size": 2064,
+      "size_human": "2.02 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\map_tabs.py",
+      "size": 2336,
+      "size_human": "2.28 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\map_templates.py",
+      "size": 683,
+      "size_human": "683 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\material_models.py",
+      "size": 3584,
+      "size_human": "3.50 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\material_rule_engine.py",
+      "size": 29420,
+      "size_human": "28.73 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\metadata_editor.py",
+      "size": 13093,
+      "size_human": "12.79 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\move_controller.py",
+      "size": 6397,
+      "size_human": "6.25 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\neighbor_aware_commit.py",
+      "size": 5418,
+      "size_human": "5.29 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\palette_manager.py",
+      "size": 3438,
+      "size_human": "3.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\palette_models.py",
+      "size": 2247,
+      "size_human": "2.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\rme_material_loader.py",
+      "size": 26566,
+      "size_human": "25.94 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\rme_minimap.py",
+      "size": 3768,
+      "size_human": "3.68 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\selection_controller.py",
+      "size": 10443,
+      "size_human": "10.20 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\selection_model.py",
+      "size": 646,
+      "size_human": "646 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\session.py",
+      "size": 1263,
+      "size_human": "1.23 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\spawn_sidecar_loader.py",
+      "size": 8164,
+      "size_human": "7.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\structural_brush_engine.py",
+      "size": 16828,
+      "size_human": "16.43 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\tileset_manager.py",
+      "size": 5125,
+      "size_human": "5.00 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\tool_manager.py",
+      "size": 896,
+      "size_human": "896 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\transform_controller.py",
+      "size": 9478,
+      "size_human": "9.26 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\viewport_controller.py",
+      "size": 5167,
+      "size_human": "5.05 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\viewport_observer.py",
+      "size": 9130,
+      "size_human": "8.92 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\editor\\viewport_visual_feedback.py",
+      "size": 14915,
+      "size_human": "14.57 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\gameplay_plan.py",
+      "size": 2382,
+      "size_human": "2.33 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\hybrid_assets.py",
+      "size": 13898,
+      "size_human": "13.57 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\intent_classifier.py",
+      "size": 1379,
+      "size_human": "1.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\intent_layer_gate.py",
+      "size": 1261,
+      "size_human": "1.23 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\interfaces.py",
+      "size": 14484,
+      "size_human": "14.14 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\live.py",
+      "size": 10912,
+      "size_human": "10.66 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\logging_setup.py",
+      "size": 3102,
+      "size_human": "3.03 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\lua\\__init__.py",
+      "size": 0,
+      "size_human": "0 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\lua\\api.py",
+      "size": 12647,
+      "size_human": "12.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\lua\\engine.py",
+      "size": 3039,
+      "size_human": "2.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\lua\\manager.py",
+      "size": 9528,
+      "size_human": "9.30 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\map_id_audit.py",
+      "size": 3801,
+      "size_human": "3.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_plan_resolver.py",
+      "size": 1586,
+      "size_human": "1.55 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\__init__.py",
+      "size": 1040,
+      "size_human": "1.02 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\borders_sync.py",
+      "size": 16214,
+      "size_human": "15.83 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\brushs_sync.py",
+      "size": 16074,
+      "size_human": "15.70 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\compare.py",
+      "size": 7872,
+      "size_human": "7.69 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\items_sync.py",
+      "size": 18805,
+      "size_human": "18.36 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\providers.py",
+      "size": 8809,
+      "size_human": "8.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\refresh.py",
+      "size": 2951,
+      "size_human": "2.88 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\source.py",
+      "size": 4940,
+      "size_human": "4.82 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\tilesets_sync.py",
+      "size": 17062,
+      "size_human": "16.66 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\writer.py",
+      "size": 4481,
+      "size_human": "4.38 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\material_sync\\zen_client.py",
+      "size": 10061,
+      "size_human": "9.83 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\matrix_audit.py",
+      "size": 28372,
+      "size_human": "27.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\matrix_snapshot.json",
+      "size": 33667,
+      "size_human": "32.88 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\monster_balance.py",
+      "size": 2296,
+      "size_human": "2.24 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\npc_maker.py",
+      "size": 15422,
+      "size_human": "15.06 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\otbm_gate.py",
+      "size": 6686,
+      "size_human": "6.53 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\planner_contract.py",
+      "size": 3302,
+      "size_human": "3.22 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\__init__.py",
+      "size": 851,
+      "size_human": "851 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\animation_resolver.py",
+      "size": 7323,
+      "size_human": "7.15 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\appearance_provider.py",
+      "size": 24166,
+      "size_human": "23.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\appearance_resolver.py",
+      "size": 1241,
+      "size_human": "1.21 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\art_provider.py",
+      "size": 689,
+      "size_human": "689 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\async_sheet_loader.py",
+      "size": 3517,
+      "size_human": "3.43 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\creature_look.py",
+      "size": 26175,
+      "size_human": "25.56 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\dirty_region.py",
+      "size": 3543,
+      "size_human": "3.46 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\gl_compat.py",
+      "size": 2253,
+      "size_human": "2.20 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\light_field.py",
+      "size": 6504,
+      "size_human": "6.35 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\map_display.py",
+      "size": 4198,
+      "size_human": "4.10 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\map_drawer.py",
+      "size": 1226,
+      "size_human": "1.20 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\outfit_template.py",
+      "size": 4963,
+      "size_human": "4.85 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\pixmap_cache.py",
+      "size": 2355,
+      "size_human": "2.30 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\render_context.py",
+      "size": 1102,
+      "size_human": "1.08 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\render_engine.py",
+      "size": 16024,
+      "size_human": "15.65 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\render_queue.py",
+      "size": 2775,
+      "size_human": "2.71 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\sprite_decoder.py",
+      "size": 5946,
+      "size_human": "5.81 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\sprite_resolver.py",
+      "size": 6941,
+      "size_human": "6.78 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\sprite_sheet_resolver.py",
+      "size": 2508,
+      "size_human": "2.45 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\texture_cache.py",
+      "size": 3034,
+      "size_human": "2.96 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\tile_renderer.py",
+      "size": 67556,
+      "size_human": "65.97 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\rendering\\visible_tile_solver.py",
+      "size": 2697,
+      "size_human": "2.63 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\runtime.py",
+      "size": 6884,
+      "size_human": "6.72 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\script_creator.py",
+      "size": 14807,
+      "size_human": "14.46 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\script_data.py",
+      "size": 902,
+      "size_human": "902 B",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\semantic_materialization_audit.py",
+      "size": 2961,
+      "size_human": "2.89 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\semantic_planner_compiler.py",
+      "size": 3452,
+      "size_human": "3.37 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\services.py",
+      "size": 80069,
+      "size_human": "78.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\settings_store.py",
+      "size": 1034,
+      "size_human": "1.01 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\setup_dialog.py",
+      "size": 6338,
+      "size_human": "6.19 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\sidecar_diagnostics.py",
+      "size": 5982,
+      "size_human": "5.84 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\startup.py",
+      "size": 21100,
+      "size_human": "20.61 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\updater.py",
+      "size": 4750,
+      "size_human": "4.64 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_core\\xml_guard.py",
+      "size": 2667,
+      "size_human": "2.60 KiB",
+      "is_binary": false
+    },
+    {
+      "path": "workspace_ipc.py",
+      "size": 9436,
+      "size_human": "9.21 KiB",
+      "is_binary": false
+    }
+  ],
+  "dirs": [
+    ".github",
+    ".github\\workflows",
+    "docs",
+    "mcp_server_core",
+    "mcp_server_core\\project_adapter",
+    "panels",
+    "resources",
+    "resources\\creatures",
+    "resources\\data-15.30",
+    "resources\\data-15.30\\borders",
+    "resources\\data-15.30\\brushs",
+    "resources\\data-15.30\\items",
+    "resources\\data-15.30\\tilesets",
+    "resources\\data-15.33",
+    "resources\\data-15.33\\borders",
+    "resources\\data-15.33\\brushs",
+    "resources\\data-15.33\\items",
+    "resources\\data-15.33\\tilesets",
+    "resources\\fonts",
+    "resources\\items",
+    "resources\\materials",
+    "resources\\materials\\borders",
+    "resources\\materials\\brushs",
+    "resources\\materials\\tilesets",
+    "resources\\modern_brushes",
+    "resources\\modern_brushes\\brushes",
+    "resources\\modern_brushes\\brushes\\icon",
+    "resources\\npc_maker",
+    "resources\\script_creator",
+    "runtime_hooks",
+    "scripts",
+    "tests",
+    "tools",
+    "tools\\mcp_server",
+    "tools\\skills",
+    "tools\\skills\\__pycache__",
+    "viewport",
+    "widgets",
+    "workspace_core",
+    "workspace_core\\brushes",
+    "workspace_core\\data",
+    "workspace_core\\editor",
+    "workspace_core\\lua",
+    "workspace_core\\material_sync",
+    "workspace_core\\rendering"
+  ]
+}
