@@ -59,7 +59,8 @@ def test_map_facade_paints_reads_and_erases_tiles(monkeypatch, synthetic_client_
     services = _services(monkeypatch, synthetic_client_assets)
 
     assert services.paint_tile(5, 6, 7, 100).ok
-    assert services.get_tile(5, 6, 7)["ground_id"] == 100
+    assert services.get_tile(5, 6, 7)["ground_id"] == 0
+    assert services.get_tile(5, 6, 7)["items"][0]["id"] == 100
     assert services.map.get_current_floor() == 7
     assert services.map.get_map_bounds() == (0, 0, 2048, 2048)
     assert services.erase_tile(5, 6, 7).ok
@@ -76,7 +77,8 @@ def test_workspace_select_copy_paste_and_metadata_facade(monkeypatch, synthetic_
     assert services.copy_selection().ok
     pasted = services.paste_selection(20, 20, 7)
     assert pasted.ok
-    assert services.get_tile(20, 20, 7)["ground_id"] == 100
+    assert services.get_tile(20, 20, 7)["ground_id"] == 0
+    assert services.get_tile(20, 20, 7)["items"][0]["id"] == 100
 
     waypoint_id = services.add_waypoint(30, 31, "Temple", "destination")
     assert services.get_waypoint(waypoint_id)["name"] == "Temple"
@@ -165,4 +167,5 @@ def test_workspace_close_save_and_restore_snapshots(monkeypatch, tmp_path, synth
     assert services.close_world().ok
     assert services.get_tile(3, 3, 7)["ground_id"] == 0
     assert services.load_otbm_file(str(target)).ok
-    assert services.get_tile(3, 3, 7)["ground_id"] == 100
+    assert services.get_tile(3, 3, 7)["ground_id"] == 0
+    assert services.get_tile(3, 3, 7)["items"][0]["id"] == 100
