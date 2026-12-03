@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-xfixes0 libxcb-xkb1 libxkbcommon-x11-0 libxkbcommon1 libwayland-client0 libegl1-mesa libgl1-mesa-glx xvfb
+          sudo apt-get install -y libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-xfixes0 libxcb-xkb1 libxkbcommon-x11-0 libxkbcommon0 libwayland-client0 libegl1 libgl1 xvfb
 
       - name: Cache dependencies
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
@@ -70,7 +70,7 @@ jobs:
         run: python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml --cov-fail-under=60
 
       - name: Upload coverage
-        if: always()
+        if: always() && hashFiles('coverage.xml') != ''
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac
         with:
-          file: ./coverage.xml
+          files: ./coverage.xml
