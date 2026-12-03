@@ -26,7 +26,7 @@ def test_null_engine_status_and_default_world(synthetic_client_assets):
 
     assert status.mode == "Null"
     assert status.ready is True
-    assert status.map_size == (8192, 8192)
+    assert status.map_size == (2048, 2048)
     assert engine.get_current_floor() == 7
     assert "NullCoreEngine" in engine.engine_info()
 
