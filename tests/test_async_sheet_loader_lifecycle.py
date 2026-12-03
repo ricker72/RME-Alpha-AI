@@ -5,7 +5,7 @@ import threading
 import time
 
 import pytest
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import QApplication
 
 from workspace_core.rendering.async_sheet_loader import AsyncSheetLoader
 
@@ -16,7 +16,7 @@ _APP = None
 def _app():
     global _APP
     if _APP is None:
-        _APP = QCoreApplication.instance() or QCoreApplication([])
+        _APP = QApplication.instance() or QApplication([])
     return _APP
 
 
