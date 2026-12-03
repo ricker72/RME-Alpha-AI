@@ -72,6 +72,18 @@ def _remove_previous_artifacts() -> None:
             _safe_remove(path)
 
 
+
+def _generate_matrix_snapshot() -> None:
+    """Create the source snapshot required by Matrix Audit in frozen builds."""
+    code = (
+        "from pathlib import Path; "
+        "from workspace_core.matrix_audit import scan_codebase, save_snapshot; "
+        "root=Path.cwd(); report=scan_codebase(root); "
+        "assert report.files_scanned > 0, 'Matrix Audit source scan returned zero files'; "
+        "print(save_snapshot(report))"
+    )
+    subprocess.run((sys.executable, "-c", code), cwd=ROOT, check=True)
+
 def _prepare_experience_seed() -> Path | None:
     """Zip the curated experience DB for the user build (deleted after).
 
@@ -178,6 +190,7 @@ def main() -> int:
         seed_zip = _prepare_experience_seed()
         if seed_zip is not None:
             os.environ["RME_EXPERIENCE_SEED_ZIP"] = str(seed_zip)
+        _generate_matrix_snapshot()
         command = (
             sys.executable,
             "-m",
