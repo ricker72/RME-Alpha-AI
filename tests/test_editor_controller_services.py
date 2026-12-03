@@ -61,7 +61,7 @@ def test_map_facade_paints_reads_and_erases_tiles(monkeypatch, synthetic_client_
     assert services.paint_tile(5, 6, 7, 100).ok
     assert services.get_tile(5, 6, 7)["ground_id"] == 100
     assert services.map.get_current_floor() == 7
-    assert services.map.get_map_bounds() == (0, 0, 8192, 8192)
+    assert services.map.get_map_bounds() == (0, 0, 2048, 2048)
     assert services.erase_tile(5, 6, 7).ok
     assert services.get_tile(5, 6, 7)["ground_id"] == 0
 
