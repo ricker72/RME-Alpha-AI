@@ -10,7 +10,7 @@
 [![Client](https://img.shields.io/badge/client-15.33.8f27df-6a5cff?style=for-the-badge)](ReleaseNotes.md)
 [![Privacy](https://img.shields.io/badge/privacy-100%25_local-brightgreen?style=for-the-badge&logo=shield)](ReleaseNotes.md)
 
-**An AI-powered map editor and assistant for OpenTibia.**
+**An AI-powered map editor and assistant for OpenTibia.**  
 *The classic Remere's Map Editor workflow, rebuilt with semantic planning, visual validation and RME visual parity.*
 
 </p>
@@ -31,8 +31,8 @@
 - [🤖 The AI Planner](#-the-ai-planner)
 - [🔄 Material Sync system](#-material-sync-system)
 - [🌙 Subcore Lua + Lua Studio](#-subcore-lua--lua-studio)
-- [🗂️ Nueva Paleta + Inspector SQLite](#-nueva-paleta--inspector-sqlite)
-- [🧹 Herramientas de limpieza](#-herramientas-de-limpieza)
+- [🗂️ New Palette + SQLite Inspector](#️-new-palette--sqlite-inspector)
+- [🧹 Cleanup tools](#-cleanup-tools)
 - [🔌 MCP servers](#-mcp-servers)
 - [📡 Live](#-live)
 - [🛡️ Privacy](#️-privacy)
@@ -51,17 +51,15 @@
 
 An **early-stage** map editor for OpenTibia that **merges the power of RME with artificial intelligence**. Its goal is to evolve the classic mapping workflow by adding:
 
-- 🤖 **AI assistant** to generate and validate structures.
-- 🧠 **Semantic planner** that understands biomes, houses, spawns and quests.
-- ✅ **Automatic validation** of maps (OTBM) and visual error detection.
-- 🎨 **Smart brush system** with auto-bordering.
-- 🌙 **Subcore Lua + Lua Studio** — runtime sandboxed con API `app/Map/Tile/Brushes/Selection/Position`, escritura atómica con undo.
-- 🗂️ **Nueva Paleta + Inspector SQLite** — segundo dock flotante; inspector read-only de `materials.db` (schema v6).
-- 🧹 **Herramientas de limpieza** — Map Cleanup, Remove Corpses, Unreachable, Invalid Houses, Modified State (con confirm y undo).
+- 🤖 **AI assistant** to generate and validate structures
+- 🧠 **Semantic planner** that understands biomes, houses, spawns and quests
+- ✅ **Automatic validation** of maps (OTBM) and visual error detection
+- 🎨 **Smart brush system** with auto-bordering
+- 🌙 **Subcore Lua + Lua Studio** — sandboxed runtime with `app/Map/Tile/Brushes/Selection/Position` API and atomic writes with undo
+- 🗂️ **New Palette + SQLite Inspector** — second floating dock; read-only inspector for `materials.db` (schema v6)
+- 🧹 **Cleanup tools** — Map Cleanup, Remove Corpses, Unreachable, Invalid Houses, Modified State (with confirm and undo)
 
 This *alpha* is built for testing, feedback and continuous improvement. Every update brings generated-map quality closer to that of an **expert human mapper**.
-
-[![Watch video](https://ejemplo.com/miniatura.jpg)](https://www.image2url.com/r2/default/videos/1784798715343-bbcb278a-c6a2-4b6f-9879-5d6c9062000e.mp4)
 
 <img width="1919" height="1019" alt="Screenshot_1" src="https://github.com/user-attachments/assets/aa529d8c-914b-4d83-b92a-213f65fdfc56" />
 
@@ -71,26 +69,26 @@ This *alpha* is built for testing, feedback and continuous improvement. Every up
 
 | Icon | Feature |
 |------|---------|
-| 🧩 | **Semantic planning** of biomes, houses, spawns, NPCs and quests. |
-| 🤖 | **AI Planner** with support for Ollama, OpenRouter and PaxSenix — 100% híbrido (cualquier `appearances-*.dat`). |
-| 🔍 | **OTBM validation** and automatic error correction. |
-| 🖌️ | **Smart brushes** and material-based auto-bordering. |
-| 📊 | **Knowledge base** (SQLite) for learning and recommendations. |
-| 🎯 | **Multi-model consensus** for better decisions. |
-| 🖥️ | **Modern, responsive GUI** built with PySide6 (Qt). |
-| 👾 | **True creature rendering** — official looktype registry + your server's Lua, readable NPC labels, spawn icons. |
-| 🔍 | **RME-style dialogs** — Jump, Search, Replace and Map Properties with the Remere layout. |
-| 🏠 | **House gallery** by official name with live sprite previews and mini-viewport. |
-| 💡 | **RME-parity lighting** with Light Control HUD (intensity, shadow, collision-aware occlusion). |
-| 🎞️ | **Canary-faithful animations** with frame cache, preview toggle and speed control. |
-| 🖱️ | **Creature context menu** — Select Npc/Monster plus Npc/Monster Properties dialogs. |
-| ⚡ | **Frame-cached viewport** with progressive chunk rendering for large maps. |
-| 🛡️ | **Privacy HUD** (`About › Privacidad`) with local-first guarantees. |
-| 🔌 | **Local MCP bridge** (STDIO) with certified, validated operations only. |
-| 🌙 | **Subcore Lua + Lua Studio** — sandboxed runtime, API app/Map/Tile/Brushes/Selection/Position, atomic writes with undo. |
-| 🗂️ | **Nueva Paleta + Inspector SQLite** — segundo dock flotante, inspector read-only de `materials.db` schema v6. |
-| 🧹 | **Herramientas de limpieza** — Map Cleanup, Remove Corpses, Unreachable, Invalid Houses, Modified State (con confirm y undo). |
-| 🌐 | **Hybrid client support** — 10 versiones Dudantas (13.20–15.25) sin inventar IDs. |
+| 🧩 | **Semantic planning** of biomes, houses, spawns, NPCs and quests |
+| 🤖 | **AI Planner** with Ollama, OpenRouter and PaxSenix — 100% hybrid (any `appearances-*.dat`) |
+| 🔍 | **OTBM validation** and automatic error correction |
+| 🖌️ | **Smart brushes** and material-based auto-bordering |
+| 📊 | **Knowledge base** (SQLite) for learning and recommendations |
+| 🎯 | **Multi-model consensus** for better decisions |
+| 🖥️ | **Modern, responsive GUI** built with PySide6 (Qt) |
+| 👾 | **True creature rendering** — official looktype registry + your server's Lua, readable NPC labels, spawn icons |
+| 🔍 | **RME-style dialogs** — Jump, Search, Replace and Map Properties with the Remere layout |
+| 🏠 | **House gallery** by official name with live sprite previews and mini-viewport |
+| 💡 | **RME-parity lighting** with Light Control HUD (intensity, shadow, collision-aware occlusion) |
+| 🎞️ | **Canary-faithful animations** with frame cache, preview toggle and speed control |
+| 🖱️ | **Creature context menu** — Select Npc/Monster plus Npc/Monster Properties dialogs |
+| ⚡ | **Frame-cached viewport** with progressive chunk rendering for large maps |
+| 🛡️ | **Privacy HUD** (`About › Privacy`) with local-first guarantees |
+| 🔌 | **Local MCP bridge** (STDIO) with certified, validated operations only |
+| 🌙 | **Subcore Lua + Lua Studio** — sandboxed runtime, atomic writes with undo |
+| 🗂️ | **New Palette + SQLite Inspector** — second floating dock, read-only `materials.db` schema v6 |
+| 🧹 | **Cleanup tools** — Map Cleanup, Remove Corpses, Unreachable, Invalid Houses, Modified State |
+| 🌐 | **Hybrid client support** — 10 Dudantas versions (13.20–15.25) without inventing IDs |
 
 ---
 
@@ -137,8 +135,8 @@ Client packs are **fingerprinted by their `appearances-*.dat` hash** — the edi
 | **15.30 (Summer 2026)** | ✅ Dedicated `data-15.30` tree + items overlay |
 | **15.33 (CipSoft)** | ✅ Dedicated `data-15.33` tree + items overlay |
 | **15.33.b21348 (live)** | ✅ Fingerprinted live build, full `data-15.33` inheritance |
-| **15.33.4b397e** | ✅ Fingerprint desde `package.json.version`, 43 518 objetos + 5 084 hojas |
-| **15.33.8f27df (live client)** | ✅ Hereda el árbol completo `data-15.33`; delta vs 15.30: +2 objetos |
+| **15.33.4b397e** | ✅ Fingerprint from `package.json.version`, 43 518 objects + 5 084 leaves |
+| **15.33.8f27df (live client)** | ✅ Inherits the full `data-15.33` tree; delta vs 15.30: +2 objects |
 | **Dudantas OTClient 13.20–15.25** | ✅ Hybrid filter (10 tags, no hashes invented) |
 
 > [!NOTE]
@@ -156,20 +154,18 @@ The **Planner** connects to different AI providers to assist with map generation
 
 With **automatic selection** and **multi-model consensus** modes to:
 
-- Review building proposals.
-- Detect visual and density errors.
-- Tune biomes and structures.
-- Improve generation logic.
+- Review building proposals
+- Detect visual and density errors
+- Tune biomes and structures
+- Improve generation logic
 
-**100% híbrido:** el planner, AI Studio y el materializador semántico ya no resuelven contra el catálogo completo sin filtrar. Solo exponen los brushes visibles en el pack activo, leídos de su propio `appearances-*.dat`. Cualquier versión —curada, dudantas o futura— trabaja con sus materiales correspondientes.
+**100% hybrid:** the planner, AI Studio and the semantic materializer no longer resolve against the full unfiltered catalogue. They only expose the brushes visible in the active pack, read from its own `appearances-*.dat`. Any version — curated, dudantas or future — works with its corresponding materials.
 
-**IA construye casas:** la IA manda `layers: ["houses"]` + `house: {name, rent?}` y el core genera el ID (los IDs mandados por la IA se rechazan), valida solape, un solo piso, nombre y entrada transitable, pinta `house_id`, crea el registro y audita con rollback total ante cualquier fallo.
+**AI builds houses:** the AI sends `layers: ["houses"]` + `house: {name, rent?}` and the core generates the ID (IDs sent by the AI are rejected), validates overlap, single floor, name and walkable entrance, paints `house_id`, creates the record and audits with full rollback on any failure.
 
-**Respawns en áreas:** selector de área semántica → HUD con nivel, perfil (`easy/balanced/hard/raid`), Analizar, Generar preview y Aplicar transacción. El core elige los monstruos del catálogo oficial y solo aplica tras validación de accesibilidad.
+**Respawns in areas:** semantic area selector → HUD with level, profile (`easy/balanced/hard/raid`), Analyze, Generate preview and Apply transaction. The core picks monsters from the official catalogue and only applies after accessibility validation.
 
 > ⚠️ **Important:** models **never write item IDs directly**. Every proposal goes through material catalogs, certified brush engines, OTBM validation and visual QA. This keeps generated maps compatible and playable.
-
-The Planner is **100% hybrid**: it works against any `appearances-*.dat` (curated, dudantas or future), exposing only brushes visible in the active pack.
 
 ---
 
@@ -186,31 +182,31 @@ The **Sync Materials** HUD updates the versioned trees from your active Tibia cl
 
 ## 🌙 Subcore Lua + Lua Studio
 
-Runtime **lupa** sandboxed con API `app/Map/Tile/Brushes/Selection/Position`:
+Sandboxed **lupa** runtime with `app/Map/Tile/Brushes/Selection/Position` API:
 
-- Escritura atómica con undo.
-- Menú Lua antes de About.
-- HUD flotante: editor con highlight, run, consola, referencia API, autocomplete, lint, formateo, brackets arcoíris, navegador ƒx, botón limpiar.
-
----
-
-## 🗂️ Nueva Paleta + Inspector SQLite
-
-Segundo dock flotante con:
-
-- Inspector read-only de `materials.db` (schema v6): Summary, Brushes, Tilesets.
-- Nueva paleta independiente para explorar materiales y brushes.
+- Atomic writes with undo
+- Lua menu before About
+- Floating HUD: editor with highlight, run, console, API reference, autocomplete, lint, formatting, rainbow brackets, ƒx browser, clear button
 
 ---
 
-## 🧹 Herramientas de limpieza
+## 🗂️ New Palette + SQLite Inspector
 
-Todas con confirm y undo:
+Second floating dock with:
+
+- Read-only inspector for `materials.db` (schema v6): Summary, Brushes, Tilesets
+- Independent new palette to explore materials and brushes
+
+---
+
+## 🧹 Cleanup tools
+
+All with confirm and undo:
 
 - **Map Cleanup**
-- **Remove Corpses** (tileset Corpses, respeta complejos)
-- **Unreachable** (caja RME 21×17)
-- **Invalid Houses** (town huérfano + unassign)
+- **Remove Corpses** (Corpses tileset, respects complexes)
+- **Unreachable** (RME 21×17 box)
+- **Invalid Houses** (orphan town + unassign)
 - **Modified State**
 
 ---
@@ -233,7 +229,7 @@ Top-level `Live` menu (`Ctrl+Shift+L`) with a floating HUD: local session handsh
 
 ## 🛡️ Privacy
 
-`About › 🔒 Privacidad` opens an animated floating HUD with our guarantees:
+`About › 🔒 Privacy` opens an animated floating HUD with our guarantees:
 
 | Guarantee | Meaning |
 |:----------|:--------|
@@ -266,25 +262,25 @@ Your existing houses and maps are 100% safe. The extension will be announced her
 ## 🆕 What's new in v1.0.5-alpha
 
 ### Rev. 14
-- 🐢 **Doodad `turtle` vuelve a pintar** — `thickness="1/500"` se trata como conteo de objetos con piso 1, no como probabilidad por tile.
-- 🔎 **Select RAW abre su paleta** — materializa `RAW Palette` antes de buscar el combo.
-- 📦 **Pack Tibia `15.33.4b397e`** — huella registrada desde `package.json.version`; carga 43 518 objetos + 5 084 hojas.
-- ✅ **Verificación** — regresiones dirigidas 80 passed / 2 skipped; suite completa 617 passed / 3 skipped; `secret_guard` PASS.
+- 🐢 **Doodad `turtle` paints again** — `thickness="1/500"` is treated as object count with floor 1, not as per-tile probability
+- 🔎 **Select RAW opens its palette** — materializes `RAW Palette` before searching the combo
+- 📦 **Tibia pack `15.33.4b397e`** — fingerprint registered from `package.json.version`; loads 43 518 objects + 5 084 leaves
+- ✅ **Verification** — targeted regressions 80 passed / 2 skipped; full suite 617 passed / 3 skipped; `secret_guard` PASS
 
 ### Rev. 13
-- 🧱 **RAW universal + borders 4621–4632** — cualquier ID del pack activo sin entrada de catálogo obtiene RAW sintético validado.
-- 🖱️ **Menú paridad RME** — `Rotate item`, `Open/Close door`, `Select House`.
-- 🚪 **Properties** — campo Door ID (0–255, solo house tiles) + fix crash de `get_item_type_info`.
-- 📥📤 **Import Monsters/NPCs + Export Minimap/Tilesets**.
-- 🧹 **Herramientas de limpieza** — Map Cleanup, Remove Corpses, Unreachable, Invalid Houses, Modified State.
-- 🔍 **Reload (F5) + Find Monster** — búsqueda de monstruos por nombre, tope 2000.
-- 🪟 **Nueva Paleta + SQLite Inspector** — inspector read-only de `materials.db` schema v6.
-- 🌙 **Subcore Lua + Lua Studio** — runtime lupa sandboxed, API `app/Map/Tile/Brushes/Selection/Position`, escritura atómica con undo.
-- ⚡ **Paneo fluido** — índice espacial de áreas + extracción de chunks en worker.
-- 🏠 **Tinte casa/PZ Multiply por píxel** — modulación de textura paridad RME.
+- 🧱 **Universal RAW + borders 4621–4632** — any ID from the active pack without a catalogue entry gets validated synthetic RAW
+- 🖱️ **RME-parity menu** — `Rotate item`, `Open/Close door`, `Select House`
+- 🚪 **Properties** — Door ID field (0–255, house tiles only) + fix crash in `get_item_type_info`
+- 📥📤 **Import Monsters/NPCs + Export Minimap/Tilesets**
+- 🧹 **Cleanup tools** — Map Cleanup, Remove Corpses, Unreachable, Invalid Houses, Modified State
+- 🔍 **Reload (F5) + Find Monster** — search monsters by name, cap 2000
+- 🪟 **New Palette + SQLite Inspector** — read-only inspector for `materials.db` schema v6
+- 🌙 **Subcore Lua + Lua Studio** — sandboxed lupa runtime, API `app/Map/Tile/Brushes/Selection/Position`, atomic writes with undo
+- ⚡ **Smooth panning** — spatial area index + chunk extraction in worker
+- 🏠 **House/PZ Multiply tint per pixel** — texture modulation with RME parity
 
-### Rev. 12 (ya documentada en v1.0.3-alpha)
-- ⬛ Fix cuadros negros en NPC/monstruos · 🏷️ Nombres de NPC legibles · 👁️ Iconos de spawn bajo la criatura · 🖱️ Clic derecho en criaturas · 📦 Pack `15.33.b21348` · 🛡️ About › Privacidad HUD.
+### Rev. 12 (already documented in v1.0.3-alpha)
+- ⬛ Fix black squares on NPCs/monsters · 🏷️ Readable NPC names · 👁️ Spawn icons under the creature · 🖱️ Right-click on creatures · 📦 Pack `15.33.b21348` · 🛡️ About › Privacy HUD
 
 📜 Full history lives in [`ReleaseNotes.md`](ReleaseNotes.md) (rev. 1 → rev. 14).
 
@@ -296,9 +292,9 @@ Your existing houses and maps are 100% safe. The extension will be announced her
 
 | Requirement | Details |
 |-------------|---------|
-| 🪟 OS | Windows 10/11, 64-bit (plataforma principal) |
-| 🐧 OS | Linux (Ubuntu 22.04+, CI verde) |
-| 🍎 OS | macOS 12+, CI verde |
+| 🪟 OS | Windows 10/11, 64-bit (main platform) |
+| 🐧 OS | Linux (Ubuntu 22.04+, CI green) |
+| 🍎 OS | macOS 12+, CI green |
 | 🎮 Client assets | A Tibia client `/assets` folder with `appearances-*.dat` + `catalog-content.json` (asked for on first launch; **not bundled** for legal reasons) |
 | 🎨 GPU | Recommended for the accelerated viewport (software fallback included) |
 | 💾 RAM | 4 GB minimum, 8 GB recommended for large maps |
@@ -308,10 +304,10 @@ Your existing houses and maps are 100% safe. The extension will be announced her
 
 ### AI providers (optional but recommended)
 
-- **Ollama:** local AI processing, installed separately.
-- **OpenRouter:** API key for cloud multi-model access.
-- **PaxSenix:** API key for the specialized service.
-- **Internet:** required for cloud providers only — the editor itself is fully offline.
+- **Ollama:** local AI processing, installed separately
+- **OpenRouter:** API key for cloud multi-model access
+- **PaxSenix:** API key for the specialized service
+- **Internet:** required for cloud providers only — the editor itself is fully offline
 
 ---
 
@@ -348,10 +344,10 @@ Get-FileHash "RME.Alpha.AI.zip" -Algorithm SHA256
 
 | Status | Description |
 |--------|-------------|
-| 🧪 **Alpha** | Under active development, stable for testing. |
-| 🔄 **Updates** | Regular, driven by feedback. |
-| 🐛 **Bugs** | Expected — reports are welcome. |
-| 🗺️ **Compatibility** | Progressing with RME/Canary and OpenTibia standards. |
+| 🧪 **Alpha** | Under active development, stable for testing |
+| 🔄 **Updates** | Regular, driven by feedback |
+| 🐛 **Bugs** | Expected — reports are welcome |
+| 🗺️ **Compatibility** | Progressing with RME/Canary and OpenTibia standards |
 
 > **This project is Open Source** and every contribution is welcome.
 
@@ -359,7 +355,7 @@ Get-FileHash "RME.Alpha.AI.zip" -Algorithm SHA256
 
 ## 👤 Creator
 
-**Developed by [@ricker72](https://github.com/ricker72)**
+**Developed by [@ricker72](https://github.com/ricker72)**  
 Passionate about OpenTibia, AI and creative tooling.
 
 <p align="center">
@@ -375,14 +371,14 @@ Passionate about OpenTibia, AI and creative tooling.
 
 ## 📄 License
 
-This project is under the **MIT** license.
+This project is under the **MIT** license.  
 See [LICENSE](LICENSE) for details.
 
 ---
 
 <div align="center">
 
-**Thank you for your interest! 💚**
+**Thank you for your interest! 💚**  
 Your support and feedback are key to making RME Alpha AI the definitive map-creation tool for OpenTibia. 🗺️✨
 
 </div>
