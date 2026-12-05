@@ -1,10 +1,13 @@
-# RME Alpha AI — .gitignore
+# RME Alpha AI - .gitignore
 
-# Compiled / build artefacts (never version binaries)
+# Build artifacts (never version binaries)
+build/
 builds/
 dist/
 dist_current/
 _internal/
+.rme_build_staging/
+.rme_dist_staging/
 *.exe
 *.dll
 *.so
@@ -40,11 +43,12 @@ env/
 *.swp
 *.swo
 *~
-.DS_Store
-Thumbs.db
+/~
 
 # OS
 $RECYCLE.BIN/
+.DS_Store
+Thumbs.db
 
 # Local secrets and config
 .env
@@ -56,21 +60,57 @@ $RECYCLE.BIN/
 *.crt
 *.p12
 
-# Logs
+# Logs and scratch output
 *.log
 *.err
+build_run.err
+tint*.err
 status.txt
 test_pw.txt
-
-# PyInstaller spec
-*.spec
+log.txt
 
 # MCP / IPC runtime
 .mcp_sessions/
 
-# DSH / agent profiles (local only)
+# Agent profiles (local only)
 .opencode/
 .cursor/
+
+# Planner runtime data: keep the curated seeds, ignore live/volatile output.
+exports/*
+!exports/planner_knowledge/
+!exports/planner_knowledge/*.json
+!exports/planner_knowledge/*.sqlite3
+!exports/planner_knowledge/*.zip
+!exports/planner_visual_memory/
+!exports/planner_visual_memory/*.json
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Derived scan caches are large and rebuilt from the vendored sources.
+exports/planner_knowledge/WORLD_TOWN_SCAN_REPORT.json
+exports/planner_knowledge/QUEST_SCRIPT_SCAN_REPORT.json
+exports/planner_visual_memory/WORLD_NAMED_ANCHORS.json
+
+# The full knowledge DB exceeds GitHub's 100 MB file limit: never commit it.
+# Regenerate it locally with scripts.build_planner_knowledge if needed.
+exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3
+exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3-wal
+exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3-shm
+
+# Official world map and sidecars are not redistributed; supply them locally
+# only when rebuilding the Planner knowledge database.
+projects/world/world.otbm
+projects/world/world-house.xml
+projects/world/world-monster.xml
+projects/world/world-npc.xml
+projects/world/world-zones.xml
+
+# Client sprite packs are user-provided (not redistributable)
+assets/sprites-*.bmp.lzma
+assets/minimap-*.bmp.lzma
+assets/satellite-*.bmp.lzma
+assets/subarea-*.bmp.lzma
 
 # Releases (shipped as zip, not via Git)
 RME.Alpha.AI.zip

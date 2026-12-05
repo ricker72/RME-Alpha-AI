@@ -1,4 +1,21 @@
+# RME Alpha AI - build and runtime dependencies
+# Tested with Python 3.14.10 on Windows 10/11.
+
+# GUI
 PySide6>=6.8,<7
+
+# Core runtime
 requests>=2.31,<3
-PyInstaller>=6,<7
 lupa>=2.0
+PyYAML>=6,<7
+psutil>=5.9
+py7zr>=0.20
+Pillow>=10
+numpy>=1.26
+defusedxml>=0.7
+
+# Optional: autonomous visual diagnostics
+matplotlib>=3.8
+
+# Packaging
+PyInstaller>=6,<7

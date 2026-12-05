@@ -61,10 +61,9 @@ jobs:
       - name: Verify build matrix
         run: python -m tools.skills run skill.build_matrix || true
 
-      - name: Build executable (PyInstaller)
-        if: matrix.os != 'macos-latest'
-        run: |
-          python -m PyInstaller --onefile --name RME_Alpha_AI main.py
+      - name: Build executable (PyInstaller onedir)
+        if: runner.os == 'Windows'
+        run: python build_release.py
         continue-on-error: true
 
       - name: Upload artefacts
@@ -73,6 +72,6 @@ jobs:
         with:
           name: artefacts-${{ matrix.os }}-${{ matrix.python-version }}
           path: |
-            dist/
+            dist_current/
             build/
         continue-on-error: true

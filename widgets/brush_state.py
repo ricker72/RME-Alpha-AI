@@ -15,6 +15,7 @@ from PySide6.QtCore import QObject, Signal
 from typing import Any, Optional
 
 from workspace_core.interfaces import BrushData, TerrainCategory, TilesetEntry, SpriteEntry
+from rme_alpha.brushes_catalog import BrushesCatalog, UNVERIFIED
 
 
 RME_BRUSH_FOOTPRINTS = {1: 1, 2: 3, 3: 5, 5: 9, 7: 13, 9: 17, 12: 23}
@@ -55,6 +56,37 @@ class BrushState(QObject):
         self._spawn_density = 100
         self._spawn_candidates: tuple[str, ...] = ()
         self._semantic_context: str | None = None
+
+        # Initialize default brush (ground "void" with item_id=100) so painting works immediately
+        self._ensure_default_brush()
+
+    def _ensure_default_brush(self) -> None:
+        """Ensure a default brush is selected so painting works out of the box."""
+        try:
+            cat = BrushesCatalog()
+            cat.load()
+            # Find a ground brush with a valid item_id
+            for item_id in [100, 16316, 1, 2, 3]:
+                name, btype = cat.lookup(item_id)
+                if name != UNVERIFIED and btype == 'ground':
+                    # Create a sprite entry for this brush
+                    from workspace_core.interfaces import SpriteEntry
+                    sprite = SpriteEntry(
+                        brush_key=str(item_id),
+                        name=name,
+                        tileset='ground',
+                        icon_ref=None,
+                    )
+                    self.set_sprite(sprite)
+                    self._brush_type = 'ground'
+                    self._log('Default brush set: ' + name + ' (item_id=' + str(item_id) + ')')
+                    return
+        except Exception:
+            pass  # If catalog not available, brush remains unset
+
+    def _log(self, text: str) -> None:
+        print('[BrushState] ' + text)
+
 
     # -- category -----------------------------------------------------
     @property

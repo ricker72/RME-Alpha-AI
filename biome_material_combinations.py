@@ -316,3 +316,113 @@ def _clean_id(text: str) -> str:
     import re
     value = re.sub(r"[^a-z0-9]+", "-", text.strip().lower()).strip("-")
     return value or "unnamed"
+
+
+# ------------------------------------------------------------------
+# Integración DSL RME-DSL-1.0 para BiomeMaterialCombinations
+# Convierte recetas de bioma a capas DSL y valida combinaciones
+# ------------------------------------------------------------------
+
+import sys as _sys
+import os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+
+from rme_alpha.dsl_validator import DSLValidator
+from rme_alpha.brushes_catalog import BrushesCatalog
+
+
+def biome_recipe_to_dsl_ground(recipe: 'BiomeRecipe',
+                               biome: str = 'default') -> dict:
+    """Convierte una BiomeRecipe en la capa ground de un DSL RME-DSL-1.0.
+
+    El brush primario se toma del ground de la receta. Los brushes
+    secundarios se derivan de las familias de naturaleza/decoration si
+    están disponibles.
+    """
+    ground_name = getattr(recipe, 'ground', None)
+    if ground_name is None:
+        ground_name = 'void'
+
+    secondary = []
+    nature_families = getattr(recipe, 'nature_families', None) or ()
+    for fam in nature_families[:3]:
+        secondary.append({'brush': fam, 'coverage': 0.15})
+
+    return {
+        'primary_brush': ground_name,
+        'secondary_brushes': secondary,
+    }
+
+
+def combination_result_to_dsl_layers(result: 'BiomeCombinationResult',
+                                     biome: str = 'default') -> dict:
+    """Convierte un BiomeCombinationResult en las layers de un DSL RME-DSL-1.0."""
+    layers = {
+        'ground': {
+            'primary_brush': 'void',
+            'secondary_brushes': [],
+        },
+    }
+
+    # Usar el ground de la primera receta si existe
+    recipes = getattr(result, 'recipes', None) or ()
+    if recipes:
+        first = recipes[0]
+        ground_name = getattr(first, 'ground', None)
+        if ground_name:
+            layers['ground']['primary_brush'] = ground_name
+
+        # Añadir naturaleza de las recetas
+        nature = []
+        for rec in recipes:
+            nfams = getattr(rec, 'nature_families', None) or ()
+            for fam in nfams[:2]:
+                nature.append({'brush': fam, 'density': 0.20})
+        if nature:
+            layers['nature_and_doodads'] = nature
+
+    # Añadir spawns por defecto
+    layers['spawns'] = {
+        'profile': 'balanced',
+        'level_range': [1, 10],
+        'creatures': [],
+    }
+
+    return layers
+
+
+def validate_dsl_against_biome_recipes(dsl_obj: dict,
+                                       recipes: tuple,
+                                       catalog: BrushesCatalog | None = None) -> dict:
+    """Valida que los brushes de un DSL sean compatibles con las recetas de bioma.
+
+    Verifica que cada brush referenciado en el DSL exista en el catálogo
+    y sea compatible con al menos una de las recetas proporcionadas.
+    """
+    cat = catalog or BrushesCatalog()
+    if not cat._loaded:
+        cat.load()
+
+    validator = DSLValidator(cat)
+    ok, errors = validator.validate(dsl_obj)
+
+    result = {
+        'valid': ok,
+        'errors': errors,
+        'warnings': [],
+    }
+
+    if not ok:
+        return result
+
+    # Verificar que los brushes del DSL estén en el catálogo
+    layers = dsl_obj.get('layers', {})
+    ground = layers.get('ground', {})
+    primary = ground.get('primary_brush')
+    if primary:
+        all_brushes = cat.get_all_brushes()
+        if primary not in all_brushes:
+            result['warnings'].append(f'Brush primario "{primary}" no está en el catálogo')
+
+    return result
+

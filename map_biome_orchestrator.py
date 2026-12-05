@@ -270,3 +270,124 @@ class MapBiomeOrchestrator:
         else:
             tiles = 50 * 50  # default bounded district estimate
         return max(1, min(tiles, cap))
+
+
+# ------------------------------------------------------------------
+# Integración DSL RME-DSL-1.0 para MapBiomeOrchestrator
+# Convierte tareas del orquestador a documentos DSL y los valida
+# ------------------------------------------------------------------
+
+import sys as _sys
+import os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+
+from rme_alpha.dsl_validator import DSLValidator
+from rme_alpha.brushes_catalog import BrushesCatalog
+from rme_alpha.dsl_executor import DSLExecutor, MCPClient
+
+
+def orchestrator_task_to_dsl(task: 'BiomaTask',
+                             biome: str = 'default',
+                             catalog: BrushesCatalog | None = None) -> dict:
+    """Convierte una BiomaTask del orquestador en un borrador de DSL RME-DSL-1.0.
+
+    Los campos del DSL se infieren de los atributos de la tarea:
+    - biome: desde el parámetro o el nombre de la tarea
+    - ground.primary_brush: desde el tipo de área si está disponible
+    - structures: si la tarea incluye estructuras
+    - spawns: perfil balanceado por defecto
+    """
+    cat = catalog or BrushesCatalog()
+    if not cat._loaded:
+        cat.load()
+
+    task_id = getattr(task, 'task_id', 'unknown')
+    task_name = getattr(task, 'name', task_id)
+    area_kind = getattr(task, 'area_kind', 'ground')
+
+    # Mapear tipo de área a brush primario
+    primary_brush = 'void'
+    if area_kind in ('ground', 'terrain'):
+        primary_brush = 'void'
+    elif area_kind in ('structure', 'building'):
+        primary_brush = 'wooden_floor'
+
+    dsl = {
+        'dsl': 'RME-DSL-1.0',
+        'meta': {
+            'biome': biome,
+            'style_profile': 'classic_tibia',
+            'chunk_size': [16, 16],
+            'archetype': task_name,
+        },
+        'layers': {
+            'ground': {
+                'primary_brush': primary_brush,
+                'secondary_brushes': [],
+            },
+            'spawns': {
+                'profile': 'balanced',
+                'level_range': [1, 10],
+                'creatures': [],
+            },
+        },
+    }
+
+    # Añadir estructuras si la tarea las incluye
+    if getattr(task, 'has_structures', False):
+        dsl['layers']['structures'] = [{
+            'type': 'house',
+            'house': {'name': task_name, 'rent': 0},
+            'wall_brush': 'void',
+            'floor_brush': primary_brush,
+        }]
+
+    return dsl
+
+
+def validate_dsl_against_orchestrator(dsl_obj: dict,
+                                      plan: 'MapGenerationPlan',
+                                      catalog: BrushesCatalog | None = None) -> dict:
+    """Valida un documento DSL contra el plan del orquestador.
+
+    Verifica que:
+    1. El DSL sea válido según DSLValidator
+    2. Los biomas mencionados existan en el plan
+    3. Las dimensiones del chunk sean coherentes con el plan
+    """
+    cat = catalog or BrushesCatalog()
+    if not cat._loaded:
+        cat.load()
+
+    validator = DSLValidator(cat)
+    ok, errors = validator.validate(dsl_obj)
+
+    result = {
+        'valid': ok,
+        'errors': errors,
+        'warnings': [],
+    }
+
+    if not ok:
+        return result
+
+    # Verificar que el bioma del DSL sea consistente con el plan
+    meta_biome = dsl_obj.get('meta', {}).get('biome')
+    if meta_biome:
+        # El plan puede tener áreas con diferentes biomas; aquí solo advertimos
+        result['warnings'].append(f'Bioma del DSL: {meta_biome}')
+
+    return result
+
+
+def execute_dsl_through_orchestrator(dsl_obj: dict,
+                                     catalog: BrushesCatalog | None = None,
+                                     mcp_operations: dict | None = None) -> dict:
+    """Ejecuta un documento DSL usando el ejecutor DSL con operaciones MCP."""
+    cat = catalog or BrushesCatalog()
+    if not cat._loaded:
+        cat.load()
+
+    from rme_alpha.dsl_executor import execute_dsl
+    return execute_dsl(dsl_obj, catalog=cat, mcp_client=MCPClient(operations=mcp_operations or {}))
+

@@ -45,6 +45,9 @@ from mcp_notifications import NotificationManager, McpNotification
 from mcp_event_bus import ProjectEventBus, ProjectEvent
 
 from mcp_build_system import BuildSystem
+from rme_alpha.dsl_executor import DSLExecutor, execute_dsl
+from rme_alpha.context_injection import create_context_injector
+
 
 
 class McpServerBridge:
@@ -100,6 +103,8 @@ class McpServerBridge:
         # Métricas del bridge
         self.diagnostics_engine.set_metric("bridge_version", "0.2.0")
         self.diagnostics_engine.set_metric("tools_registered", 0)
+
+        self._register_dsl_translation_tool()
 
     # ------------------------------------------------------------------
     # Registro de herramientas nuevas
@@ -384,6 +389,64 @@ class McpServerBridge:
             # Se implementa por herramienta específica en el registro de herramientas.
             raise KeyError(f"No wrapper for {method_name}")
         return handler
+
+
+
+    # ------------------------------------------------------------------
+    # Hook: Traducción DSL para RME-DSL-1.0
+    # ------------------------------------------------------------------
+
+    def _register_dsl_translation_tool(self) -> None:
+        """Registra la herramienta de traducción DSL en el bridge."""
+        self.register_tool(
+            name='rme_dsl_translate',
+            description='Traduce un prompt de usuario a DSL RME-DSL-1.0',
+            input_schema={
+                'type': 'object',
+                'properties': {
+                    'prompt': {'type': 'string', 'description': 'Prompt del usuario en lenguaje natural'},
+                    'biome': {'type': 'string', 'description': 'Bioma objetivo', 'default': 'default'},
+                },
+                'required': ['prompt'],
+            },
+            output_schema={
+                'type': 'object',
+                'properties': {
+                    'status': {'type': 'string'},
+                    'biome': {'type': 'string'},
+                    'prompt': {'type': 'string'},
+                },
+            },
+            category='dsl',
+            permission_level=PERMISSION_READ,
+            handler=self._handle_dsl_translate,
+        )
+
+    def _handle_dsl_translate(self, args: dict[str, Any],
+                              client_name: Optional[str] = None) -> Any:
+        """Maneja la traducción de prompt de usuario a DSL.
+
+        Recibe un prompt en lenguaje natural y devuelve información
+        para que el modelo genere el DSL RME-DSL-1.0 correspondiente.
+        """
+        user_prompt = args.get('prompt', '')
+        biome = args.get('biome', 'default')
+
+        # Inyectar contexto de brushes disponibles para el bioma
+        try:
+            injector = create_context_injector()
+            brushes = injector.get_available_brushes(biome)
+            brush_names = [b['name'] for b in brushes[:50]]
+        except Exception:
+            brush_names = []
+
+        return {
+            'status': 'ready',
+            'biome': biome,
+            'prompt': user_prompt,
+            'available_brushes': brush_names,
+            'note': 'Use estos brushes para construir el DSL RME-DSL-1.0',
+        }
 
 
 class _ResponseManagerAdapter:

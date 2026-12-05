@@ -242,3 +242,76 @@ class OperationTracker:
 
 
 __all__ = ["McpOperationRecord", "OperationTracker"]
+
+
+# ------------------------------------------------------------------
+# Integración DSL RME-DSL-1.0 para mcp_operations.py
+# Registra operaciones de ejecución DSL en el rastreador de operaciones MCP
+# ------------------------------------------------------------------
+
+import sys as _sys
+import os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+
+from rme_alpha.dsl_executor import DSLExecutor, execute_dsl
+
+
+def record_dsl_operation(tracker: 'OperationTracker',
+                         dsl_obj: dict,
+                         report: dict,
+                         client_name: str | None = None) -> str:
+    """Registra una operación de ejecución DSL en el OperationTracker.
+
+    Crea un registro de operación MCP con los detalles de la ejecución DSL:
+    bioma, capas ejecutadas, errores y operaciones realizadas.
+    Devuelve el ID de la operación registrada.
+    """
+    op_id = tracker.start_operation(
+        tool='rme_dsl_execute',
+        client_name=client_name,
+        affected_files=[],
+    )
+
+    meta = dsl_obj.get('meta', {})
+    layers = dsl_obj.get('layers', {})
+
+    summary = {
+        'dsl_version': dsl_obj.get('dsl'),
+        'biome': meta.get('biome'),
+        'executed_layers': report.get('executed_layers', []),
+        'success': report.get('success', False),
+        'errors': report.get('errors', []),
+        'operations_count': len(report.get('operations', [])),
+    }
+
+    # Sanitizar para no incluir secretos
+    safe_summary = tracker._sanitize_args(summary) if hasattr(tracker, '_sanitize_args') else summary
+
+    tracker.finish_operation(
+        operation_id=op_id,
+        status='ok' if report.get('success') else 'error',
+        errors=report.get('errors', []),
+        result_payload=safe_summary,
+    )
+
+    return op_id
+
+
+def dsl_execute_and_track(dsl_obj: dict,
+                          tracker: 'OperationTracker',
+                          catalog=None,
+                          mcp_operations: dict | None = None,
+                          client_name: str | None = None) -> dict:
+    """Ejecuta un documento DSL y registra la operación en el tracker.
+
+    Combina execute_dsl con record_dsl_operation para trazabilidad completa.
+    """
+    from rme_alpha.dsl_executor import execute_dsl as _execute_dsl
+
+    report = _execute_dsl(dsl_obj, catalog=catalog,
+                          mcp_client=None)  # MCPClient sin operaciones reales para registro
+
+    op_id = record_dsl_operation(tracker, dsl_obj, report, client_name=client_name)
+    report['operation_id'] = op_id
+    return report
+

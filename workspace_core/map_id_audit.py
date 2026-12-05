@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from scripts.build.otbm_walk import (
+from scripts.otbm_walk import (
     ATTR_ITEM,
     NODE_END,
     NODE_START,

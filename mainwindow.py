@@ -66,6 +66,7 @@ from panels.towns_panel import TownsPanelDock
 from panels.houses_panel import HousesPanelDock
 from panels.spawns_panel import SpawnsPanelDock
 from panels.npcs_panel import NpcsPanelDock
+from rme_alpha.house_builder_dock import HouseBuilderDock
 from panels.waypoints_panel import WaypointsPanelDock
 from panels.zones_panel import ZonesPanelDock
 from panels.coordinates_panel import CoordinatesPanelDock
@@ -505,6 +506,7 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._npcs_dock = NpcsPanelDock(self._services, self)
         self._waypoints_dock = WaypointsPanelDock(self._services, self)
         self._zones_dock = ZonesPanelDock(self._services, self)
+        self._house_builder_dock = HouseBuilderDock(self)
         self._properties_dock.metadata_changed.connect(self._on_tile_metadata_changed)
         for dock in (
             self._towns_dock, self._houses_dock, self._spawns_dock,
@@ -543,6 +545,10 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self.addDockWidget(Qt.RightDockWidgetArea, self._npcs_dock)
         self.addDockWidget(Qt.RightDockWidgetArea, self._waypoints_dock)
         self.addDockWidget(Qt.RightDockWidgetArea, self._zones_dock)
+        # House Builder is a floating QDialog HUD (like NPC Maker), not a
+        # QDockWidget: it must not be passed to addDockWidget. It stays
+        # hidden until opened from its menu action.
+        self._house_builder_dock.hide()
         self.addDockWidget(Qt.BottomDockWidgetArea, self._console_dock)
         self.tabifyDockWidget(self._rme_palette_dock, self._terrain_dock)
         self.tabifyDockWidget(self._terrain_dock, self._tileset_dock)
@@ -784,6 +790,7 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._menus["Creator"] = creator_menu
         menu_bar.addMenu(creator_menu)
         creator_menu.addAction(self._make_action("NPC Maker", None, self._open_npc_maker))
+        creator_menu.addAction(self._make_action("House Builder", None, self._open_house_builder))
         creator_menu.addAction(self._make_action("Script Creator", None, self._open_script_creator))
 
         live_menu = QMenu("&Live", self)
@@ -3685,6 +3692,23 @@ class RmeWorkspaceMainWindow(QMainWindow):
             self._npc_maker_hud = hud
         hud.raise_()
         hud.activateWindow()
+
+    def _open_house_builder(self) -> None:
+        from rme_alpha.house_builder_dock import HouseBuilderDock
+
+        hud = getattr(self, "_house_builder_dock", None)
+        try:
+            visible = hud is not None and hud.isVisible()
+        except RuntimeError:
+            visible = False
+            hud = None
+        if not visible:
+            hud = HouseBuilderDock(self)
+            hud.show()
+            self._house_builder_dock = hud
+        hud.raise_()
+        hud.activateWindow()
+
 
     def _open_lua_studio(self) -> None:
         """Lua menu > Lua Studio (floating script console)."""

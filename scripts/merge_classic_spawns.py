@@ -19,8 +19,8 @@ Qué hace (sin sobrescribir nada):
 
 Uso:
     python scripts/merge_classic_spawns.py \\
-        "RUTA_AL_MAPA-monster.xml" \\
-        "RUTA_AL_MAPA-spawn.xml" \\
+        "C:\\...\\world\\Naxedmap11-monster.xml" \\
+        "C:\\...\\world\\Naxedmap11-spawn.xml" \\
         [--output RUTA] [--force]
 
 Después: renombrá el .merged.xml a -monster.xml (con backup) y recargá

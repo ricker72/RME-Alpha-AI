@@ -3,18 +3,28 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rme-workspace-app"
-version = "0.1.0"
-description = "Desktop workspace for the certified Agente RME engine"
+name = "rme-alpha-ai"
+version = "1.0.6-alpha"
+description = "AI-powered OpenTibia map editor with RME visual parity"
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
     "PySide6>=6.8,<7",
     "requests>=2.31,<3",
     "lupa>=2.0",
+    "PyYAML>=6,<7",
+    "psutil>=5.9",
+    "py7zr>=0.20",
+    "Pillow>=10",
+    "numpy>=1.26",
+    "defusedxml>=0.7",
 ]
 
 [project.optional-dependencies]
+visual = ["matplotlib>=3.8"]
 build = ["PyInstaller>=6,<7"]
+test = ["pytest>=8", "pytest-cov>=5"]
 
 [project.scripts]
 rme-workspace = "main:main"
@@ -22,11 +32,30 @@ rme-alpha-ai-mcp = "mcp_server:main"
 rme-alpha-ai-batch = "rme_batch_cli:main"
 
 [tool.setuptools]
-py-modules = ["main", "mainwindow"]
+py-modules = [
+    "main",
+    "mainwindow",
+    "app_theme",
+    "i18n",
+    "workspace_ipc",
+    "style_profile",
+    "runtime_metrics",
+    "windows_secret_store",
+    "biome_material_combinations",
+    "generation_governance",
+    "generation_integration",
+    "map_biome_orchestrator",
+    "map_generation_pipeline",
+    "procedural_map_generator",
+    "mcp_server",
+    "mcp_server_bridge",
+    "rme_cli",
+    "rme_batch_cli",
+]
 
 [tool.setuptools.packages.find]
-include = ["panels*", "viewport*", "widgets*", "workspace_core*"]
-exclude = ["tests*", "build*", "dist*"]
+include = ["panels*", "viewport*", "widgets*", "workspace_core*", "rme_alpha*", "core*", "rme_rendering*", "validators*", "rag*", "mcp_server_core*", "scripts*"]
+exclude = ["tests*", "build*", "dist*", "__pycache__*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

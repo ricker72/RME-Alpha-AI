@@ -135,3 +135,85 @@ def export_reopen_compare(services: Any, destination: str) -> CoreOperationResul
         if before.get(key) != after.get(key):
             return CoreOperationResult(False, f"OTBM round-trip changed certified state: {key}", {"before": before, "after": after}, "RME-OTBM-DEGRADATION")
     return CoreOperationResult(True, "Certified OTBM export/reopen preserved map state", {"before": before, "after": after})
+
+
+# ------------------------------------------------------------------
+# Integración DSL → MCP para RME-DSL-1.0
+# Conecta el pipeline de generación con el validador y ejecutor DSL
+# ------------------------------------------------------------------
+
+import sys as _sys
+import os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+
+from rme_alpha.dsl_executor import DSLExecutor, execute_dsl
+from rme_alpha.dsl_validator import DSLValidator
+from rme_alpha.brushes_catalog import BrushesCatalog
+from rme_alpha.context_injection import create_context_injector
+
+
+def dsl_translate_prompt(user_prompt: str, biome: str = 'default',
+                         catalog: BrushesCatalog | None = None) -> dict:
+    """Traduce un prompt de usuario a información para generar DSL RME-DSL-1.0.
+
+    Inyecta el contexto de brushes disponibles para el bioma y devuelve
+    los datos necesarios para que el modelo construya el DSL.
+    """
+    cat = catalog or BrushesCatalog()
+    if not cat._loaded:
+        cat.load()
+
+    injector = create_context_injector(cat)
+    brushes = injector.get_available_brushes(biome)
+    brush_names = [b['name'] for b in brushes[:100]]
+
+    return {
+        'status': 'ready',
+        'biome': biome,
+        'user_prompt': user_prompt,
+        'available_brushes': brush_names,
+        'dsl_version': 'RME-DSL-1.0',
+        'note': 'Construya el DSL usando solo los brushes listados en available_brushes',
+    }
+
+
+def dsl_validate_and_execute(dsl_obj: dict,
+                             catalog: BrushesCatalog | None = None,
+                             mcp_operations: dict | None = None) -> dict:
+    """Valida y ejecuta un documento DSL RME-DSL-1.0.
+
+    Ejecuta validación completa y, si pasa, traduce a operaciones MCP/Lua.
+    Soporta undo vía el ejecutor.
+    """
+    cat = catalog or BrushesCatalog()
+    if not cat._loaded:
+        cat.load()
+
+    validator = DSLValidator(cat)
+    ok, errors = validator.validate(dsl_obj)
+
+    if not ok:
+        return {
+            'success': False,
+            'errors': errors,
+            'executed_layers': [],
+        }
+
+    # Construir cliente MCP con operaciones proporcionadas o vacías
+    from rme_alpha.dsl_executor import MCPClient
+    mcp = MCPClient(operations=mcp_operations or {})
+    report = execute_dsl(dsl_obj, catalog=cat, mcp_client=mcp)
+    return report
+
+
+def dsl_generate_system_prompt(biome: str,
+                               base_prompt: str = 'Eres el agente de RME Alpha AI. Traduce peticiones de mapeo a RME-DSL-1.0.',
+                               catalog: BrushesCatalog | None = None) -> str:
+    """Genera un System Prompt con el contexto de brushes inyectado para un bioma."""
+    cat = catalog or BrushesCatalog()
+    if not cat._loaded:
+        cat.load()
+
+    injector = create_context_injector(cat)
+    return injector.build_system_prompt(base_prompt, biome)
+

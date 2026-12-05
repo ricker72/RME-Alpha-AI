@@ -36,6 +36,11 @@
 *.whl binary
 *.zip binary
 *.pkl binary
+*.spec text eol=lf
+*.dat binary
+*.sqlite3 binary
+*.lzma binary
+*.bmp binary
 
 poetry.lock text eol=lf
 pipfile.lock text eol=lf

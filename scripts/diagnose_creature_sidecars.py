@@ -20,7 +20,7 @@ confirmación de la hipótesis: agente_rme espera archivos separados y tu
 mapa trae el formato clásico combinado, por eso no aparece nada.
 
 Uso:
-    python diagnose_creature_sidecars.py "RUTA_AL_MAPA.otbm"
+    python diagnose_creature_sidecars.py "C:\\ruta\\a\\tu_mapa.otbm"
 """
 from __future__ import annotations
 

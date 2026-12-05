@@ -1,1 +1,1 @@
-# RME Alpha AI scripts package.
+# Scripts package
