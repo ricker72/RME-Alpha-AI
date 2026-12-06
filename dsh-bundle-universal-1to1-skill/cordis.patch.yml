@@ -1,0 +1,14 @@
+- insert:
+    - id: preset-universal-1to1
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: universal-1to1
+        name: Universal 1-to-1 Skill
+        description: Enforces 1-by-1 execution, output token budget discipline, dependency/contract safety, non-stop continuation, and safe Git branch workflow on every task.
+        order: 5
+        plugins:
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              skillPaths:
+                - "./skills/universal_1_to_1_skill_builder_git_branch.skill.jsonl"
