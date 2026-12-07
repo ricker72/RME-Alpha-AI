@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Universal 1-to-1 skill",
+    "description": "Registers the universal 1-to-1 companion skill in every session that mounts the skill catalog, with safe Git branch workflow.",
+    "detail": "docs/DETAIL.md"
+  }
+}
