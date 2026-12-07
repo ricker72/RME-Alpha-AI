@@ -34,7 +34,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-xfixes0 libxcb-xkb1 libxkbcommon-x11-0 libxkbcommon1 libwayland-client0 libegl1-mesa libgl1-mesa-glx
+          sudo apt-get install -y libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-xfixes0 libxcb-xkb1 libxkbcommon-x11-0 libwayland-client0 libegl1 libgl1
 
       - name: Cache dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -51,6 +51,7 @@ jobs:
           pip install PyInstaller pytest pytest-cov pyvirtualdisplay
 
       - name: Run test suite
+        shell: bash
         run: |
           if [ "${{ runner.os }}" = "Linux" ]; then
             xvfb-run -a python -m pytest tests -q --tb=short || true
