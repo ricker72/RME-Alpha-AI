@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364b9af6e7
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Set up Python
-        uses: actions/setup-python@0b93645e9fea7318ecaed2b0948ae9ac8e3179b4
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.11"
 
@@ -41,7 +41,7 @@ jobs:
 
       - name: Upload SARIF (if semgrep produced)
         if: always()
-        uses: github/codeql-action/upload-sarif@3f980f19e1bccb85729f2760928edd049bd1f1fc
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
         with:
           sarif_file: semgrep.sarif
         continue-on-error: true
