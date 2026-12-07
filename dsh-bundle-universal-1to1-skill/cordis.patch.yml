@@ -1,0 +1,21 @@
+# Universal 1-to-1 Skill bundle patch.
+#
+# Installs one isolated skill provider on the host skill registry. The `skill`
+# registry is host+per-scope layered (see the official dsh-web-app patch), so a
+# host-level provider registers into the global layer and every agent — inside
+# a shipped preset or not — reads the merged catalog. That is why this bundle
+# declares no preset and changes no default: installing the bundle is the
+# opt-in, and uninstalling it removes the skill.
+#
+# `providerName` keeps this provider apart from the shipped `filesystem`
+# provider, and `includeDefaultRoots: false` makes it discover only its own
+# bundled directory. The directory resolves from the installed package instead
+# of the process cwd.
+- insert:
+    - id: universal-1to1-skill-filesystem
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: universal-1to1
+        includeDefaultRoots: false
+        customSkillDirs:
+          - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@local/dsh-universal-1to1-skill/package.json')), 'skills')
