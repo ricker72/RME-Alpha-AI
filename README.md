@@ -1,150 +1,275 @@
 <p align="center">
+  <img
+    width="100%"
+    alt="RME Alpha AI animated banner"
+    src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:0D1117,35:4C1D95,70:7C3AED,100:22D3EE&amp;height=260&amp;section=header&amp;text=RME%20Alpha%20AI&amp;fontSize=64&amp;fontColor=FFFFFF&amp;animation=fadeIn&amp;fontAlignY=36&amp;desc=AI-powered%20OpenTibia%20map%20editor&amp;descAlignY=58&amp;descSize=20"
+  />
+</p>
 
-# 🗺️ RME Alpha AI
+<p align="center">
+  <a href="https://github.com/ricker72/RME-Alpha-AI/releases/latest">
+    <img src="https://img.shields.io/github/v/release/ricker72/RME-Alpha-AI?include_prereleases&amp;sort=semver&amp;style=for-the-badge&amp;logo=github&amp;color=7C3AED" alt="Latest release">
+  </a>
+  <a href="https://github.com/ricker72/RME-Alpha-AI/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/ricker72/RME-Alpha-AI/ci.yml?branch=main&amp;style=for-the-badge&amp;logo=githubactions&amp;logoColor=white&amp;label=CI" alt="CI status">
+  </a>
+  <a href="https://github.com/ricker72/RME-Alpha-AI/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/ricker72/RME-Alpha-AI?style=for-the-badge&amp;color=22C55E" alt="MIT License">
+  </a>
+  <img src="https://img.shields.io/badge/Python-3.11%20to%203.14-3776AB?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python 3.11 to 3.14">
+  <img src="https://img.shields.io/badge/PySide6-6.8%2B-41CD52?style=for-the-badge&amp;logo=qt&amp;logoColor=white" alt="PySide6 6.8+">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=for-the-badge&amp;logo=windows11&amp;logoColor=white" alt="Windows 10 and 11">
+</p>
 
-[![Version](https://img.shields.io/badge/version-v1.0.6--alpha-blue?style=for-the-badge&logo=github)](ReleaseNotes.md)
-[![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.11--3.14-yellow?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![PySide6](https://img.shields.io/badge/PySide6-6.8%2B-orange?style=for-the-badge&logo=qt&logoColor=white)](https://doc.qt.io/qtforpython/)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge)](https://www.microsoft.com/windows)
+<p align="center">
+  <a href="https://github.com/ricker72/RME-Alpha-AI/stargazers">
+    <img src="https://img.shields.io/github/stars/ricker72/RME-Alpha-AI?style=flat-square&amp;logo=github&amp;color=F59E0B" alt="GitHub stars">
+  </a>
+  <a href="https://github.com/ricker72/RME-Alpha-AI/network/members">
+    <img src="https://img.shields.io/github/forks/ricker72/RME-Alpha-AI?style=flat-square&amp;logo=github&amp;color=06B6D4" alt="GitHub forks">
+  </a>
+  <a href="https://github.com/ricker72/RME-Alpha-AI/issues">
+    <img src="https://img.shields.io/github/issues/ricker72/RME-Alpha-AI?style=flat-square&amp;logo=github&amp;color=EF4444" alt="Open issues">
+  </a>
+  <a href="https://github.com/ricker72/RME-Alpha-AI/commits/main">
+    <img src="https://img.shields.io/github/last-commit/ricker72/RME-Alpha-AI?style=flat-square&amp;logo=git&amp;color=8B5CF6" alt="Last commit">
+  </a>
+  <img src="https://img.shields.io/github/repo-size/ricker72/RME-Alpha-AI?style=flat-square&amp;logo=github&amp;color=14B8A6" alt="Repository size">
+  <img src="https://img.shields.io/badge/status-alpha-F97316?style=flat-square" alt="Alpha status">
+  <img src="https://img.shields.io/badge/privacy-local--first-10B981?style=flat-square&amp;logo=shield&amp;logoColor=white" alt="Local-first">
+</p>
 
-**An AI-powered map editor and assistant for OpenTibia.**
-*The classic Remere's Map Editor workflow, rebuilt with semantic planning, visual validation and RME visual parity.*
+<p align="center">
+  <a href="https://git.io/typing-svg">
+    <img
+      alt="Animated project capabilities"
+      src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&amp;weight=600&amp;size=19&amp;duration=2800&amp;pause=900&amp;color=8B5CF6&amp;center=true&amp;vCenter=true&amp;multiline=false&amp;repeat=true&amp;width=800&amp;height=45&amp;lines=Edit+OTBM+maps+with+RME+visual+parity;Plan+biomes%2C+houses%2C+spawns+and+quests+with+AI;Render+official+Tibia+client+appearance+data;Automate+editor+operations+through+MCP;Keep+your+maps+and+workflows+local"
+
+  </a>
+</p>
+
+<p align="center">
+  <strong>The classic Remere's Map Editor workflow, rebuilt with semantic planning, visual validation and local AI assistance.</strong>
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> •
+  <a href="#features">Features</a> •
+  <a href="#quick-start">Quick start</a> •
+  <a href="#client-assets">Client assets</a> •
+  <a href="#planner">AI Planner</a> •
+  <a href="#architecture">Architecture</a> •
+  <a href="#build">Build</a> •
+  <a href="#testing">Testing</a> •
+  <a href="#security">Security</a> •
+  <a href="#contributing">Contributing</a>
+</p>
+
+<p align="center">
+  <a href="ReleaseNotes.md">Release notes</a> •
+  <a href="CHANGELOG.md">Changelog</a> •
+  <a href="MANUAL_USUARIO.md">User manual</a> •
+  <a href="docs/ARCHITECTURE.md">Architecture</a> •
+  <a href="docs/RME_ALPHA_AI_MCP_INTEGRATION.md">MCP integration</a>
+</p>
+
+<a id="overview"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/OVERVIEW-7C3AED?style=for-the-badge" alt="Overview">
+</h2>
+
+<pre><code>RME Alpha AI is an experimental OpenTibia map editor that combines the familiar Remere's Map Editor workflow with a local semantic planning system.
+
+It can open, edit and export OTBM maps, render official client appearance data and generate or validate map structures through an AI-assisted planning pipeline.</code></pre>
+
+The project is designed around three principles:
+
+• 🗺️ RME-compatible editing: preserve the workflows map creators already know.
+• 🤖 Local AI assistance: plan biomes, houses, spawns and quests without sending map data to an external service by default.
+• 🔍 Visual parity: validate generated content against official appearance data and RME rendering behaviour.
+
+[!IMPORTANT]
+RME Alpha AI is currently alpha software. Keep backups of production maps and validate exported OTBM files before deploying them to a live server.
+
+[!NOTE]
+Everything runs locally by default. Network access is only used when you explicitly configure an optional AI provider or run the update checker.
+
+<p align="center">
+  <img
+    src="assets/images/rme_agent_ai_banner.png"
+    width="920"
+    alt="RME Alpha AI interface preview"
 
 </p>
 
----
+<a id="features"></a>
 
-## Contents
+<h2>
+  <img src="https://img.shields.io/badge/CORE_FEATURES-06B6D4?style=for-the-badge" alt="Core features">
+</h2>
 
-- [What is RME Alpha AI?](#what-is-rme-alpha-ai)
-- [Features](#features)
-- [Requirements](#requirements)
-- [Repository layout](#repository-layout)
-- [Getting started](#getting-started)
-- [Client assets](#client-assets)
-- [Planner knowledge database](#planner-knowledge-database)
-- [Building the executable](#building-the-executable)
-- [Tests](#tests)
-- [Command line tools](#command-line-tools)
-- [Troubleshooting](#troubleshooting)
-- [Security](#security)
-- [License](#license)
+<pre><code>The editor combines classic OpenTibia map editing, official client rendering, semantic generation, controlled automation and local-first AI workflows.</code></pre>
 
----
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧭 RME-compatible editing</h3>
+      <pre><code>Import and export OTBM maps with terrain, tileset, sprite, house and spawn workflows inspired by Remere's Map Editor.</code></pre>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🤖 Semantic AI Planner</h3>
+      <pre><code>Plan biomes, settlements, houses, spawns and quests using a local knowledge base and an optional LLM provider.</code></pre>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎨 Official appearance rendering</h3>
+      <pre><code>Read official appearances-.dat and sprites-.bmp.lzma client files directly for visual parity checks.</code></pre>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔎 Visual validation</h3>
+      <pre><code>Run preview and comparison passes to check generated structures against expected RME rendering behaviour.</code></pre>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🌋 Procedural map generation</h3>
+      <pre><code>Coordinate biome, terrain and material generation through deterministic map-generation pipelines.</code></pre>
+    </td>
+    <td width="50%" valign="top">
+      <h3>↩️ Atomic undo</h3>
+      <pre><code>Apply Lua and automated operations through controlled transactions that can be reverted safely.</code></pre>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔌 MCP server</h3>
+      <pre><code>Expose controlled editor operations to compatible external AI agents through a secured local MCP server.</code></pre>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔐 Local-first security</h3>
+      <pre><code>Use loopback-only connections, per-session tokens, environment variables and the Windows secret store.</code></pre>
+    </td>
+  </tr>
+</table>
 
-## What is RME Alpha AI?
+<details>
+<summary><strong>✨ Additional capabilities</strong></summary>
 
-RME Alpha AI is an early-stage OpenTibia map editor that combines the classic
-Remere's Map Editor (RME) workflow with a local AI planner. It opens and edits
-OTBM maps, renders the official client appearance data, and can generate or
-validate map structures through a semantic planning pipeline.
+• Terrain, tileset and sprite palettes.
+• Automatic border generation.
+• House and spawn editing tools.
+• Sandboxed Lua scripting.
+• Biome and material orchestration.
+• Interactive and batch command-line tools.
+• Planner experience database.
+• Multilingual user interface infrastructure.
+• Workspace IPC and runtime metrics.
+• PyInstaller-based Windows packaging.
+• Smoke tests and automated GitHub workflows.
+• Optional OpenAI-compatible or Ollama-backed assistance.
 
-Everything runs locally. No map data is uploaded by the editor itself.
+</details>
 
-## Features
+<a id="requirements"></a>
 
-- **RME-compatible editing** — OTBM import/export, terrain/tileset/sprite palette,
-  auto-bordering, house and spawn tooling.
-- **Official appearance rendering** — reads the client `appearances-*.dat` and
-  `sprites-*.bmp.lzma` packs directly.
-- **Semantic planner** — biome, house, spawn and quest planning backed by a
-  local SQLite knowledge base and an optional LLM provider.
-- **Visual validation** — preview and comparison passes for RME visual parity.
-- **Lua subcore** — sandboxed Lua scripting with atomic undo.
-- **MCP server** — exposes editor operations to external AI agents.
-- **100% local by default** — network access is only used by optional AI
-  providers and the update check.
+<h2>
+  <img src="https://img.shields.io/badge/SYSTEM_REQUIREMENTS-8B5CF6?style=for-the-badge" alt="System requirements">
+</h2>
 
-## Requirements
+<pre><code>RME Alpha AI targets modern 64-bit Windows environments and requires a complete Tibia client asset package for sprite rendering.</code></pre>
 
-### Required
+Component	Minimum	Recommended	Notes
+:--	:--	:--	:--
+Operating system	Windows 10 64-bit	Windows 11 64-bit	Current build scripts target Windows
+Python	3.11	3.14	Python 3.11–3.14 supported
+RAM	8 GB	16 GB or more	Large maps and Planner operations use more memory
+Disk space	Approximately 2 GB	4 GB or more	Includes dependencies and build output
+pip	Current supported version	Latest version	Upgrade before installing dependencies
+Client assets	Tibia 15.33 assets	Complete asset package	Required for sprite rendering
+Architecture	64-bit	64-bit	32-bit Python cannot load large sprite packs reliably
 
-| Component | Minimum | Notes |
-| --- | --- | --- |
-| Operating system | Windows 10/11 64-bit | The build script targets Windows. |
-| Python | 3.11 | 3.11 – 3.14 supported; verified with **3.14.10**. |
-| pip | Latest | `python -m pip install --upgrade pip` |
-| Disk space | ~2 GB | Includes dependencies and the build output. |
-| RAM | 8 GB | 16 GB recommended for large maps and planning. |
+[!WARNING]
+Use a 64-bit Python interpreter. A 32-bit environment cannot reliably load the large sprite packages required by the renderer.
 
-> Use a 64-bit Python interpreter. 32-bit builds cannot load the large sprite
-> packs used by the renderer.
+Main Python dependencies
 
-### Python dependencies
+<pre><code>The runtime uses PySide6 for the desktop interface, Lua integration for scripting, Pillow and NumPy for image operations, and PyInstaller for Windows packaging.</code></pre>
 
-All dependencies are declared in [`requirements.txt`](requirements.txt):
+Package	Purpose
+:--	:--
+PySide6	Qt 6 desktop interface
+requests	Optional network requests and update checks
+lupa	Embedded Lua runtime
+PyYAML	YAML configuration
+psutil	Process and runtime monitoring
+py7zr	7-Zip archive support
+Pillow	Image processing
+numpy	Numerical and rendering operations
+defusedxml	Safer XML processing
+matplotlib	Optional visual diagnostics
+PyInstaller	Windows application packaging
+pytest	Automated test suite
 
-- `PySide6` — Qt 6 GUI.
-- `requests`, `lupa`, `PyYAML`, `psutil`, `py7zr`, `Pillow`, `numpy`,
-  `defusedxml` — engine runtime.
-- `matplotlib` — optional autonomous visual diagnostics.
-- `PyInstaller` — packaging.
+All required runtime dependencies are declared in requirements.txt (requirements.txt) and pyproject.toml (pyproject.toml).
 
-### Optional
+<a id="quick-start"></a>
 
-- **Tibia 15.x client assets** — required to start the editor and render
-  sprites (see [Client assets](#client-assets)).
-- **Planner knowledge database** — required for full Planner features (see
-  [Planner knowledge database](#planner-knowledge-database)).
-- **LLM provider** — Ollama or an OpenAI-compatible endpoint for the AI
-  assistant. The editor works without it.
+<h2>
+  <img src="https://img.shields.io/badge/QUICK_START-22C55E?style=for-the-badge" alt="Quick start">
+</h2>
 
-## Repository layout
+<pre><code>Clone the repository, create a virtual environment, install dependencies and start the desktop editor from main.py or the Windows launcher.</code></pre>
 
-```text
-.
-├── main.py                     # editor entry point
-├── mainwindow.py               # Qt main window
-├── rme_workspace.spec          # PyInstaller onedir spec
-├── build_release.py            # staging + promotion build script
-├── requirements.txt
-├── core/                       # vendored certified Agente RME engine
-├── rme_rendering/              # vendored RME rendering tables
-├── rme_alpha/                  # workspace AI/DSL/brush layer
-├── workspace_core/             # adapter, startup, rendering, IPC
-├── panels/ viewport/ widgets/  # Qt UI packages
-├── mcp_server_core/            # modular MCP server
-├── resources/                  # materials, icons, versioned data tables
-├── assets/                     # appearance metadata (client sprites are external)
-├── data/ config/ templates/    # engine data and configuration
-├── projects/                   # Canary sources, reference maps and project data
-├── exports/planner_knowledge/  # curated planner seeds (knowledge DB is optional)
-├── runtime_hooks/              # PyInstaller Qt DLL hook
-├── scripts/                    # build, release and smoke-test utilities
-└── tests/                      # pytest suite
-```
+1. Clone the repository
 
-## Getting started
-
-```powershell
-# 1. Clone the repository
 git clone https://github.com/ricker72/RME-Alpha-AI.git
 cd RME-Alpha-AI
 
-# 2. Create an isolated environment
+2. Create an isolated Python environment
+
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 3. Install dependencies
+If PowerShell blocks the activation script for the current session:
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
+
+3. Install the dependencies
+
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
-# 4. Run the editor from source
+4. Start RME Alpha AI
+
 python main.py
-```
 
-On the first run the editor asks for your language and for the client assets
-folder. On later runs it reads the saved configuration from
-`%APPDATA%\Agente RME\RME Workspace\startup_assets.json`.
+You can also use the Windows launcher:
 
-## Client assets
+.\RME_Alpha_AI.bat
 
-The repository does **not** redistribute Tibia client sprites (they are
-proprietary). To start and render the editor you need a Tibia **15.33** assets
-folder that contains:
+On the first run, the application asks for:
 
-```text
+1. Your interface language.
+2. The location of the Tibia client assets.
+3. Optional Planner and AI-provider settings.
+
+The selected asset path is stored under:
+
+%APPDATA%\Agente RME\RME Workspace\startup_assets.json
+
+<a id="client-assets"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/CLIENT_ASSETS-F59E0B?style=for-the-badge" alt="Client assets">
+</h2>
+
+<pre><code>Tibia client sprites are proprietary and are not redistributed with this repository. Provide your own complete Tibia 15.33 asset directory before launching the editor.</code></pre>
+
+Required asset structure:
+
 assets/
 ├── catalog-content.json
 ├── appearances-*.dat
@@ -152,173 +277,425 @@ assets/
 ├── minimap-*.bmp.lzma
 ├── satellite-*.bmp.lzma
 └── subarea-*.bmp.lzma
-```
 
-The startup validator checks this folder **before** the main window is created.
-If the folder is missing or incomplete, the editor shows the asset setup dialog
-and exits when it is cancelled. Point the dialog at a complete folder, or set
-the environment variable before starting:
+The startup validator checks the directory before creating the main window. If the assets are missing or incomplete, the application displays the asset configuration dialog.
 
-```powershell
+Set the asset directory manually
+
 $env:RME_AGENT_ASSET_PATH = "C:\path\to\tibia-15.33\assets"
 python main.py
-```
 
-The startup validator reports the appearance count and the number of sprite
-sheets found. If the assets are missing, the editor shows the
-`PMX-07-ASSET-BLOCKER` message instead of rendering sprites.
+If the files cannot be validated, the application reports:
 
-Material XML (`materials.xml`, `brushs.xml`, `borders.xml`, `tilesets.xml`) is
-already vendored under `resources/materials/`. Override it only if you need a
-different client version:
+PMX-07-ASSET-BLOCKER
 
-```powershell
+Override the material definitions
+
 $env:RME_MATERIAL_ROOT = "C:\path\to\materials"
-```
+python main.py
 
-## Planner knowledge database
+[!CAUTION]
+Client assets, map files and Tibia trademarks are not covered by this repository's MIT licence.
 
-The full `RME_PLANNER_KNOWLEDGE.sqlite3` database is about **130 MB**, which is
-above GitHub's 100 MB per-file limit, so it is not committed. The repository
-ships the reference corpus and the curated experience seed instead.
+<a id="planner"></a>
 
-For full Planner features, place the knowledge database here before running or
-building:
+<h2>
+  <img src="https://img.shields.io/badge/AI_PLANNER-EC4899?style=for-the-badge" alt="AI Planner">
+</h2>
 
-```text
+<pre><code>The Planner combines appearance metadata, material definitions, reference data and curated experiences to generate semantic map plans.</code></pre>
+
+The full knowledge database is approximately 130 MB, exceeding GitHub's 100 MB per-file limit. For this reason, it is not committed to the repository.
+
+Place the database at:
+
 exports\planner_knowledge\RME_PLANNER_KNOWLEDGE.sqlite3
-```
 
-If the file is absent, the editor still starts and the Planner automatically
-falls back to direct experience mode. The build script bundles the database
-automatically when it is present.
+If the database is missing, RME Alpha AI still starts and automatically falls back to direct experience mode.
 
-The appearance catalogs (`APPEARANCE_RENDER_CATALOG.json` and
-`APPEARANCE_ITEM_CATALOG.json`) are derived from the bundled appearance
-metadata and ship with the repository, so the rebuild reproduces item and
-sprite knowledge without the client sprite packs.
+Rebuild the knowledge database
 
-To rebuild it from the vendored catalogs (appearance metadata, materials,
-reference corpus), run:
-
-```powershell
 python scripts\build_planner_knowledge.py --world-otbm "C:\path\to\world.otbm"
-```
 
-The build also needs the official Tibia world map (`world.otbm`, about 185 MB),
-which is **not** redistributed with this repository. You can pass it with
-`--world-otbm`, set the `RME_WORLD_OTBM` environment variable, or copy it to
-`projects\world\world.otbm`. Optional sidecars such as `world-house.xml`,
-`world-monster.xml`, `world-npc.xml` and `world-zones.xml` are picked up from the
-same folder when present.
+You can also define the source map through an environment variable:
 
-The command writes `exports\planner_knowledge\RME_PLANNER_KNOWLEDGE.sqlite3`
-and prints a JSON report. It exits with status 1 if the SQLite integrity check
-does not pass, in which case the previous database is preserved.
+$env:RME_WORLD_OTBM = "C:\path\to\world.otbm"
+python scripts\build_planner_knowledge.py
 
-## Building the executable
+Or place it at:
 
-The supported build produces a self-contained `onedir` distribution:
+projects\world\world.otbm
 
-```powershell
-python build_release.py
-```
+Optional sidecar files are loaded from the same directory when present:
 
-Result:
+• world-house.xml
+• world-monster.xml
+• world-npc.xml
+• world-zones.xml
 
-```text
-dist_current\
-└── RME_Alpha_AI\
-    ├── RME_Alpha_AI.exe
-    └── _internal\...
-```
+The build process:
 
-The script:
+1. Loads the vendored appearance catalogs.
+2. Reads material and reference data.
+3. Processes the supplied world map.
+4. Builds a new SQLite knowledge database.
+5. Runs an integrity check.
+6. Preserves the previous database if validation fails.
 
-1. Zips the curated Planner experience database (if present).
-2. Runs PyInstaller with [`rme_workspace.spec`](rme_workspace.spec).
-3. Removes stale `build*` / `dist*` artifacts.
-4. Promotes the staging build to `dist_current\RME_Alpha_AI\`.
-5. Writes `RELEASE_VERSION_RECOMMENDATION.txt` and the GitHub release text.
+Optional AI providers
 
-The spec is portable: it resolves the engine from the repository root. To build
-against a different engine checkout, set:
+<pre><code>RME Alpha AI can operate without an LLM. Optional AI providers can be configured when semantic interpretation or assistant-driven planning is required.</code></pre>
 
-```powershell
-$env:RME_AGENT_CORE_PATH = "C:\path\to\agente_rme"
-```
+Supported configuration targets:
 
-### Optional user install deployment
+• A locally running Ollama instance.
+• A compatible local model server.
+• An OpenAI-compatible endpoint.
 
-To copy the build into a separate install folder and produce a release zip:
+Credentials must be provided through environment variables or the Windows secret store. Do not write API keys directly into source files or configuration committed to Git.
 
-```powershell
-$env:RME_USER_INSTALL_DIR = "C:\Users\<you>\RME Alpha AI"
-python build_release.py --deploy-user
-```
+<a id="architecture"></a>
 
-The script refuses to deploy inside the source repository.
+<h2>
+  <img src="https://img.shields.io/badge/PROJECT_ARCHITECTURE-0EA5E9?style=for-the-badge" alt="Project architecture">
+</h2>
 
-## Tests
+<pre><code>The codebase separates UI, workspace services, certified core engine boundaries, rendering, Planner logic, generators, validators and MCP automation.</code></pre>
 
-```powershell
-python -m pytest tests -q
-```
+RME-Alpha-AI/
+├── main.py                       # Desktop application entry point
+├── mainwindow.py                 # Main Qt window and editor integration
+├── app_theme.py                  # Application theme configuration
+├── i18n.py                       # Internationalisation infrastructure
+│
+├── core/                         # Certified vendored RME engine
+├── rme_rendering/                # Rendering tables and compatibility layer
+├── rme_alpha/                    # AI, DSL and brush workspace layer
+├── workspace_core/               # Startup, adapters, rendering and IPC
+│
+├── panels/                       # Main interface panels
+├── viewport/                     # Map viewport implementation
+├── widgets/                      # Reusable Qt widgets
+│
+├── generators/                   # Content and map generators
+├── validators/                   # Map and configuration validators
+├── rag/                          # Retrieval and knowledge components
+├── skills/                       # AI skill definitions
+├── blueprints/                   # Generation blueprints
+│
+├── mcp_server.py                 # MCP server entry point
+├── mcp_server_core/              # Modular MCP implementation
+├── mcp_security.py               # MCP security controls
+├── mcp_operations.py             # Exposed editor operations
+│
+├── resources/                    # Materials, icons and versioned resources
+├── assets/                       # Appearance metadata and project images
+├── data/                         # Runtime data
+├── config/                       # Configuration
+├── templates/                    # Project templates
+├── projects/                     # Reference maps and project data
+├── exports/                      # Generated Planner data and exports
+│
+├── scripts/                      # Build, validation and smoke-test scripts
+├── runtime_hooks/                # PyInstaller runtime hooks
+├── tests/                        # Pytest suite
+│
+├── build_release.py              # Release build pipeline
+├── rme_workspace.spec            # PyInstaller specification
+├── requirements.txt              # Python dependencies
+└── pyproject.toml                # Package and tool configuration
 
-Some integration tests require a controlled OTBM fixture or the full client
-assets; they skip automatically when a fixture is missing. To run the
-project's own smoke checks:
+For deeper technical documentation, see:
 
-```powershell
-python scripts\smoke_test.py
-python scripts\smoke_test_brushes.py
-```
+• docs/ARCHITECTURE.md (docs/ARCHITECTURE.md)
+• PROJECT_ARCHITECTURE_ANALYSIS.md (PROJECT_ARCHITECTURE_ANALYSIS.md)
+• MCP_ARCHITECTURE.md (MCP_ARCHITECTURE.md)
+• docs/RME_ALPHA_AI_MCP_INTEGRATION.md (docs/RME_ALPHA_AI_MCP_INTEGRATION.md)
+• docs/RME-DSL-1.0.md (docs/RME-DSL-1.0.md)
 
-## Command line tools
+<a id="cli"></a>
 
-```powershell
-# Batch map operations
-python rme_batch_cli.py --help
+<h2>
+  <img src="https://img.shields.io/badge/COMMAND_LINE_TOOLS-14B8A6?style=for-the-badge" alt="Command-line tools">
+</h2>
 
-# Interactive CLI
+<pre><code>RME Alpha AI includes desktop, batch and MCP entry points for interactive editing, scripted map operations and controlled external automation.</code></pre>
+
+Interactive CLI
+
 python rme_cli.py --help
 
-# MCP server (stdio)
+Batch map operations
+
+python rme_batch_cli.py --help
+
+Local MCP server
+
 python mcp_server.py
-```
 
-## Troubleshooting
+Package command entry points:
 
-| Symptom | Fix |
-| --- | --- |
-| `Certified Agente RME runtime not found` | The vendored `core/` is missing. Restore it or set `RME_AGENT_CORE_PATH`. |
-| `PMX-07-ASSET-BLOCKER` | Point `RME_AGENT_ASSET_PATH` at a complete client assets folder. |
-| `Planner database server did not become ready` | Add `RME_PLANNER_KNOWLEDGE.sqlite3` or ignore it; the editor falls back to experience mode. |
-| Qt platform plugin / DLL errors | Reinstall `PySide6` with `python -m pip install --force-reinstall PySide6`. |
-| Build cannot find a module | Activate the virtual environment and run `python -m pip install -r requirements.txt` again. |
-| Antivirus blocks the packaged `.exe` | The PyInstaller bootloader is often flagged; sign the binary or whitelist the folder. |
+Command	Entry point	Purpose
+:--	:--	:--
+rme-workspace	main:main	Launch the desktop editor
+rme-alpha-ai-mcp	mcp_server:main	Start the MCP server
+rme-alpha-ai-batch	rme_batch_cli:main	Run batch operations
 
-Logs are written to the workspace log directory (`configure_logging()` in
-`workspace_core/logging_setup.py`). Startup phases are logged as
-`STARTUP_BEGIN`, `ASSET_VALIDATION`, `SETUP_DIALOG` and
-`CORE_PROGRESSIVE_INITIALIZATION_READY`.
+<a id="build"></a>
 
-## Security
+<h2>
+  <img src="https://img.shields.io/badge/BUILDING_THE_APPLICATION-F97316?style=for-the-badge" alt="Building the application">
+</h2>
 
-- Credentials must come from environment variables or the Windows secret store
-  (`windows_secret_store.py`), never from source files.
-- Run the repository secret scan before publishing:
+<pre><code>The supported Windows build produces a self-contained onedir distribution with the curated runtime files required by the editor.</code></pre>
 
-  ```powershell
-  python scripts\secret_guard.py --path .
-  ```
+python build_release.py
 
-- The MCP server binds to loopback only and requires a per-session token.
-- Report vulnerabilities privately instead of opening a public issue.
+Expected output:
 
-## License
+dist_current/
+└── RME_Alpha_AI/
+    ├── RME_Alpha_AI.exe
+    └── _internal/
+        └── ...
 
-The source code is released under the [MIT License](LICENSE).
+The release script:
 
-Tibia client assets, map files, and third-party trademarks are **not** covered
-by this license and are not distributed with the repository.
+1. Packages the curated Planner experience database when available.
+2. Runs PyInstaller using rme_workspace.spec (rme_workspace.spec).
+3. Removes stale build and distribution artifacts.
+4. Promotes the staging build to dist_current\RME_Alpha_AI\.
+5. Generates the release version recommendation and GitHub release text.
+
+Build against another engine checkout
+
+$env:RME_AGENT_CORE_PATH = "C:\path\to\agente_rme"
+python build_release.py
+
+Create a user installation and release archive
+
+$env:RME_USER_INSTALL_DIR = "C:\Users\<you>\RME Alpha AI"
+python build_release.py --deploy-user
+
+The build script refuses to deploy the application inside the source repository.
+
+<a id="testing"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/TESTING-10B981?style=for-the-badge" alt="Testing">
+</h2>
+
+<pre><code>The repository includes automated tests, smoke tests and a secret guard to validate editor behaviour and prevent sensitive data from entering source control.</code></pre>
+
+Run the automated test suite
+
+python -m pytest tests -q
+
+Run the smoke tests
+
+python scripts\smoke_test.py
+python scripts\smoke_test_brushes.py
+
+Some integration tests require complete Tibia client assets or a controlled OTBM fixture. Those tests skip automatically when the required fixture is unavailable.
+
+Run the secret guard
+
+python scripts\secret_guard.py --path .
+
+The repository includes GitHub workflows for:
+
+• Continuous integration.
+• Windows builds.
+• Release automation.
+• Security checks.
+
+<a id="troubleshooting"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/TROUBLESHOOTING-EAB308?style=for-the-badge" alt="Troubleshooting">
+</h2>
+
+<pre><code>Most startup issues are related to missing client assets, an incomplete core runtime, incompatible PySide6 installation or a broken Python environment.</code></pre>
+
+Symptom	Likely cause	Recommended action
+:--	:--	:--
+Certified Agente RME runtime not found	The vendored core/ directory is missing	Restore core/ or set RME_AGENT_CORE_PATH
+PMX-07-ASSET-BLOCKER	Client assets are incomplete or unavailable	Set RME_AGENT_ASSET_PATH to a complete asset directory
+Planner server does not become ready	Knowledge database is missing	Add the SQLite database or continue in direct experience mode
+Qt platform plugin or DLL error	Broken or incompatible PySide6 installation	Reinstall PySide6 in the active virtual environment
+Build cannot find a module	Dependencies were installed in another environment	Activate .venv and reinstall requirements.txt
+Packaged executable is blocked	Antivirus flags the PyInstaller bootloader	Sign the binary or whitelist the distribution directory
+Sprites do not render	Asset version or material definitions do not match	Validate the asset directory and material root
+PowerShell cannot activate .venv	Script execution policy blocks local scripts	Use a process-scoped Bypass execution policy
+
+To reinstall PySide6:
+
+python -m pip install --force-reinstall "PySide6>=6.8,<7"
+
+Runtime logs include startup phases such as:
+
+STARTUP_BEGIN
+ASSET_VALIDATION
+SETUP_DIALOG
+CORE_PROGRESSIVE_INITIALIZATION_READY
+
+Logging configuration is implemented in:
+
+workspace_core/logging_setup.py
+
+<a id="security"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/SECURITY-EF4444?style=for-the-badge" alt="Security">
+</h2>
+
+<pre><code>RME Alpha AI follows a local-first security model with environment-based credentials, Windows secret storage, loopback-only MCP access and controlled execution boundaries.</code></pre>
+
+Security principles:
+
+• Credentials are loaded from environment variables or the Windows secret store.
+• API keys must never be committed to source control.
+• The MCP server binds to the loopback interface only.
+• MCP sessions require a per-session token.
+• Lua operations run through controlled and sandboxed execution paths.
+• XML data is processed with safer parsing components.
+• Automated security checks run through the repository workflow.
+
+Read the full security documentation:
+
+• docs/SECURITY.md (docs/SECURITY.md)
+• docs/RME_ALPHA_AI_MCP_SECURITY_DESIGN.md (docs/RME_ALPHA_AI_MCP_SECURITY_DESIGN.md)
+
+[!IMPORTANT]
+Do not report sensitive vulnerabilities in a public issue. Contact the repository maintainer privately and include the affected version, reproduction steps and potential impact.
+
+<a id="contributing"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/CONTRIBUTING-A855F7?style=for-the-badge" alt="Contributing">
+</h2>
+
+<pre><code>Contributions, bug reports and technical feedback are welcome. Keep pull requests focused, tested and free from credentials or proprietary client assets.</code></pre>
+
+Recommended workflow
+
+1. Fork the repository.
+2. Create a branch from main.
+3. Install the development dependencies.
+4. Make a focused change.
+5. Add or update tests.
+6. Run the test suite and secret guard.
+7. Open a pull request with a clear description.
+
+git checkout -b feature/short-description
+python -m pip install -r requirements.txt
+python -m pytest tests -q
+python scripts\secret_guard.py --path .
+
+Use conventional and descriptive commit messages where possible:
+
+feat: add biome preview validation
+fix: prevent invalid asset path persistence
+docs: improve Planner setup instructions
+test: cover OTBM export failure handling
+refactor: isolate MCP session validation
+
+Before opening a pull request, confirm that:
+
+• The application starts from a clean environment.
+• Existing tests pass.
+• New behaviour includes appropriate tests.
+• No credentials or proprietary client assets are included.
+• Documentation reflects user-visible changes.
+• The change remains compatible with 64-bit Windows.
+
+<p align="center">
+  <a href="https://github.com/ricker72/RME-Alpha-AI/issues">
+    <img src="https://img.shields.io/badge/REPORT_A_BUG-EF4444?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Report a bug">
+  </a>
+  <a href="https://github.com/ricker72/RME-Alpha-AI/pulls">
+    <img src="https://img.shields.io/badge/OPEN_A_PULL_REQUEST-22C55E?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Open a pull request">
+  </a>
+  <a href="https://github.com/ricker72/RME-Alpha-AI/releases/latest">
+    <img src="https://img.shields.io/badge/LATEST_RELEASE-7C3AED?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Latest release">
+  </a>
+</p>
+
+<a id="roadmap"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/PROJECT_DIRECTION-3B82F6?style=for-the-badge" alt="Project direction">
+</h2>
+
+<pre><code>The roadmap focuses on stronger OTBM compatibility, better visual parity, safer deterministic automation and broader Planner coverage.</code></pre>
+
+Current development areas include:
+
+• Expanded OTBM compatibility validation.
+• Improved RME visual parity.
+• Additional biome and settlement generators.
+• Stronger Planner knowledge coverage.
+• More deterministic AI-assisted operations.
+• Broader automated test coverage.
+• Improved release packaging and diagnostics.
+• Additional editor automation through MCP.
+
+The roadmap may change while the application remains in alpha.
+
+<a id="documentation"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/DOCUMENTATION-6366F1?style=for-the-badge" alt="Documentation">
+</h2>
+
+<pre><code>Project documentation covers the user manual, architecture, MCP integration, security model, CI setup, DSL specification and release notes.</code></pre>
+
+Document	Description
+:--	:--
+MANUAL_USUARIO.md (MANUAL_USUARIO.md)	User manual
+ReleaseNotes.md (ReleaseNotes.md)	Current release notes
+CHANGELOG.md (CHANGELOG.md)	Version history
+docs/ARCHITECTURE.md (docs/ARCHITECTURE.md)	Application architecture
+MCP_ARCHITECTURE.md (MCP_ARCHITECTURE.md)	MCP architecture and components
+docs/RME_ALPHA_AI_MCP_INTEGRATION.md (docs/RME_ALPHA_AI_MCP_INTEGRATION.md)	MCP integration guide
+docs/RME_ALPHA_AI_MCP_SECURITY_DESIGN.md (docs/RME_ALPHA_AI_MCP_SECURITY_DESIGN.md)	MCP security design
+docs/RME-DSL-1.0.md (docs/RME-DSL-1.0.md)	RME DSL specification
+docs/CI.md (docs/CI.md)	Continuous integration notes
+docs/CROSS_PLATFORM.md (docs/CROSS_PLATFORM.md)	Cross-platform considerations
+PROJECT_ARCHITECTURE_ANALYSIS.md (PROJECT_ARCHITECTURE_ANALYSIS.md)	Detailed architecture analysis
+
+<a id="license"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/LICENSE-22C55E?style=for-the-badge" alt="License">
+</h2>
+
+<pre><code>The source code is distributed under the MIT License. Tibia client assets, map files and third-party trademarks are proprietary materials and are not redistributed here.</code></pre>
+
+The source code is distributed under the MIT License (LICENSE).
+
+Tibia client assets, map files and third-party trademarks are proprietary materials and are not distributed with this repository or covered by its MIT licence.
+
+This project is an independent community project and is not affiliated with, endorsed by or sponsored by CipSoft GmbH.
+
+<p align="center">
+  <strong>Built for OpenTibia creators, map designers and developers.</strong>
+</p>
+
+<p align="center">
+  If RME Alpha AI helps your project, consider starring the repository.
+</p>
+
+<p align="center">
+  <a href="https://github.com/ricker72/RME-Alpha-AI">
+    <img src="https://img.shields.io/badge/⭐_STAR_RME_ALPHA_AI-0D1117?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="Star RME Alpha AI">
+  </a>
+</p>
+
+<p align="center">
+  <img
+    width="100%"
+    alt="Animated footer"
+    src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:22D3EE,45:7C3AED,100:0D1117&amp;height=130&amp;section=footer"
+
+</p>
