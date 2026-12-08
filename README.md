@@ -58,6 +58,7 @@
   <a href="#quick-start">Quick start</a> •
   <a href="#client-assets">Client assets</a> •
   <a href="#planner">AI Planner</a> •
+  <a href="#live">Live</a> •
   <a href="#architecture">Architecture</a> •
   <a href="#build">Build</a> •
   <a href="#testing">Testing</a> •
@@ -166,6 +167,10 @@ Everything runs locally by default. Network access is only used when you explici
 • Planner experience database.
 • Multilingual user interface infrastructure.
 • Workspace IPC and runtime metrics.
+• Browser-based Live viewer with per-session tokens.
+• Human feedback loop stored as a separate learned Planner corpus.
+• Contextual region inpainting and map remastering.
+• NPC and quest population, layered compilation, ecology and sidecar export.
 • PyInstaller-based Windows packaging.
 • Smoke tests and automated GitHub workflows.
 • Optional OpenAI-compatible or Ollama-backed assistance.
@@ -342,6 +347,16 @@ The build process:
 5. Runs an integrity check.
 6. Preserves the previous database if validation fails.
 
+Learned feedback corpus
+
+Feedback collected through the Live layer is stored locally and converted into a separate learned database:
+
+exports\planner_knowledge\RME_PLANNER_LEARNED.sqlite3
+
+python scripts\enrich_jsonl_to_sqlite.py exports\planner_knowledge\human_feedback.jsonl
+
+The reference database and the rich APPEARANCE_ITEM_CATALOG.json are protected from accidental overwrite. The learned database is runtime data, is ignored by Git, and never replaces the reference knowledge database.
+
 Optional AI providers
 
 <pre><code>RME Alpha AI can operate without an LLM. Optional AI providers can be configured when semantic interpretation or assistant-driven planning is required.</code></pre>
@@ -353,6 +368,25 @@ Supported configuration targets:
 • An OpenAI-compatible endpoint.
 
 Credentials must be provided through environment variables or the Windows secret store. Do not write API keys directly into source files or configuration committed to Git.
+
+<a id="live"></a>
+
+<h2>
+  <img src="https://img.shields.io/badge/LIVE_FEEDBACK-8B5CF6?style=for-the-badge" alt="Live feedback">
+</h2>
+
+<pre><code>Share an editing session with a reviewer in the browser while the desktop editor remains the source of truth.</code></pre>
+
+The Live layer is local-first and opt-in:
+
+• Start the browser canvas and WebSocket feed on 127.0.0.1:8765:
+  python rme_cli.py --live-web --token "session-token"
+• Connect as a spectator to a host:
+  python rme_cli.py --spectate HOST:PORT --token "session-token"
+• Reviewers receive tile deltas in real time; AI and human edits are recorded separately.
+• Feedback notes are stored locally and converted into the learned Planner corpus.
+
+The Live web viewer is shipped in assets/web_live and requires no external service.
 
 <a id="architecture"></a>
 
@@ -378,6 +412,7 @@ RME-Alpha-AI/
 ├── widgets/                      # Reusable Qt widgets
 │
 ├── generators/                   # Content and map generators
+├── schemas/                      # Shared generation and macro schemas
 ├── validators/                   # Map and configuration validators
 ├── rag/                          # Retrieval and knowledge components
 ├── skills/                       # AI skill definitions
@@ -387,6 +422,7 @@ RME-Alpha-AI/
 ├── mcp_server_core/              # Modular MCP implementation
 ├── mcp_security.py               # MCP security controls
 ├── mcp_operations.py             # Exposed editor operations
+├── mcp_tools_registry.py         # Map, blueprint and live MCP tool definitions
 │
 ├── resources/                    # Materials, icons and versioned resources
 ├── assets/                       # Appearance metadata and project images
@@ -432,6 +468,11 @@ python rme_batch_cli.py --help
 Local MCP server
 
 python mcp_server.py
+
+Live viewer and remote spectating
+
+python rme_cli.py --live-web --token "session-token"
+python rme_cli.py --spectate HOST:PORT --token "session-token"
 
 Package command entry points:
 
