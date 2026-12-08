@@ -73,11 +73,21 @@ hiddenimports += ["ollama_client"]
 # Workspace subpackages that the UI imports lazily.
 hiddenimports += collect_submodules("workspace_core")
 hiddenimports += collect_submodules("rme_alpha")
+hiddenimports += collect_submodules("generators")
+hiddenimports += collect_submodules("schemas")
 hiddenimports += [
     "panels",
     "viewport",
     "widgets",
     "scripts.db_to_dataset",
+    "scripts.otbm_walk",
+    "scripts.enrich_jsonl_to_sqlite",
+    "tools.map_remaster_upgrader",
+    "schemas.macro_graph",
+    "mcp_operations",
+    "mcp_tools_registry",
+    "mcp_tools_registry_handlers",
+    "mcp_security",
 ]
 
 # Third-party runtime libraries imported inside functions.
@@ -98,6 +108,10 @@ for data_file in collect_data_files("PySide6"):
 # Workspace runtime resources (materials, versioned data trees, icons, fonts,
 # creatures, NPC/script templates, fingerprints, ground corpus).
 _tree(os.path.join(ROOT, "resources"), "resources", datas)
+
+# Live web viewer served by workspace_core.live_web_server; it lives in the repo
+# so it must be bundled even when RME_AGENT_CORE_PATH points elsewhere.
+_tree(os.path.join(ROOT, "assets", "web_live"), "assets/web_live", datas)
 
 # Data read relative to the frozen ``workspace_core`` package.
 _tree(os.path.join(ROOT, "workspace_core", "matrix_snapshot.json"), "workspace_core", datas)

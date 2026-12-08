@@ -98,6 +98,18 @@ exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3
 exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3-wal
 exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3-shm
 
+# Learned corpus (human_feedback.jsonl -> SQLite). Local runtime data, never
+# commit: it changes on every feedback sync and contains mapper-specific rows.
+exports/planner_knowledge/RME_PLANNER_LEARNED.sqlite3
+exports/planner_knowledge/RME_PLANNER_LEARNED.sqlite3-wal
+exports/planner_knowledge/RME_PLANNER_LEARNED.sqlite3-shm
+
+# Local planner HTTP server handshake token, regenerated per session.
+exports/planner_knowledge/.local_server_token
+
+# setuptools build metadata
+*.egg-info/
+
 # Official world map and sidecars are not redistributed; supply them locally
 # only when rebuilding the Planner knowledge database.
 projects/world/world.otbm
