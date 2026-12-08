@@ -49,13 +49,17 @@ py-modules = [
     "procedural_map_generator",
     "mcp_server",
     "mcp_server_bridge",
+    "mcp_operations",
+    "mcp_tools_registry",
+    "mcp_tools_registry_handlers",
+    "mcp_security",
     "rme_cli",
     "rme_batch_cli",
 ]
 
 [tool.setuptools.packages.find]
-include = ["panels*", "viewport*", "widgets*", "workspace_core*", "rme_alpha*", "core*", "rme_rendering*", "validators*", "rag*", "mcp_server_core*", "scripts*"]
-exclude = ["tests*", "build*", "dist*", "__pycache__*"]
+include = ["panels*", "viewport*", "widgets*", "workspace_core*", "rme_alpha*", "core*", "rme_rendering*", "validators*", "rag*", "mcp_server_core*", "scripts*", "generators*", "schemas*", "tools*"]
+exclude = ["tests*", "build*", "dist*", "__pycache__*", "tools.skills*", "tools.mcp_server*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

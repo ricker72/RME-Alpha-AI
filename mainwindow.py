@@ -51,6 +51,11 @@ from PySide6.QtCore import QPropertyAnimation
 
 from workspace_core.interfaces import ICoreEngine, TileCoord
 from workspace_core.services import WorkspaceServices
+from workspace_core.human_feedback_tracker import (
+    get_human_feedback_tracker,
+    ACTION_MANUAL_EDIT,
+    ACTION_AI_UNDO_REJECTION,
+)
 from widgets.brush_state import BrushState
 from widgets.status_bar import RmeStatusBar
 from panels.terrain_palette import TerrainPaletteDock
@@ -82,6 +87,8 @@ from style_profile import StyleProfileStore
 from panels.generation_review_panel import GenerationReviewPanel
 from i18n import LANGUAGES, language, set_language, register_language_listener, tr, translate_action_text, translate_message
 from workspace_ipc import LocalIpcBridge
+from workspace_core.live_delta_bus import LiveDeltaBus
+from mcp_operations import set_active_services, inpaint_map_region
 from viewport.map_scene import MapScene
 from viewport.map_view import MapView
 
@@ -288,6 +295,50 @@ class _MapOpenWorker(QObject):
             self.failed.emit(f"{type(exc).__name__}: {exc}")
 
 
+class _InpaintWorker(QObject):
+    """Worker que ejecuta inpaint_map_region en un hilo separado (no bloquea Qt)."""
+
+    completed = Signal(object)
+    failed = Signal(str)
+
+    def __init__(
+        self,
+        x1: int,
+        y1: int,
+        x2: int,
+        y2: int,
+        z: int,
+        prompt_hint: str,
+        preserve_existing_structures: bool,
+    ) -> None:
+        super().__init__()
+        self._x1 = x1
+        self._y1 = y1
+        self._x2 = x2
+        self._y2 = y2
+        self._z = z
+        self._prompt_hint = prompt_hint
+        self._preserve = preserve_existing_structures
+
+    @Slot()
+    def run(self) -> None:
+        try:
+            self.completed.emit(
+                inpaint_map_region(
+                    self._x1,
+                    self._y1,
+                    self._x2,
+                    self._y2,
+                    self._z,
+                    self._prompt_hint,
+                    self._preserve,
+                )
+            )
+        except Exception as exc:  # noqa: BLE001 - keep Qt alive
+            logger.exception("INPAINT_WORKER_EXCEPTION")
+            self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
 class RmeWorkspaceMainWindow(QMainWindow):
     """Main window for RME Alpha AI."""
 
@@ -300,6 +351,9 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._configure_creature_environment()
         self._services = WorkspaceServices(engine)
         self._brush_state = BrushState()
+        # --- Human-in-the-Loop feedback tracker (Fase 10) ---
+        self._feedback_tracker = get_human_feedback_tracker()
+        self._live_bus = LiveDeltaBus()
         self._untitled_counter = 0
         # Lua subcore (RME lua/ parity): sandboxed scripts with full
         # editor knowledge (brushes, materials, palettes, viewport, map).
@@ -373,6 +427,9 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._view.floor_changed.connect(self._brush_state.set_floor)
         self._view.floor_changed.connect(
             lambda floor: self._minimap_dock.schedule_refresh(floor, self._view.visible_bounds())
+        )
+        self._scene.tile_painted.connect(
+            lambda coord: self._on_tile_painted_human(coord)
         )
         self._scene.tile_painted.connect(
             lambda _coord: self._status_bar.refresh_adapter_state()
@@ -493,6 +550,7 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._cli_chat_panel.style_profile_getter = lambda: self._style_profile_store.load(self._services.project.project_path)
         self._ipc_bridge = LocalIpcBridge(self._services)
         self._ipc_bridge_started = self._ipc_bridge.start()
+        set_active_services(self._services)
         self._mcp_control_dock.set_ipc_state(self._ipc_bridge_started)
         self._mcp_control_dock.set_ipc_token(self._ipc_bridge.token if self._ipc_bridge_started else "")
         self._mcp_control_dock.set_metrics_source(self._ipc_bridge._server)
@@ -806,6 +864,10 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._act_live_share = self._make_action("Share Cursor", None, self._toggle_live_share)
         self._act_live_share.setCheckable(True)
         live_menu.addAction(self._act_live_share)
+        self._act_live_web = self._make_action("Iniciar Live Web", None, self._live_web_start)
+        live_menu.addAction(self._act_live_web)
+        self._act_live_spectate = self._make_action("Conectar como Espectador...", None, self._live_spectate)
+        live_menu.addAction(self._act_live_spectate)
         live_menu.addSeparator()
         self._act_live_status = self._disabled_action("Status: Offline")
         live_menu.addAction(self._act_live_status)
@@ -937,6 +999,11 @@ class RmeWorkspaceMainWindow(QMainWindow):
         selection_menu.addSeparator()
         selection_menu.addAction(self._act_borderize_selection)
         selection_menu.addAction(self._act_randomize_selection)
+        selection_menu.addSeparator()
+        self._act_inpaint_selection = self._make_action(
+            "Completar Seleccion con IA (Inpaint)", None, self._inpaint_selection
+        )
+        selection_menu.addAction(self._act_inpaint_selection)
 
         cleanup_tools_menu = QMenu("Tools", self)
         cleanup_tools_menu.addAction(self._make_action(
@@ -1544,6 +1611,55 @@ class RmeWorkspaceMainWindow(QMainWindow):
             if connected else "Status: Offline"
         )
 
+    def _on_tile_painted_human(self, coord) -> None:
+        """Registra edición manual del viewport en el LiveDeltaBus (actor=human)."""
+        try:
+            self._live_bus.record_tile_change(
+                int(coord.x), int(coord.y), int(coord.z), (), actor="human"
+            )
+        except Exception:  # nunca bloquear la UI por el bus de deltas
+            logger.debug("live_bus: registro de tile humano omitido", exc_info=True)
+
+    def _live_web_start(self) -> None:
+        """Inicia el servidor Live Web local y abre el visor en el navegador."""
+        import webbrowser
+
+        from workspace_core.live_web_server import run_server
+
+        if getattr(self, "_live_web_server", None) is None:
+            self._live_web_server = run_server(self._live_bus)
+            self._act_live_status.setText("Status: Live Web en 127.0.0.1:8765")
+        try:
+            webbrowser.open("http://127.0.0.1:8765/")
+        except Exception:
+            pass
+
+    def _live_spectate(self) -> None:
+        """Pide host:port y token y conecta como espectador remoto."""
+        from workspace_ipc import spectate_host
+
+        host, ok = QInputDialog.getText(
+            self, "Espectador", "Host:port (ej. 127.0.0.1:37421):"
+        )
+        if not ok or not host.strip():
+            return
+        token, ok2 = QInputDialog.getText(
+            self, "Espectador", "Token (deja vacío si no hay):",
+            QLineEdit.EchoMode.Password,
+        )
+        if not ok2:
+            return
+
+        def on_delta(packet: dict) -> None:
+            logger.info("delta espectador: %s", packet)
+
+        try:
+            h, p = host.strip().rsplit(":", 1)
+            self._spectator = spectate_host(h, int(p), token or "", on_delta)
+            self._act_live_status.setText(f"Status: Espectador {h}:{p}")
+        except Exception as exc:  # noqa: BLE001
+            QMessageBox.warning(self, "Espectador", f"No se pudo conectar: {exc}")
+
     def _on_generation_review_diff(self, diff) -> None:
         self._generation_review_panel.set_runtime_diff(diff)
         if diff is not None:
@@ -2147,6 +2263,83 @@ class RmeWorkspaceMainWindow(QMainWindow):
         coords = self._services.editor.selection_controller.get_selection_state().selected_tiles
         result = self._services.editor.randomize_grounds(coords, "Randomize Selection")
         self._finish_border_operation(result)
+
+    def _inpaint_selection(self) -> None:
+        """Rellena la seleccion actual con IA (inpainting contextual) en segundo plano."""
+        state = self._services.editor.selection_controller.get_selection_state()
+        selected = state.selected_tiles
+        if not selected:
+            QMessageBox.information(self, "Inpainting", "Seleccione un area rectangular primero.")
+            return
+
+        xs = [c.x for c in selected]
+        ys = [c.y for c in selected]
+        zs = [c.z for c in selected]
+        x1, x2 = min(xs), max(xs)
+        y1, y2 = min(ys), max(ys)
+        z = self._view.floor  # piso actual del viewport
+
+        prompt_hint, ok = QInputDialog.getText(
+            self,
+            "Inpainting Contextual",
+            "Pista de estilo (opcional, ej. 'claro de bosque con fogata'):",
+        )
+        if not ok:
+            return
+
+        self._set_busy_cursor(True)
+        self.statusBar().showMessage("Inpainting en curso...", 0)
+
+        thread = QThread(self)
+        worker = _InpaintWorker(x1, y1, x2, y2, z, prompt_hint or "", True)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.completed.connect(self._on_inpaint_completed)
+        worker.failed.connect(self._on_inpaint_failed)
+        worker.completed.connect(thread.quit)
+        worker.failed.connect(thread.quit)
+        thread.finished.connect(worker.deleteLater)
+        thread.finished.connect(lambda: self._set_busy_cursor(False))
+        thread.start()
+        self._inpaint_thread = thread
+        self._inpaint_worker = worker
+
+    @Slot(object)
+    def _on_inpaint_completed(self, result: dict) -> None:
+        self.statusBar().clearMessage()
+        if not result.get("ok"):
+            QMessageBox.warning(
+                self,
+                "Inpainting",
+                f"No se pudo completar la seleccion:\n{result.get('error')}\n"
+                f"Bloqueador: {result.get('blocker')}",
+            )
+            return
+        # Refrescar viewport y estado.
+        self._scene.refresh_visible_bounds(self._view.visible_bounds())
+        self._view.update()
+        self._refresh_shell_state()
+        score = result.get("score") or {}
+        QMessageBox.information(
+            self,
+            "Inpainting completado",
+            (
+                f"{result.get('message')}\n"
+                f"Tiles aplicados: {result.get('tiles_applied')}\n"
+                f"Bioma: {result.get('biome')}\n"
+                f"Score: {score.get('score', 0):.1f}/100  "
+                f"Auto-acepta: {score.get('can_auto_accept', False)}\n"
+                "Use Ctrl+Z para deshacer."
+            ),
+        )
+
+    @Slot(str)
+    def _on_inpaint_failed(self, message: str) -> None:
+        self.statusBar().clearMessage()
+        QMessageBox.critical(self, "Inpainting", f"Error de inpainting:\n{message}")
+
+    def _set_busy_cursor(self, busy: bool) -> None:
+        QApplication.setOverrideCursor(Qt.WaitCursor) if busy else QApplication.restoreOverrideCursor()
 
     def _borderize_map(self) -> None:
         self._start_full_map_material_operation("borderize")
@@ -3390,6 +3583,8 @@ class RmeWorkspaceMainWindow(QMainWindow):
             coords = tuple(result.payload or ())
             if coords:
                 self._scene.invalidate_changed_chunks(coords)
+                # Fase 10: registrar edición humana (deshacer de operación IA)
+                self._record_human_edit_from_coords(coords)
             else:
                 self._scene.clear_render_caches()
                 self._scene.render_visible_chunks()
@@ -3404,6 +3599,8 @@ class RmeWorkspaceMainWindow(QMainWindow):
             coords = tuple(result.payload or ())
             if coords:
                 self._scene.invalidate_changed_chunks(coords)
+                # Fase 10: registrar edición humana (rehacer tras deshacer IA)
+                self._record_human_edit_from_coords(coords)
             else:
                 self._scene.clear_render_caches()
                 self._scene.render_visible_chunks()
@@ -3411,6 +3608,41 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._show_operation_status(result)
         self._refresh_shell_state()
         return result
+
+    # -----------------------------------------------------------------
+    # Human-in-the-Loop feedback (Fase 10)
+    # -----------------------------------------------------------------
+    def _record_human_edit_from_coords(self, coords: tuple) -> None:
+        """Registra edición humana en las coordenadas dadas tras undo/redo.
+
+        Recopila los tile_stacks actuales de cada coordenada y los envía
+        al HumanFeedbackTracker para emparejar con el before_ai almacenado.
+        """
+        try:
+            from workspace_core.interfaces import TileCoord
+        except Exception:
+            return
+
+        stacks: list = []
+        for c in coords:
+            if len(c) < 3:
+                continue
+            x, y, z = int(c[0]), int(c[1]), int(c[2])
+            try:
+                stack = self._services.map.get_tile_stack(x, y, z)
+            except Exception:
+                stack = None
+            stacks.append(((x, y, z), stack))
+
+        # Registrar una entrada por coordenada (el tracker agrupa por región)
+        for (x, y, z), stack in stacks:
+            try:
+                self._feedback_tracker.record_edit_at_coord(
+                    x, y, z, [((x, y, z), stack)],
+                    action_kind=ACTION_AI_UNDO_REJECTION,
+                )
+            except Exception:
+                pass  # no bloquear la UI por errores de feedback
 
     # -----------------------------------------------------------------
     # View actions

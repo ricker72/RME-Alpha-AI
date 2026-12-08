@@ -263,6 +263,121 @@ def cmd_list_operations(_args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def cmd_remaster(args: argparse.Namespace) -> int:
+    """Moderniza un mapa .otbm completo desde la terminal (batch)."""
+    input_path = Path(args.input).expanduser().resolve()
+    output_path = Path(args.output).expanduser().resolve()
+    if not input_path.is_file():
+        print(f"ERROR: input file not found: {input_path}", file=sys.stderr)
+        return EXIT_VALIDATION
+
+    # Imports locales para evitar dependencias de nivel de módulo.
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+    from map_remaster_upgrader import MapRemasterUpgrader  # noqa: E402
+    from mcp_operations import write_otbm_map  # noqa: E402
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
+    from otbm_walk import parse as otbm_parse  # noqa: E402
+
+    # Leer tiles del .otbm de entrada.
+    tiles_in: dict[tuple[int, int, int], dict] = {}
+    bounds = {"min_x": 10**9, "min_y": 10**9, "max_x": -10**9, "max_y": -10**9}
+
+    def _collect(x: int, y: int, z: int, ground: int | None, items: list[int]) -> None:
+        if ground is None:
+            return
+        tiles_in[(x, y, z)] = {
+            "item_id": ground,
+            "ground_id": ground,
+            "items": list(items),
+            "walkable": True,
+            "role": "ground",
+        }
+        bounds["min_x"] = min(bounds["min_x"], x)
+        bounds["min_y"] = min(bounds["min_y"], y)
+        bounds["max_x"] = max(bounds["max_x"], x)
+        bounds["max_y"] = max(bounds["max_y"], y)
+
+    try:
+        otbm_parse(str(input_path), _collect)
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR: no se pudo leer el .otbm de entrada: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    if not tiles_in:
+        print("ERROR: el .otbm de entrada no contiene tiles.", file=sys.stderr)
+        return EXIT_VALIDATION
+
+    z = args.z
+    x1, y1 = bounds["min_x"], bounds["min_y"]
+    x2, y2 = bounds["max_x"], bounds["max_y"]
+
+    def get_tile(x: int, y: int, zz: int) -> dict:
+        return tiles_in.get((x, y, zz), {
+            "item_id": 0, "ground_id": 0, "ground": "void",
+            "items": [], "walkable": False, "role": "ground",
+        })
+
+    # Ejecutar remasterización.
+    upgrader = MapRemasterUpgrader(db_path=None)
+    try:
+        result = upgrader.remaster_region(
+            get_tile=get_tile,
+            x1=x1, y1=y1, x2=x2, y2=y2, z=z,
+            intensity=args.intensity,
+        )
+    finally:
+        upgrader.close()
+
+    # Aplicar cambios a tiles_in.
+    for change in result.tiles_changed:
+        xx, yy, zz = change["x"], change["y"], change["z"]
+        new = change.get("new") or {}
+        if new.get("item_ids"):
+            tile_id = int(new["item_ids"][0])
+        else:
+            tile_id = int(new.get("item_id", 0) or 0)
+        if tile_id != 0:
+            tiles_in[(xx, yy, zz)] = {
+                "item_id": tile_id,
+                "ground_id": tile_id,
+                "items": [],
+                "walkable": True,
+                "role": "ground",
+            }
+
+    # Escribir .otbm de salida.
+    out_tiles: dict[tuple[int, int, int], dict] = {}
+    for (x, y, zz), t in tiles_in.items():
+        out_tiles[(x, y, zz)] = {
+            "ground": int(t.get("ground_id", t.get("item_id", 0)) or 0),
+            "item_ids": list(t.get("items", [])),
+        }
+
+    try:
+        write_otbm_map(str(output_path), x2 - x1 + 1, y2 - y1 + 1, out_tiles)
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR: no se pudo escribir el .otbm de salida: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    # Reporte JSON.
+    report = {
+        "ok": True,
+        "input": str(input_path),
+        "output": str(output_path),
+        "z": z,
+        "intensity": args.intensity,
+        "before_score": result.before_score.score,
+        "after_score": result.after_score.score,
+        "score_improved": result.score_improved,
+        "blockers_before": list(result.before_score.blockers),
+        "blockers_after": list(result.after_score.blockers),
+        "tiles_changed": len(result.tiles_changed),
+        "message": result.message,
+    }
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return EXIT_OK
+
+
 # ---------------------------------------------------------------------------
 # Argument parser
 # ---------------------------------------------------------------------------
@@ -299,6 +414,15 @@ def build_parser() -> argparse.ArgumentParser:
     # list-operations
     p = sub.add_parser("list-operations", help="List allowed batch operations")
     p.set_defaults(func=cmd_list_operations)
+
+    # remaster
+    p = sub.add_parser("remaster", help="Modernizar un mapa .otbm a estética 15.33")
+    p.add_argument("--input", type=Path, required=True, help="Mapa .otbm de entrada")
+    p.add_argument("--output", type=Path, required=True, help="Mapa .otbm de salida remasterizado")
+    p.add_argument("--z", type=int, default=0, help="Piso (floor) a modernizar (default: 0)")
+    p.add_argument("--intensity", choices=["subtle", "balanced", "rich"], default="balanced",
+                   help="Intensidad de la modernización (default: balanced)")
+    p.set_defaults(func=cmd_remaster)
 
     return parser
 

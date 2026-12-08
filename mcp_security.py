@@ -61,6 +61,13 @@ WRITE_TOOLS: frozenset[str] = frozenset({
     "rme_edit_file",
     "rme_delete_file",
     "rme_rename_file",
+    # --- Herramientas de generación de mapas (mcp_tools_registry) ---
+    "compile_macro_blueprint",
+    "evaluate_and_repair_map",
+    "rme_create_new_map",
+    "rme_inpaint_region",
+    "rme_generate_quest_and_npcs",
+    "rme_remaster_region",
 })
 
 # Herramientas que requieren permiso de ejecución (comandos, build, tests).
@@ -108,6 +115,9 @@ READ_TOOLS: frozenset[str] = frozenset({
     "rme_list_proposal_blocks",
     "rme_preview_proposal_block",
     "rme_cli_validate_request",
+    # --- Herramientas de inspección visual / preferencias humanas ---
+    "capture_viewport_patch",
+    "sync_and_inspect_human_preferences",
     # --- Build & Testing (sistema de construcción inteligente, Fase 6) ---
     "rme_get_build_operation",
     "rme_get_recent_build_operations",

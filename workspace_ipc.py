@@ -8,7 +8,7 @@ import secrets
 import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from typing import Any, Callable
 from PySide6.QtCore import QObject, Signal, Slot
 
 
@@ -62,6 +62,8 @@ class LocalIpcBridge:
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self._call_lock = threading.RLock()
+        self._live_lock = threading.Lock()
+        self._live_subscribers: list[tuple[Any, threading.Lock]] = []
         self._clients = threading.BoundedSemaphore(MAX_CLIENTS)
         self._inflight = threading.BoundedSemaphore(MAX_INFLIGHT)
         self._executor = ThreadPoolExecutor(max_workers=MAX_INFLIGHT, thread_name_prefix="RMEAlphaAI-IPC-op")
@@ -137,6 +139,14 @@ class LocalIpcBridge:
                             name = client_info.get("name") if isinstance(client_info, dict) else None
                             if name:
                                 client_name = str(name)
+                        if method == "rme/live/subscribe":
+                            self.subscribe_live(writer, writer_lock)
+                            self._send(writer, writer_lock, {"jsonrpc": "2.0", "id": request.get("id"), "result": {"subscribed": True}})
+                            continue
+                        if method == "rme/live/unsubscribe":
+                            self.unsubscribe_live(writer, writer_lock)
+                            self._send(writer, writer_lock, {"jsonrpc": "2.0", "id": request.get("id"), "result": {"unsubscribed": True}})
+                            continue
                         if not self._inflight.acquire(blocking=False):
                             self._send(writer, writer_lock, {"jsonrpc": "2.0", "id": request.get("id"), "error": {"code": -32002, "message": "RME IPC queue is full"}})
                             continue
@@ -176,6 +186,36 @@ class LocalIpcBridge:
             writer.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\n")
             writer.flush()
 
+    # ------------------------------------------------------------------ Live IPC
+
+    def subscribe_live(self, writer: Any, writer_lock: threading.Lock) -> None:
+        """Registra un cliente para recibir deltas LiveDeltaBus (modo espectador)."""
+        with self._live_lock:
+            for w, _ in self._live_subscribers:
+                if w is writer:
+                    return
+            self._live_subscribers.append((writer, writer_lock))
+
+    def unsubscribe_live(self, writer: Any, writer_lock: threading.Lock) -> None:
+        """Elimina a un cliente de la difusión de deltas live."""
+        with self._live_lock:
+            self._live_subscribers = [(w, l) for w, l in self._live_subscribers if w is not writer]
+
+    def publish_delta(self, packet: dict[str, Any]) -> None:
+        """Difunde un paquete LiveDeltaBus a todos los espectadores conectados."""
+        envelope = {"jsonrpc": "2.0", "method": "rme/live/delta", "params": packet}
+        with self._live_lock:
+            subs = list(self._live_subscribers)
+        dead = []
+        for writer, lock in subs:
+            try:
+                self._send(writer, lock, envelope)
+            except (ConnectionResetError, BrokenPipeError, OSError):
+                dead.append((writer, lock))
+        if dead:
+            with self._live_lock:
+                self._live_subscribers = [s for s in self._live_subscribers if s not in dead]
+
     def _dispatch_on_qt(self, method: str, params: dict[str, Any], cancel_event: threading.Event | None = None,
                         client_name: str | None = None) -> Any:
         if cancel_event is not None and cancel_event.is_set():
@@ -212,3 +252,90 @@ class LocalIpcBridge:
         from windows_secret_store import delete_ephemeral
         if self._secret_written:
             delete_ephemeral()
+
+
+# ------------------------------------------------------------------ Espectador IPC
+
+class SpectatorClient:
+    """Cliente de modo lectura que se conecta a un host RME-Alpha-AI remoto.
+
+    Se autentica con `rme/auth`, se suscribe a `rme/live/subscribe` e invoca
+    `on_delta_callback(packet)` con cada paquete LiveDeltaBus recibido.
+    """
+
+    def __init__(self, host: str, port: int, token: str, on_delta_callback: Callable[[dict], None]) -> None:
+        self.host = host
+        self.port = int(port)
+        self.token = token
+        self.on_delta_callback = on_delta_callback
+        self._sock: socket.socket | None = None
+        self._thread: threading.Thread | None = None
+        self._stop = threading.Event()
+
+    def start(self) -> None:
+        self._sock = socket.create_connection((self.host, self.port), timeout=5)
+        reader = self._sock.makefile("rb")
+        writer = self._sock.makefile("w", encoding="utf-8", newline="\n")
+
+        def send(obj: dict[str, Any]) -> None:
+            writer.write(json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n")
+            writer.flush()
+
+        # Autenticación (mismo handshake que LocalIpcBridge).
+        send({"jsonrpc": "2.0", "id": 1, "method": "rme/auth", "params": {"token": self.token}})
+        line = reader.readline()
+        if not line:
+            raise OSError("host cerró la conexión tras el handshake de auth")
+        try:
+            resp = json.loads(line.decode("utf-8"))
+        except (ValueError, UnicodeError):
+            raise OSError("respuesta de auth inválida")
+        if "error" in resp:
+            raise OSError(f"auth rechazada: {resp['error'].get('message')}")
+
+        # Suscripción a deltas live.
+        send({"jsonrpc": "2.0", "id": 2, "method": "rme/live/subscribe", "params": {}})
+
+        self._stop.clear()
+        self._thread = threading.Thread(target=self._loop, args=(reader,), name="RMEAlphaAI-Spectator", daemon=True)
+        self._thread.start()
+
+    def _loop(self, reader: Any) -> None:
+        while not self._stop.is_set():
+            try:
+                raw = reader.readline()
+            except OSError:
+                break
+            if not raw:
+                break
+            try:
+                msg = json.loads(raw.decode("utf-8"))
+            except (ValueError, UnicodeError):
+                continue
+            if msg.get("method") == "rme/live/delta":
+                params = msg.get("params") or {}
+                try:
+                    self.on_delta_callback(params)
+                except Exception:
+                    pass  # un callback fallido no derriba el espectador
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._sock is not None:
+            try:
+                self._sock.close()
+            except OSError:
+                pass
+        self._sock = None
+
+
+def spectate_host(host: str, port: int, token: str, on_delta_callback: Callable[[dict], None]) -> SpectatorClient:
+    """Conecta como espectador a un host remoto y devuelve el cliente (ya iniciado).
+
+    El cliente ejecuta su bucle de recepción en un hilo daemon y llama a
+    `on_delta_callback` con cada paquete `TILE_BATCH_UPDATED` /
+    `CURSOR_MOVED` recibido del host.
+    """
+    client = SpectatorClient(host, port, token, on_delta_callback)
+    client.start()
+    return client

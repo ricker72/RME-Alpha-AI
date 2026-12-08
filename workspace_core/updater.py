@@ -18,7 +18,7 @@ from i18n import language
 
 
 RELEASES_URL = "https://api.github.com/repos/ricker72/RME-Alpha-AI/releases/latest"
-CURRENT_RELEASE = "v1.0.5-alpha"
+CURRENT_RELEASE = "v1.0.6-alpha"
 _SEMVER = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta)(?:\.(\d+))?)?$")
 
 

@@ -26,9 +26,9 @@ from runtime_metrics import snapshot as runtime_metrics, warnings as runtime_war
 from generation_integration import block_coordinates_from_diff, blocks_from_diff
 from rme_batch_cli import ALLOWED_OPERATIONS, load_spec, write_bat, MAX_REQUEST_CHARS
 
-from mcp_operations import OperationTracker
+from mcp_operations import OperationTracker, set_active_services
 from mcp_security import McpSecurity, PermissionLevel, ALLOWED_TOOLS, WRITE_TOOLS, EXECUTE_TOOLS, ADMIN_TOOLS
-from mcp_tools_registry import ToolRegistry, McpToolDefinition
+from mcp_tools_registry import ToolRegistry, McpToolDefinition, get_tool_registry
 from mcp_server_bridge import McpServerBridge
 from mcp_notifications import McpNotification
 
@@ -94,6 +94,12 @@ class RmeMcpServer:
         )
         # Registrar las 24 herramientas nuevas en el bridge modular
         self._register_bridge_default_tools()
+        # Exponer las herramientas de map_tools_registry (visual, blueprint,
+        # preferencias humanas y generación de mapas) en el mismo bridge.
+        self._register_registry_tools()
+        # Inyectar la sesión activa para las operaciones que dependen de
+        # WorkspaceServices (inpaint/quest/remaster).
+        set_active_services(self.services)
         # ------------------------------------------------------------
 
     def _event(self, name: str, **details: Any) -> None:
@@ -684,6 +690,52 @@ class RmeMcpServer:
                 handler=make_bridge_handler(handler),
                 destructive=destructive,
                 requires_open_map=requires_open_map,
+            )
+
+    def _register_registry_tools(self) -> None:
+        """Cablea en el bridge las herramientas de ``mcp_tools_registry``.
+
+        Este registro contiene capacidades visuales (captura de viewport),
+        compilación de blueprints, preferencias humanas, evaluación/repair y
+        las cuatro operaciones de generación de mapas.  Antes existían en el
+        módulo pero nunca se exponían al cliente MCP.
+        """
+        def wrap_handler(tool_handler):
+            """Normaliza salidas ad-hoc al contrato {ok, message, payload} del bridge.
+
+            El bridge solo conserva ``ok``/``message``/``blocker``/``payload``
+            de un dict; sin este envoltorio se perderían campos como
+            ``output_path``, ``score`` o ``tiles_applied``.
+            """
+            def handler(args: dict[str, Any], client_name: Optional[str] = None) -> Any:
+                raw = tool_handler(args, client_name=client_name)
+                if isinstance(raw, dict) and "payload" not in raw:
+                    payload = {
+                        key: value for key, value in raw.items()
+                        if key not in ("ok", "message", "blocker", "operation_id")
+                    }
+                    return {
+                        "ok": bool(raw.get("ok", True)),
+                        "message": str(raw.get("message", "")),
+                        "blocker": raw.get("blocker"),
+                        "payload": payload or None,
+                        "operation_id": raw.get("operation_id"),
+                    }
+                return raw
+            return handler
+
+        registry = get_tool_registry()
+        for tool in registry.list_tools():
+            self.bridge.register_tool(
+                name=tool.name,
+                description=tool.description,
+                input_schema=tool.input_schema,
+                output_schema=tool.output_schema,
+                category=tool.category,
+                permission_level=tool.permission_level,
+                handler=wrap_handler(tool.handler),
+                destructive=tool.destuctive,
+                requires_open_map=tool.requires_open_map,
             )
 
     def status(self) -> dict[str, Any]:
