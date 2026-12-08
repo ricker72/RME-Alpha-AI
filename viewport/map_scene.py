@@ -22,6 +22,7 @@ from PySide6.QtCore import Qt, QRectF, Signal, QObject, QTimer
 
 from workspace_core.commands import ChangeFloorCommand
 from workspace_core.editor.brush_pattern_engine import BrushPatternEngine
+from workspace_core.human_feedback_tracker import get_human_feedback_tracker
 from workspace_core.interfaces import (
     CoreOperationResult,
     ICoreEngine,
@@ -3084,6 +3085,21 @@ class MapScene(QGraphicsScene):
                     f"stroke atomic collapse rejected: {result.message}"
                 )
             self.document_mutated.emit(coords)
+            # Fase 10: registrar edición humana tras pincelado en zona IA
+            try:
+                tracker = get_human_feedback_tracker()
+                for c in coords:
+                    x, y, z = int(c.x), int(c.y), int(c.z)
+                    try:
+                        stack = self._services.map.get_tile_stack(x, y, z)
+                    except Exception:
+                        stack = None
+                    tracker.record_edit_at_coord(
+                        x, y, z, [((x, y, z), stack)],
+                        action_kind='manual_edit',
+                    )
+            except Exception:
+                pass  # no bloquear la UI por errores de feedback
             return True
         center = centers[-1] if centers else coords[len(coords) // 2]
         return self._dispatch_paint_coords(

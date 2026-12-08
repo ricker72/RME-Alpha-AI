@@ -512,6 +512,51 @@ def cmd_execute_request(args: argparse.Namespace) -> int:
     return EXIT_ERROR
 
 
+def cmd_live_web(args: argparse.Namespace) -> int:
+    """Inicia el servidor Live Web (canvas + WebSocket) y bloquea hasta Ctrl+C."""
+    from workspace_core.live_delta_bus import LiveDeltaBus
+    from workspace_core.live_web_server import run_server
+
+    token = args.token or os.environ.get("RME_LIVE_TOKEN", "")
+    bus = LiveDeltaBus()
+    server = run_server(bus, token=token or None)
+    print(f"[rme_cli] Live Web: http://{server.host}:{server.port}  "
+          f"(WS {server.host}:{server.port}/ws)", file=sys.stderr)
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        print("\n[rme_cli] Live Web detenido", file=sys.stderr)
+        server.stop()
+    return EXIT_OK
+
+
+def cmd_spectate(args: argparse.Namespace) -> int:
+    """Conecta como espectador a un host remoto e imprime los deltas recibidos."""
+    from workspace_ipc import spectate_host
+
+    if ":" not in args.spectate:
+        print("ERROR: --spectate requiere HOST:PORT", file=sys.stderr)
+        return EXIT_VALIDATION
+    host, port_str = args.spectate.rsplit(":", 1)
+    try:
+        port = int(port_str)
+    except ValueError:
+        print(f"ERROR: puerto inválido: {port_str}", file=sys.stderr)
+        return EXIT_VALIDATION
+    token = args.token or _resolve_token() or os.environ.get("RME_LIVE_TOKEN", "")
+
+    client = spectate_host(host, port, token, lambda p: print(json.dumps(p), file=sys.stderr))
+    print(f"[rme_cli] Espectador conectado a {host}:{port}", file=sys.stderr)
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        print("\n[rme_cli] Espectador detenido", file=sys.stderr)
+        client.stop()
+    return EXIT_OK
+
+
 # ---------------------------------------------------------------------------
 # Argument parser
 # ---------------------------------------------------------------------------
@@ -524,7 +569,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--verbose", "-v", action="store_true",
                         help="Emit verbose diagnostics to stderr")
-    sub = parser.add_subparsers(dest="command", required=True)
+    parser.add_argument("--live-web", action="store_true",
+                        help="Inicia el servidor Live Web (canvas + WebSocket) en 127.0.0.1")
+    parser.add_argument("--spectate", metavar="HOST:PORT",
+                        help="Conecta como espectador a un host remoto (ej. 127.0.0.1:37421)")
+    parser.add_argument("--token", default="",
+                        help="Token de autenticación para --spectate")
+    sub = parser.add_subparsers(dest="command", required=False)
 
     def add_common(p: argparse.ArgumentParser) -> None:
         p.add_argument("--verbose", "-v", action="store_true",
@@ -610,6 +661,13 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.live_web:
+        return cmd_live_web(args)
+    if args.spectate:
+        return cmd_spectate(args)
+    if args.command is None:
+        parser.print_help()
+        return EXIT_ERROR
     try:
         return args.func(args)
     except KeyboardInterrupt:

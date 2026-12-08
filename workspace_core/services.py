@@ -1292,6 +1292,18 @@ class WorkspaceServices:
     def redo(self) -> CoreOperationResult:
         return self.map.redo()
 
+    def capture_edit_snapshot(
+        self, coords: Iterable[TileCoord]
+    ) -> CoreOperationResult:
+        """Snapshot de las celdas afectadas antes de una edición atómica."""
+        return self.map.capture_edit_snapshot(coords)
+
+    def commit_edit_transaction(
+        self, snapshot: MapEditSnapshot, label: str = "Atomic edit"
+    ) -> CoreOperationResult:
+        """Confirma una edición atómica capturada previamente."""
+        return self.map.commit_edit_transaction(snapshot, label)
+
     # -- multi-documento (paridad RME): el engine aparca/restaura mundos --
     def new_document(self) -> str:
         doc_id = self.engine.new_document()
