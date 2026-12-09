@@ -11,6 +11,7 @@ Terrain -> Tileset -> Sprite Grid + StatusBar.
 """
 
 from __future__ import annotations
+import importlib
 import logging
 import os
 import sys
@@ -94,6 +95,49 @@ def _acquire_single_instance(app: QApplication) -> QLocalServer | None:
 
     server.newConnection.connect(_forward_arguments)
     return server
+
+
+def run_self_test() -> int:
+    """Verify packaged imports/resources without opening a window or writing data."""
+    root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+    required_resources = (
+        "resources/rmeAIstudio.png",
+        "resources/asset_versions.json",
+        "resources/creatures/monsters.xml",
+        "workspace_core/matrix_snapshot.json",
+        "data/rme_connected_item_tables.json",
+        "data/rme_ground_border_table.json",
+        "APPEARANCE_ITEM_CATALOG.json",
+        "APPEARANCE_RENDER_CATALOG.json",
+        "ReleaseNotes.md",
+    )
+    failures: list[str] = []
+    missing = [name for name in required_resources if not (root / name).is_file()]
+    if missing:
+        failures.append("missing resources: " + ", ".join(missing))
+    modules = (
+        "mainwindow",
+        "workspace_core.adapter",
+        "workspace_core.services",
+        "workspace_core.rendering.tile_renderer",
+        "rme_rendering",
+        "panels.matrix_audit_hud",
+        "panels.npc_maker_hud",
+        "core.editor.workspace_agent_service",
+    )
+    for module_name in modules:
+        try:
+            importlib.import_module(module_name)
+        except Exception as exc:
+            failures.append(f"{module_name}: {type(exc).__name__}: {exc}")
+    if failures:
+        for failure in failures:
+            print(f"RME_ALPHA_AI_SELF_TEST: FAIL: {failure}", file=sys.stderr)
+        return 1
+    print("RME_ALPHA_AI_SELF_TEST: PASS")
+    print(f"bundle_root={root}")
+    print(f"modules_checked={len(modules)} resources_checked={len(required_resources)}")
+    return 0
 
 
 def main() -> int:
@@ -247,4 +291,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv[1:]:
+        sys.exit(run_self_test())
     sys.exit(main())
