@@ -238,14 +238,14 @@ class HouseBuilderDock(QDialog):
             self._current_world = world
             stats = HouseBuilderAdapter.world_stats(world)
             self.stats_text.setPlainText(
-                f'Tiles: {stats['tiles']}\n'
-                f'Items: {stats['items']}\n'
-                f'Pisos: {stats['floors']}\n'
-                f'Bounds: {stats['bounds']}'
+                f"Tiles: {stats['tiles']}\n"
+                f"Items: {stats['items']}\n"
+                f"Pisos: {stats['floors']}\n"
+                f"Bounds: {stats['bounds']}"
             )
             self.btn_copy.setEnabled(True)
-            self._notice(f'Importado: {stats['tiles']} tiles')
-            self._log(f'Importado {fname}: {stats['tiles']} tiles, {stats['items']} items')
+            self._notice(f"Importado: {stats['tiles']} tiles")
+            self._log(f"Importado {fname}: {stats['tiles']} tiles, {stats['items']} items")
         except Exception as exc:
             self._notice(f'Error importando: {exc}', ok=False)
             self._log(f'Error: {exc}')
