@@ -24,7 +24,10 @@ import xml.etree.ElementTree as ET
 from typing import Any, Iterable, Optional
 
 from workspace_core.asset_constants import PMX07_ASSET_BLOCKER
-from workspace_core.client_assets import resolve_appearances_file
+from workspace_core.client_assets import (
+    resolve_appearances_file,
+    resolve_asset_root as resolve_client_asset_root,
+)
 from workspace_core.interfaces import (
     AiProposal,
     ActionHistoryEntry,
@@ -72,6 +75,15 @@ try:
     ASSET_ROOT = resolve_asset_root(WORKSPACE_ROOT)
 except RuntimeError:
     ASSET_ROOT = Path(os.environ.get("RME_AGENT_ASSET_PATH", "")).expanduser()
+
+
+def _default_workspace_asset_root() -> Path:
+    """Resolve client assets without requiring the certified Core checkout."""
+    try:
+        configured = resolve_client_asset_root()
+    except (OSError, RuntimeError):
+        configured = None
+    return Path(configured).expanduser() if configured else WORKSPACE_ROOT / "assets"
 CORE_HF_01_MESSAGE = (
     "CORE-HF-01: core/world_engine/world_builder.py calls "
     "collision.validate without z."
@@ -151,7 +163,11 @@ class AssetProvider:
     """Reads the real project asset catalog without duplicating asset data."""
 
     def __init__(self, asset_root: Path | None = None, max_sprites_per_tileset: int = 48):
-        self.asset_root = asset_root or resolve_asset_root(WORKSPACE_ROOT)
+        self.asset_root = (
+            Path(asset_root).expanduser()
+            if asset_root is not None
+            else _default_workspace_asset_root()
+        )
         self.max_sprites_per_tileset = max_sprites_per_tileset
         self.catalog_path = self.asset_root / "catalog-content.json"
         # Preferences-owned location (client_assets): persisted StartupConfig,
@@ -183,7 +199,7 @@ class AssetProvider:
         without a restart. Tile stacks keep numeric ids (version-agnostic);
         only their rendering/catalog data changes.
         """
-        self.asset_root = resolve_asset_root(WORKSPACE_ROOT)
+        self.asset_root = _default_workspace_asset_root()
         self.catalog_path = self.asset_root / "catalog-content.json"
         self.appearances_path = resolve_appearances_file(self.asset_root) or self.asset_root
         self._catalog = []

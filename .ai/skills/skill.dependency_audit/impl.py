@@ -27,13 +27,14 @@ def _which(tool: str) -> bool:
         return False
 
 
-def _run_cmd(cmd: list[str]) -> tuple[int, str, str]:
+def _run_cmd(cmd: list[str], cwd: str | None = None) -> tuple[int, str, str]:
     try:
         proc = subprocess.run(
             cmd,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            cwd=cwd,
         )
         return proc.returncode, proc.stdout, proc.stderr
     except FileNotFoundError:

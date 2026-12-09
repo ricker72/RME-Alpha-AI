@@ -13,7 +13,7 @@ from scripts.build.github_release_text import build_github_text
 from scripts.build.release_version import recommendation_text, recommend_next
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]
 STAGING_BUILD = ROOT / ".rme_build_staging"
 STAGING_DIST = ROOT / ".rme_dist_staging"
 CURRENT_DIST = ROOT / "dist_current"
@@ -70,6 +70,18 @@ def _remove_previous_artifacts() -> None:
     for path in sorted(ROOT.rglob("__pycache__"), key=lambda item: len(item.parts), reverse=True):
         if CURRENT_DIST not in path.parents:
             _safe_remove(path)
+
+
+def _generate_matrix_snapshot() -> None:
+    """Create the source snapshot required by Matrix Audit in frozen builds."""
+    code = (
+        "from pathlib import Path; "
+        "from workspace_core.matrix_audit import scan_codebase, save_snapshot; "
+        "root=Path.cwd(); report=scan_codebase(root); "
+        "assert report.files_scanned > 0, 'Matrix Audit source scan returned zero files'; "
+        "print(save_snapshot(report))"
+    )
+    subprocess.run((sys.executable, "-c", code), cwd=ROOT, check=True)
 
 
 def _prepare_experience_seed() -> Path | None:
@@ -178,6 +190,7 @@ def main() -> int:
         seed_zip = _prepare_experience_seed()
         if seed_zip is not None:
             os.environ["RME_EXPERIENCE_SEED_ZIP"] = str(seed_zip)
+        _generate_matrix_snapshot()
         command = (
             sys.executable,
             "-m",
