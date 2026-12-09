@@ -39,7 +39,9 @@ jobs:
       - name: Cache dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
-          path: ~/.cache/pip
+          path: |
+            ~/.cache/pip
+            ~/AppData/Local/pip/Cache
           key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-pip-${{ matrix.python-version }}-
@@ -51,21 +53,21 @@ jobs:
           pip install pytest pytest-cov pyvirtualdisplay
 
       - name: Run secret scan (skill.secrets_scan)
-        run: python -m tools.skills run skill.secrets_scan || true
+        run: python -m tools.skills run skill.secrets_scan
 
       - name: Run dependency audit (skill.dependency_audit)
-        run: python -m tools.skills run skill.dependency_audit || true
+        run: python -m tools.skills run skill.dependency_audit
 
       - name: Run static analysis (skill.static_analysis)
-        run: python -m tools.skills run skill.static_analysis || true
+        run: python -m tools.skills run skill.static_analysis
 
       - name: Run test suite with coverage
         shell: bash
         run: |
           if [ "${{ runner.os }}" = "Linux" ]; then
-            xvfb-run -a python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml || true
+            xvfb-run -a python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml
           else
-            python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml || true
+            python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml
           fi
           python -m tools.skills run skill.test_runner --threshold 60 || echo "Coverage below threshold (see report)"
 
@@ -74,4 +76,4 @@ jobs:
         continue-on-error: true
         uses: codecov/codecov-action@b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238
         with:
-          file: ./coverage.xml
+          files: ./coverage.xml

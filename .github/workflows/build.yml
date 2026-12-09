@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   release:
     types: [created]
 
@@ -34,12 +36,14 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-xfixes0 libxcb-xkb1 libxkbcommon-x11-0 libwayland-client0 libegl1 libgl1
+          sudo apt-get install -y libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-shm0 libxcb-xfixes0 libxcb-xkb1 libxkbcommon-x11-0 libwayland-client0 libegl1 libgl1 xvfb
 
       - name: Cache dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
-          path: ~/.cache/pip
+          path: |
+            ~/.cache/pip
+            ~/AppData/Local/pip/Cache
           key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('requirements.txt') }}
           restore-keys: |
             ${{ runner.os }}-pip-${{ matrix.python-version }}-
@@ -54,13 +58,13 @@ jobs:
         shell: bash
         run: |
           if [ "${{ runner.os }}" = "Linux" ]; then
-            xvfb-run -a python -m pytest tests -q --tb=short || true
+            xvfb-run -a python -m pytest tests -q --tb=short
           else
-            python -m pytest tests -q --tb=short || true
+            python -m pytest tests -q --tb=short
           fi
 
       - name: Verify build matrix
-        run: python -m tools.skills run skill.build_matrix || true
+        run: python -m tools.skills run skill.build_matrix
 
       - name: Build executable (PyInstaller onedir)
         if: runner.os == 'Windows'

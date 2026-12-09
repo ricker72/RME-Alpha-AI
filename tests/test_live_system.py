@@ -90,8 +90,19 @@ class _WsClient:
 
 # ------------------------------------------------------------------ Debounce
 
+def _wait_for_packets(packets: list[dict], count: int = 1, timeout: float = 3.0) -> None:
+    """Wait until the debounce timer delivers at least ``count`` packets.
+
+    A fixed sleep races the timer under coverage/loaded CI runners, which made
+    this suite flaky.  Poll with a generous bound instead.
+    """
+    deadline = time.time() + timeout
+    while len(packets) < count and time.time() < deadline:
+        time.sleep(0.01)
+
+
 def test_live_delta_bus_debounce_consolidates_tiles():
-    bus = LiveDeltaBus(debounce_ms=40)
+    bus = LiveDeltaBus(debounce_ms=300)
     packets: list[dict] = []
     bus.subscribe(lambda p: packets.append(p))
     try:
@@ -99,7 +110,7 @@ def test_live_delta_bus_debounce_consolidates_tiles():
             bus.record_tile_change(i, 0, 0, [i], actor="ai")
         # Ningún paquete antes de que venza el debounce.
         assert packets == []
-        time.sleep(0.12)
+        _wait_for_packets(packets)
         assert len(packets) == 1
         pkt = packets[0]
         assert pkt["type"] == TILE_BATCH_UPDATED
@@ -127,13 +138,13 @@ def test_live_delta_bus_flush_emits_immediately():
 
 
 def test_live_delta_bus_mixed_actors_in_batch():
-    bus = LiveDeltaBus(debounce_ms=40)
+    bus = LiveDeltaBus(debounce_ms=300)
     packets: list[dict] = []
     bus.subscribe(lambda p: packets.append(p))
     try:
         bus.record_tile_change(1, 1, 0, [7], actor="ai")
         bus.record_tile_change(1, 1, 0, [8], actor="human")
-        time.sleep(0.12)
+        _wait_for_packets(packets)
         assert len(packets) == 1
         t = packets[0]["tiles"][0]
         assert set(t["actors"]) == {"ai", "human"}
