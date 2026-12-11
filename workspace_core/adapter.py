@@ -3664,11 +3664,15 @@ class CertifiedCoreAdapter(BaseWorkspaceEngine):
                 before = self.get_tile_stack(coord.x, coord.y, coord.z)
                 if before != after:
                     changes.append({"x": coord.x, "y": coord.y, "z": coord.z, "after": after})
+            from workspace_core.editor.stack_normalizer import normalize_changes
+
+            changes, normalization = normalize_changes(changes, self.get_item_type_catalog())
             return CoreOperationResult(
                 True,
                 f"Certified AI preview materialized: {len(changes)} changed tile(s)",
                 {
                     "changes": tuple(changes),
+                    "normalization": normalization,
                     "report": {
                         "flow": report.get("flow", ()),
                         "experience_learning": learning,

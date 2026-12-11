@@ -95,6 +95,8 @@ class ProceduralParams:
     style_constraints: str = ""
 
     def __post_init__(self) -> None:
+        if self.enabled_layers is None:
+            object.__setattr__(self, "enabled_layers", DEFAULT_LAYER_ORDER)
         x, y, w, h = self.bounds
         if w <= 0 or h <= 0:
             raise ValueError("bounds width and height must be positive")

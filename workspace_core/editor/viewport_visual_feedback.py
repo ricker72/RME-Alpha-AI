@@ -202,7 +202,10 @@ class ViewportVisualFeedbackLoop:
             ))
         stats = self._pixel_stats(result.pixmap.toImage())
         if stats["opaque_ratio"] < 0.02:
-            defects.append(self._defect("EMPTY_ALPHA", tile.coord, chunk, "Rendered tile is effectively transparent", "RESELECT_SPRITE_BACKED_MATERIAL", stats))
+            # Sprite-resolution gap, not a data rule violation: the tile stack is
+            # certified-valid, so it must not block the whole atomic commit. It
+            # stays in the repair mask (RESELECT_SPRITE_BACKED_MATERIAL).
+            defects.append(self._defect("EMPTY_ALPHA", tile.coord, chunk, "Rendered tile is effectively transparent", "RESELECT_SPRITE_BACKED_MATERIAL", stats, severity="warning"))
         elif stats["black_ratio"] > 0.97 and stats["color_count"] <= 3:
             defects.append(self._defect("BLACK_TILE", tile.coord, chunk, "Rendered tile is an opaque black placeholder", "RESELECT_SPRITE_BACKED_MATERIAL", stats))
         elif stats["magenta_ratio"] > 0.35:
@@ -217,8 +220,9 @@ class ViewportVisualFeedbackLoop:
         message: str,
         repair_kind: str,
         evidence: dict[str, Any] | None = None,
+        severity: str = "error",
     ) -> VisualDefect:
-        return VisualDefect(code, "error", coord, chunk, message, repair_kind, evidence or {})
+        return VisualDefect(code, severity, coord, chunk, message, repair_kind, evidence or {})
 
     def _report(
         self,

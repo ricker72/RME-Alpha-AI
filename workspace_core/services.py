@@ -49,6 +49,7 @@ from map_biome_orchestrator import (
 from biome_material_combinations import BiomeCombinationPlanner
 from map_generation_pipeline import HierarchicalMapPlan, DesignArea
 from procedural_map_generator import (
+    DEFAULT_LAYER_ORDER,
     ProceduralMapGenerator,
     ProceduralParams,
     ProceduralGenerationResult,
@@ -235,7 +236,7 @@ class AIService:
         map_service = MapService(engine)
         self._feedback = ViewportVisualFeedbackLoop(
             map_service,
-            catalog_provider=self._engine.get_item_type_catalog,
+            catalog_provider=getattr(self._engine, "get_item_type_catalog", None),
         )
         self._visual = AIVisualProposalEngine(engine, map_service, visual_gate=self._feedback.validate)
         # Multi-agent orchestration + biome planning (read-only, never mutates map).
@@ -526,7 +527,7 @@ class AIService:
                 max_tiles_per_chunk=max_tiles_per_chunk,
                 enabled_layers=tuple(ProceduralLayer(v) for v in enabled_layers)
                 if enabled_layers is not None
-                else None,
+                else DEFAULT_LAYER_ORDER,
                 style_constraints=style_constraints,
             )
         except ValueError as exc:
