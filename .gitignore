@@ -1,0 +1,139 @@
+# RME Alpha AI - .gitignore
+
+# Build artifacts (never version binaries)
+build/
+builds/
+dist/
+dist_current/
+build_current/
+build_release/
+test_dir/
+_internal/
+.rme_build_staging/
+.rme_dist_staging/
+*.exe
+*.dll
+*.so
+*.dylib
+*.pyd
+*.pyc
+*.pyo
+*.pdb
+*.egg
+*.whl
+*.nupkg
+*.vsix
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+/~
+/~/*
+nul*
+160
+
+# OS
+$RECYCLE.BIN/
+.DS_Store
+Thumbs.db
+
+# Local secrets and config
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.key
+*.crt
+*.p12
+
+# Logs and scratch output
+*.log
+*.err
+build_run.err
+tint*.err
+status.txt
+test_pw.txt
+log.txt
+
+# MCP / IPC runtime
+.mcp_sessions/
+
+# Agent profiles (local only)
+.opencode/
+.cursor/
+.ai/
+.mypy_cache/
+.ruff_cache/
+extracted_world/
+
+# Planner runtime data: keep the curated seeds, ignore live/volatile output.
+exports/*
+!exports/planner_knowledge/
+!exports/planner_knowledge/*.json
+!exports/planner_knowledge/*.sqlite3
+!exports/planner_knowledge/*.zip
+!exports/planner_visual_memory/
+!exports/planner_visual_memory/*.json
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Derived scan caches are large and rebuilt from the vendored sources.
+exports/planner_knowledge/WORLD_TOWN_SCAN_REPORT.json
+exports/planner_knowledge/QUEST_SCRIPT_SCAN_REPORT.json
+exports/planner_visual_memory/WORLD_NAMED_ANCHORS.json
+
+# The full knowledge DB exceeds GitHub's 100 MB file limit: never commit it.
+# Regenerate it locally with scripts.build_planner_knowledge if needed.
+exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3
+exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3-wal
+exports/planner_knowledge/RME_PLANNER_KNOWLEDGE.sqlite3-shm
+
+# Learned corpus (human_feedback.jsonl -> SQLite). Local runtime data, never
+# commit: it changes on every feedback sync and contains mapper-specific rows.
+exports/planner_knowledge/RME_PLANNER_LEARNED.sqlite3
+exports/planner_knowledge/RME_PLANNER_LEARNED.sqlite3-wal
+exports/planner_knowledge/RME_PLANNER_LEARNED.sqlite3-shm
+
+# Local planner HTTP server handshake token, regenerated per session.
+exports/planner_knowledge/.local_server_token
+
+# setuptools build metadata
+*.egg-info/
+
+# Official world map and sidecars are not redistributed; supply them locally
+# only when rebuilding the Planner knowledge database.
+projects/world/world.otbm
+projects/world/world-house.xml
+projects/world/world-monster.xml
+projects/world/world-npc.xml
+projects/world/world-zones.xml
+
+# Client sprite packs are user-provided (not redistributable)
+assets/sprites-*.bmp.lzma
+assets/minimap-*.bmp.lzma
+assets/satellite-*.bmp.lzma
+assets/subarea-*.bmp.lzma
+
+# Releases (shipped as zip, not via Git)
+RME.Alpha.AI.zip
+RME.Alpha.AI.zip.sha256

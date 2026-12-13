@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+    <name>RME Phase 2 Template</name>
+    <version>1.0</version>
+    <description>Template for RME Phase 2 implementation</description>
+    
+    <settings>
+        <outputDirectory>./output</outputDirectory>
+        <tempDirectory>./temp</tempDirectory>
+        <logLevel>INFO</logLevel>
+    </settings>
+
+    <tasks>
+        <task name="process_data">
+            <description>Data processing task for Phase 2</description>
+            <input>
+                <file>data/input.csv</file>
+            </input>
+            <output>
+                <file>data/output.csv</file>
+            </output>
+            <parameters>
+                <param name="delimiter">,</param>
+                <param name="encoding">UTF-8</param>
+            </parameters>
+        </task>
+
+        <task name="validate_data">
+            <description>Data validation task for Phase 2</description>
+            <input>
+                <file>data/output.csv</file>
+            </input>
+            <output>
+                <file>data/validated.csv</file>
+            </output>
+            <parameters>
+                <param name="rules">validation_rules.xml</param>
+            </parameters>
+        </task>
+
+        <task name="generate_report">
+            <description>Report generation task for Phase 2</description>
+            <input>
+                <file>data/validated.csv</file>
+            </input>
+            <output>
+                <file>reports/report.pdf</file>
+            </output>
+            <parameters>
+                <param name="template">report_template.html</param>
+                <param name="format">PDF</param>
+            </parameters>
+        </task>
+    </tasks>
+
+    <plugins>
+        <plugin name="data_processor">
+            <version>1.0</version>
+            <class>com.example.DataProcessor</class>
+        </plugin>
+
+        <plugin name="validator">
+            <version>1.0</version>
+            <class>com.example.Validator</class>
+        </plugin>
+
+        <plugin name="report_generator">
+            <version>1.0</version>
+            <class>com.example.ReportGenerator</class>
+        </plugin>
+    </plugins>
+</project>

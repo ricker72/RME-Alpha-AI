@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogRules>
+    <category name="data_processing">
+        <brush name="csv_processor">
+            <description>CSV file processor brush</description>
+            <fileExtensions>.csv</fileExtensions>
+            <mimeType>text/csv</mimeType>
+            <processingType>streaming</processingType>
+            <parameters>
+                <param name="delimiter">,</param>
+                <param name="encoding">UTF-8</param>
+                <param name="skipLines">1</param>
+            </parameters>
+        </brush>
+
+        <brush name="json_processor">
+            <description>JSON file processor brush</description>
+            <fileExtensions>.json</fileExtensions>
+            <mimeType>application/json</mimeType>
+            <processingType>batch</processingType>
+            <parameters>
+                <param name="encoding">UTF-8</param>
+                <param name="validateSchema">true</param>
+            </parameters>
+        </brush>
+    </category>
+
+    <category name="validation">
+        <brush name="regex_validator">
+            <description>Regular expression validator brush</description>
+            <fileExtensions>.xml</fileExtensions>
+            <processingType>validation</processingType>
+            <parameters>
+                <param name="validationRules">validation_rules.xml</param>
+                <param name="failOnInvalid">true</param>
+            </parameters>
+        </brush>
+
+        <brush name="schema_validator">
+            <description>Schema validator brush</description>
+            <fileExtensions>.xsd</fileExtensions>
+            <processingType>validation</processingType>
+            <parameters>
+                <param name="schemaFile">data_schema.xsd</param>
+                <param name="strictValidation">true</param>
+            </parameters>
+        </brush>
+    </category>
+
+    <category name="reporting">
+        <brush name="pdf_generator">
+            <description>PDF report generator brush</description>
+            <fileExtensions>.pdf</fileExtensions>
+            <mimeType>application/pdf</mimeType>
+            <processingType>render</processingType>
+            <parameters>
+                <param name="template">report_template.html</param>
+                <param name="orientation">portrait</param>
+                <param name="pageSize">A4</param>
+            </parameters>
+        </brush>
+
+        <brush name="html_generator">
+            <description>HTML report generator brush</description>
+            <fileExtensions>.html</fileExtensions>
+            <mimeType>text/html</mimeType>
+            <processingType>render</processingType>
+            <parameters>
+                <param name="template">report_template.html</param>
+                <param name="outputFormat">html</param>
+            </parameters>
+        </brush>
+    </category>
+</catalogRules>

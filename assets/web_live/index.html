@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RME Live — Canvas Espectador</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0;height:100vh;overflow:hidden}
+  #toolbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;z-index:10;
+           background:rgba(15,23,42,0.7);border:1px solid #334155;padding:8px 12px;border-radius:8px;backdrop-filter:blur(4px)}
+  #toolbar button{background:#334155;border:1px solid #475569;color:#e2e8f0;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:13px}
+  #toolbar button:hover{background:#475569}
+  #toolbar button.active{background:#2563eb;border-color:#3b82f6}
+  #toolbar select,#toolbar input{background:#0f172a;border:1px solid #475569;color:#e2e8f0;padding:5px;border-radius:4px;font-size:13px}
+  #toolbar label{font-size:12px;color:#94a3b8;display:flex;align-items:center;gap:6px}
+  #toolbar input[type=range]{width:110px}
+  #status{margin-left:auto;font-size:12px;color:#64748b}
+  #stage{position:relative;width:100%;height:100%;overflow:hidden;cursor:grab}
+  #stage:active{cursor:grabbing}
+  canvas{display:block;background:#1e293b;image-rendering:pixelated}
+  .hint{position:absolute;bottom:12px;left:12px;font-size:12px;color:#64748b;pointer-events:none}
+  .tile{position:absolute;image-rendering:pixelated}
+  #score{position:absolute;bottom:10px;right:10px;width:210px;background:rgba(15,23,42,0.8);border:1px solid #334155;padding:10px;border-radius:8px;z-index:10;font-size:12px;backdrop-filter:blur(4px)}
+  #score h3{margin:0 0 6px 0;font-size:13px;color:#3b82f6}
+  .score-row{display:flex;justify-content:space-between;margin:3px 0;font-size:11px;color:#cbd5e1}
+  .score-row b{color:#e2e8f0}
+  .bad{color:#ef4444}.good{color:#22c55e}.muted{color:#64748b}
+  .chip{display:inline-block;padding:1px 6px;border-radius:9px;font-size:10px;font-weight:700;margin-right:4px}
+  .chip-ai{background:#1e3a8a;color:#93c5fd}
+  .chip-human{background:#3f6212;color:#a7f3d0}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <label>Piso <select id="selZ"></select></label>
+  <label>Zoom <input type="range" id="sldZoom" min="20" max="300" value="100"></label>
+  <button id="btnFollow" class="active">Seguir cámara en vivo</button>
+  <button id="btnRecenter">Re-centrar</button>
+  <div id="status">Desconectado</div>
+</div>
+<div id="stage"><canvas id="cv" width="512" height="512"></canvas></div>
+<div class="hint">Rueda: zoom • Clic derecho + arrastre: paneo • Arrastre: mover</div>
+<div id="score">
+  <h3>HumanMapperScore</h3>
+  <div class="score-row"><span>Score</span><b id="scScore">—</b></div>
+  <div class="score-row"><span>Bloqueadores</span><b id="scBlockers" class="bad">—</b></div>
+  <div class="score-row"><span>Auto-acepta</span><b id="scAuto" class="muted">—</b></div>
+</div>
+<script>
+(function(){
+  const CV = document.getElementById('cv');
+  const CTX = CV.getContext('2d');
+  const STAGE = document.getElementById('stage');
+  const SEL_Z = document.getElementById('selZ');
+  const SLD_ZOOM = document.getElementById('sldZoom');
+  const BTN_FOLLOW = document.getElementById('btnFollow');
+  const BTN_RECENTER = document.getElementById('btnRecenter');
+  const STATUS = document.getElementById('status');
+  const SCORE_EL = {
+    score: document.getElementById('scScore'),
+    blockers: document.getElementById('scBlockers'),
+    auto: document.getElementById('scAuto'),
+  };
+
+  let ws = null;
+  let token = (new URLSearchParams(location.search).get('token') || '');
+  let wsUrl = (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/ws' + (token ? '?token=' + token : '');
+
+  // Estado de cámara
+  let cam = { x: 0, y: 0, zoom: 1 };
+  let targetCam = { x: 0, y: 0, zoom: 1 };
+  let follow = true;
+  let drag = false;
+  let dragStart = { x: 0, y: 0, cx: 0, cy: 0 };
+  let zFloor = 0;
+  const ZS = []; // pisos disponibles
+
+  // Tiles pintados: key "x,y,z" -> {x,y,z,item_ids,actors,ts}
+  const tiles = new Map();
+  let cursors = {}; // actor -> {x,y,z}
+  let highlights = new Map(); // key -> {until, actor}
+  let pendingScore = null;
+
+  function setStatus(txt, cls){
+    STATUS.textContent = txt;
+    STATUS.className = cls || '';
+  }
+
+  // ---- WebSocket ----
+  function connect(){
+    if (ws && ws.readyState === WebSocket.OPEN) return;
+    ws = new WebSocket(wsUrl);
+    ws.onopen = () => { setStatus('Conectado', 'good'); };
+    ws.onclose = () => { setStatus('Desconectado (reintentando)', 'bad'); ws = null; setTimeout(connect, 1500); };
+    ws.onerror = () => { ws.close(); };
+    ws.onmessage = (ev) => {
+      try { const p = JSON.parse(ev.data); handlePacket(p); }
+      catch (e) { console.warn(e); }
+    };
+  }
+  connect();
+
+  function handlePacket(p){
+    const t = p.type;
+    if (t === 'TILE_BATCH_UPDATED'){
+      const now = Date.now();
+      for (const tn of p.tiles || []){
+        const key = tn.x + ',' + tn.y + ',' + tn.z;
+        tiles.set(key, { x: tn.x, y: tn.y, z: tn.z, item_ids: tn.item_ids || [], actors: tn.actors || [], ts: now });
+        if (!ZS.includes(tn.z)) { ZS.push(tn.z); ZS.sort((a,b)=>a-b); renderZ(); }
+        // highlight temporal por actor
+        for (const act of tn.actors || []){
+          const cls = act === 'ai' ? 'chip-ai' : 'chip-human';
+          highlights.set(key, { until: now + 900, actor: act, cls });
+        }
+      }
+      if (follow) followCamera();
+      draw();
+      scheduleClearHighlights();
+    } else if (t === 'CURSOR_MOVED'){
+      cursors = p.cursors || {};
+      draw();
+    } else if (t === 'HUMAN_MAPPER_SCORE'){
+      pendingScore = p;
+      renderScore();
+    }
+  }
+
+  function scheduleClearHighlights(){
+    const now = Date.now();
+    let changed = false;
+    for (const [k, h] of highlights){ if (h.until <= now){ highlights.delete(k); changed = true; } }
+    if (changed) draw();
+  }
+  setInterval(() => { scheduleClearHighlights(); }, 300);
+
+  // ---- Z selector ----
+  function renderZ(){
+    SEL_Z.innerHTML = '';
+    for (const z of ZS){
+      const o = document.createElement('option'); o.value = z; o.textContent = 'Z ' + z; o.selected = (z === zFloor);
+      SEL_Z.appendChild(o);
+    }
+  }
+  SEL_Z.addEventListener('change', () => { zFloor = parseInt(SEL_Z.value, 10); draw(); });
+
+  // ---- Score panel ----
+  function renderScore(){
+    if (!pendingScore) return;
+    SCORE_EL.score.textContent = pendingScore.score == null ? '—' : pendingScore.score + '/100';
+    SCORE_EL.blockers.textContent = (pendingScore.blockers && pendingScore.blockers.length) ? pendingScore.blockers.join(', ') : 'ninguno';
+    SCORE_EL.blockers.className = (pendingScore.blockers && pendingScore.blockers.length) ? 'bad' : 'good';
+    SCORE_EL.auto.textContent = pendingScore.can_auto_accept ? 'SÍ' : 'NO';
+    SCORE_EL.auto.className = pendingScore.can_auto_accept ? 'good' : 'bad';
+  }
+
+  // ---- Cámara ----
+  function followCamera(){
+    if (!follow || Object.keys(cursors).length === 0) return;
+    // sigue al primer cursor (preferencia humana)
+    let target = null;
+    for (const [act, c] of Object.entries(cursors)){
+      if (act === 'human'){ target = c; break; }
+    }
+    if (!target){
+      const first = Object.values(cursors)[0]; if (first) target = first;
+    }
+    if (!target) return;
+    cam.x = target.x; cam.y = target.y; cam.zoom = target.z ? 1 : cam.zoom;
+  }
+
+  function screenToWorld(sx, sy){
+    const cx = CV.width / 2; const cy = CV.height / 2;
+    return { x: cam.x + (sx - cx) / cam.zoom, y: cam.y + (sy - cy) / cam.zoom };
+  }
+  function worldToScreen(wx, wy){
+    const cx = CV.width / 2; const cy = CV.height / 2;
+    return { x: cx + (wx - cam.x) * cam.zoom, y: cy + (wy - cam.y) * cam.zoom };
+  }
+
+  // ---- Dibujo ----
+  function draw(){
+    CTX.clearRect(0, 0, CV.width, CV.height);
+    // grid de referencia del piso actual
+    CTX.strokeStyle = '#334155'; CTX.lineWidth = 1;
+    const ox = ((-cam.x) % 16) * cam.zoom; const oy = ((-cam.y) % 16) * cam.zoom;
+    for (let g = 0; g <= Math.ceil(CV.width / (16 * cam.zoom)) + 1; g++){
+      const sx = ox + g * 16 * cam.zoom; CTX.beginPath(); CTX.moveTo(sx, 0); CTX.lineTo(sx, CV.height); CTX.stroke();
+    }
+    for (let g = 0; g <= Math.ceil(CV.height / (16 * cam.zoom)) + 1; g++){
+      const sy = oy + g * 16 * cam.zoom; CTX.beginPath(); CTX.moveTo(0, sy); CTX.lineTo(CV.width, sy); CTX.stroke();
+    }
+
+    for (const [k, t] of tiles){
+      if (t.z !== zFloor) continue;
+      const s = worldToScreen(t.x, t.y);
+      const w = TILE_PX * cam.zoom;
+      if (s.x + w < -24 || s.x > CV.width + 24 || s.y + w < -24 || s.y > CV.height + 24) continue;
+      const actors = t.actors || [];
+      const isAI = actors.includes('ai');
+      const isHuman = actors.includes('human');
+      CTX.fillStyle = isAI ? '#4a90e2' : (isHuman ? '#e2e8e2' : '#52c48a');
+      CTX.fillRect(s.x, s.y, w, w);
+      CTX.strokeStyle = 'rgba(0,0,0,0.35)'; CTX.lineWidth = 1;
+      CTX.strokeRect(s.x, s.y, w, w);
+      // highlight temporal
+      const h = highlights.get(k);
+      if (h){
+        CTX.strokeStyle = h.cls === 'chip-ai' ? '#3b82f6' : '#22c55e';
+        CTX.lineWidth = 3; CTX.strokeRect(s.x, s.y, w, w);
+      }
+      // item count
+      if (t.item_ids && t.item_ids.length){
+        CTX.fillStyle = '#ffffff'; CTX.font = Math.max(8, w * 0.5) + 'px sans-serif';
+        CTX.textAlign = 'center'; CTX.textBaseline = 'middle';
+        CTX.fillText(t.item_ids.length, s.x + w / 2, s.y + w / 2 + w * 0.12);
+      }
+    }
+
+    // cursores
+    for (const [act, c] of Object.entries(cursors)){
+      if (c.z !== zFloor) continue;
+      const s = worldToScreen(c.x, c.y);
+      CTX.fillStyle = act === 'human' ? '#22c55e' : '#3b82f6';
+      CTX.beginPath(); CTX.arc(s.x, s.y, 6 * cam.zoom, 0, Math.PI * 2); CTX.fill();
+      CTX.strokeStyle = '#ffffff'; CTX.lineWidth = 2; CTX.stroke();
+    }
+  }
+
+  let raf = null;
+  function loop(){
+    // interpola cámara suavemente
+    cam.x += (targetCam.x - cam.x) * 0.18;
+    cam.y += (targetCam.y - cam.y) * 0.18;
+    cam.zoom += (targetCam.zoom - cam.zoom) * 0.18;
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+  loop();
+
+  // ---- Eventos ----
+  STAGE.addEventListener('mousedown', (e) => {
+    if (e.button === 2){ drag = true; dragStart = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; follow = false; BTN_FOLLOW.classList.remove('active'); e.preventDefault(); return; }
+    drag = true; dragStart = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y };
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!drag) return;
+    const dx = (e.clientX - dragStart.x) / cam.zoom;
+    const dy = (e.clientY - dragStart.y) / cam.zoom;
+    targetCam.x = dragStart.cx - dx;
+    targetCam.y = dragStart.cy - dy;
+  });
+  window.addEventListener('mouseup', (e) => { if (e.button === 2) drag = false; else drag = false; });
+  STAGE.addEventListener('contextmenu', e => e.preventDefault());
+
+  SLD_ZOOM.addEventListener('input', () => {
+    targetCam.zoom = parseInt(SLD_ZOOM.value, 10) / 100;
+    follow = false; BTN_FOLLOW.classList.remove('active');
+  });
+  BTN_FOLLOW.addEventListener('click', () => { follow = BTN_FollowToggle(); });
+  function BTN_FollowToggle(){
+    const on = !follow; BTN_FOLLOW.classList.toggle('active', on); return on;
+  }
+  BTN_RECENTER.addEventListener('click', () => { targetCam = { x: cam.x, y: cam.y, zoom: cam.zoom }; follow = false; BTN_FOLLOW.classList.remove('active'); });
+
+  CV.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const sign = e.deltaY > 0 ? -1 : 1;
+    const factor = sign > 0 ? 1.15 : 1 / 1.15;
+    const before = screenToWorld(e.clientX, e.clientY);
+    targetCam.zoom = Math.min(Math.max(targetCam.zoom * factor, 0.2), 6);
+    const after = screenToWorld(e.clientX, e.clientY);
+    targetCam.x += (before.x - after.x);
+    targetCam.y += (before.y - after.y);
+    follow = false; BTN_FOLLOW.classList.remove('active');
+  }, { passive: false });
+
+  // envia ping de cursor al mover el mouse sobre el canvas (modo espectador local opcional)
+  let lastCursorSend = 0;
+  STAGE.addEventListener('mousemove', (e) => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    const now = Date.now(); if (now - lastCursorSend < 80) return;
+    const w = screenToWorld(e.clientX, e.clientY);
+    const msg = JSON.stringify({ type: 'CURSOR_MOVED', x: Math.round(w.x), y: Math.round(w.y), z: zFloor, actor: 'human' });
+    try { ws.send(msg); } catch (e) {}
+    lastCursorSend = now;
+  });
+
+})();
+</script>
+</body>
+</html>

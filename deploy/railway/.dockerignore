@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__
+build
+dist
+dist_current
+*.pyc
+*.pyo
+*.log
+tests
+docs
+STATUS.md

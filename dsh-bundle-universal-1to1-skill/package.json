@@ -1,10 +1,11 @@
 {
   "name": "@local/dsh-universal-1to1-skill",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./index.js",
+    "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -18,6 +19,6 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "skills/*.jsonl"
+    "skills/**"
   ]
 }

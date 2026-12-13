@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://rme-alpha.ai/schemas/rme_dsl_1.0.schema.json",
+  "title": "RME-DSL-1.0",
+  "description": "Lenguaje de dominio específico para descripción de chunks de mapa OpenTibia",
+  "type": "object",
+  "required": [
+    "dsl",
+    "meta",
+    "layers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "dsl": {
+      "type": "string",
+      "const": "RME-DSL-1.0",
+      "description": "Identificador del dialecto DSL. Debe ser exactamente RME-DSL-1.0"
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "biome",
+        "style_profile",
+        "chunk_size"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "biome": {
+          "type": "string",
+          "description": "Nombre del bioma (ej. swamp_dark, venore_swamp, grass)"
+        },
+        "style_profile": {
+          "type": "string",
+          "description": "Perfil de estilo visual (ej. classic_tibia)"
+        },
+        "chunk_size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Dimensiones del chunk en tiles [ancho, alto]"
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Nivel de piso (z) del chunk"
+        },
+        "town": {
+          "type": "string",
+          "description": "Nombre de la ciudad/referencia asociada"
+        },
+        "archetype": {
+          "type": "string",
+          "description": "Arquetipo de generación (ej. pantano)"
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "required": [
+        "ground"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ground": {
+          "type": "object",
+          "required": [
+            "primary_brush"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "primary_brush": {
+              "type": "string",
+              "description": "Brush principal del suelo (type=Ground)"
+            },
+            "secondary_brushes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "brush",
+                  "coverage"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "brush": {
+                    "type": "string"
+                  },
+                  "coverage": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "borders_and_paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "brush"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "brush": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string",
+                "enum": [
+                  "diagonal_crossing",
+                  "perimeter",
+                  "random",
+                  "straight",
+                  "none"
+                ]
+              }
+            }
+          }
+        },
+        "structures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "house",
+                  "wall",
+                  "door",
+                  "stair",
+                  "teleport"
+                ]
+              },
+              "house": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "rent": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "wall_brush": {
+                "type": "string"
+              },
+              "floor_brush": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "house"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "house"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "nature_and_doodads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "brush"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "brush": {
+                "type": "string"
+              },
+              "density": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "raw_accents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tileset",
+              "item_name",
+              "count"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "tileset": {
+                "type": "string"
+              },
+              "item_name": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "spawns": {
+          "type": "object",
+          "required": [
+            "profile",
+            "level_range",
+            "creatures"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "profile": {
+              "type": "string",
+              "enum": [
+                "easy",
+                "balanced",
+                "hard",
+                "raid"
+              ]
+            },
+            "level_range": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "creatures": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

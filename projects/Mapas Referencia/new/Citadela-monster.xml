@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<monsters>
+	<monster centerx="1010" centery="1009" centerz="7" radius="4">
+		<monster name="Makara" x="-1" y="-2" z="7" spawntime="60" />
+		<monster name="Makara" x="1" y="-2" z="7" spawntime="60" />
+		<monster name="Naga Archer" x="-2" y="-1" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="0" y="-1" z="7" spawntime="60" />
+		<monster name="Naga Archer" x="3" y="-1" z="7" spawntime="60" />
+		<monster name="Makara" x="-1" y="0" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="0" y="1" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="1004" centery="1011" centerz="7" radius="1">
+		<monster name="Makara" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="1004" centery="1019" centerz="7" radius="4">
+		<monster name="Makara" x="-1" y="-2" z="7" spawntime="60" />
+		<monster name="Makara" x="1" y="-2" z="7" spawntime="60" />
+		<monster name="Naga Archer" x="-2" y="-1" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="0" y="-1" z="7" spawntime="60" />
+		<monster name="Makara" x="-1" y="0" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="0" y="1" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="-2" y="2" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="0" y="2" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="2" y="2" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="998" centery="1025" centerz="7" radius="1">
+		<monster name="Makara" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="1030" centery="1032" centerz="7" radius="4">
+		<monster name="Makara" x="0" y="-3" z="7" spawntime="60" />
+		<monster name="Makara" x="2" y="-3" z="7" spawntime="60" />
+		<monster name="Naga Archer" x="-1" y="-2" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="1" y="-2" z="7" spawntime="60" />
+		<monster name="Naga Archer" x="4" y="-2" z="7" spawntime="60" />
+		<monster name="Makara" x="0" y="-1" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="1" y="0" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="-1" y="1" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="1" y="1" z="7" spawntime="60" />
+		<monster name="Naga Warrior" x="3" y="1" z="7" spawntime="60" />
+	</monster>
+	<monster centerx="1018" centery="1034" centerz="7" radius="1">
+		<monster name="Jungle Moa" x="0" y="0" z="7" spawntime="60" />
+	</monster>
+</monsters>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RME Phase 2 Report</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .summary { background-color: #e7f3ff; padding: 15px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>RME Phase 2 Report</h1>
+    
+    <div class="summary">
+        <h2>Summary Statistics</h2>
+        <p>Total Records Processed: {{total_records}}</p>
+        <p>Validation Success Rate: {{success_rate}}%</p>
+        <p>Processing Time: {{processing_time}} seconds</p>
+    </div>
+
+    <h2>Processed Data</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Age</th>
+                <th>Created Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each records}}
+            <tr>
+                <td>{{id}}</td>
+                <td>{{name}}</td>
+                <td>{{email}}</td>
+                <td>{{age}}</td>
+                <td>{{created_date}}</td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+
+    <div class="summary">
+        <h2>Validation Results</h2>
+        <p>Valid Records: {{valid_count}}</p>
+        <p>Invalid Records: {{invalid_count}}</p>
+        <p>Processing Status: {{status}}</p>
+    </div>
+</body>
+</html>

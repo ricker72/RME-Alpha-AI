@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<validationRules>
+    <ruleSet name="basic_validation">
+        <rule name="required_fields">
+            <field>id</field>
+            <field>name</field>
+            <field>email</field>
+            <type>required</type>
+        </rule>
+
+        <rule name="email_format">
+            <field>email</field>
+            <type>regex</type>
+            <pattern>^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$</pattern>
+        </rule>
+
+        <rule name="numeric_range">
+            <field>age</field>
+            <type>range</type>
+            <min>0</min>
+            <max>150</max>
+        </rule>
+
+        <rule name="date_format">
+            <field>created_date</field>
+            <type>date</type>
+            <format>yyyy-MM-dd</format>
+        </rule>
+    </ruleSet>
+
+    <ruleSet name="advanced_validation">
+        <rule name="custom_validation">
+            <field>id</field>
+            <type>custom</type>
+            <expression>id > 0 && id &lt; 1000000</expression>
+        </rule>
+
+        <rule name="string_length">
+            <field>name</field>
+            <type>length</type>
+            <min>1</min>
+            <max>100</max>
+        </rule>
+    </ruleSet>
+</validationRules>
