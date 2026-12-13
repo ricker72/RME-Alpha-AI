@@ -14,6 +14,12 @@
 - AI Studio and Procedural receive the same validated reference context.
 - Packaging excludes API tokens, user paths, caches and temporary files.
 
+## Rev. 18 — v1.0.8-alpha (Palette hotfix)
+
+- Fixed the `icy mountain` palette brush appearing selectable but painting nothing.
+- Reconnected its official `ice mountain` material, borders and viewport behavior.
+- Added inventory regression tests preventing empty visible brush definitions.
+
 **Version:** 1.0.7 Alpha (`v1.0.7-alpha`)
 **Date:** 2026-12-13
 
