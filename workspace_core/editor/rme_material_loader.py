@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from dataclasses import replace
 from pathlib import Path
 import re
 from typing import Any, Callable
@@ -178,6 +179,17 @@ def _parse_brush_definitions(
                 continue
             brushes[name.lower()] = _brush_from_element(
                 element, path, name, brush_type, "unassigned", "unassigned", has_id=has_id)
+    # RME's Snow tileset uses the historical ``icy mountain`` label while
+    # the canonical ground definition is named ``ice mountain``. Keep both
+    # palette labels wired to the same official material and border grammar.
+    icy = brushes.get("icy mountain")
+    ice = brushes.get("ice mountain")
+    if icy is not None and ice is not None and not (icy.item_ids or icy.ground_ids):
+        brushes["icy mountain"] = replace(
+            ice,
+            name="icy mountain",
+            source_file=f"{ice.source_file}; compatibility-alias=icy mountain",
+        )
     return brushes
 
 
