@@ -1,0 +1,18 @@
+services:
+  rme-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rme-alpha-ai:latest
+    stdin_open: true
+    tty: false
+    environment:
+      RME_NEON_DATABASE_URL: ${RME_NEON_DATABASE_URL:-}
+      RME_WORLD_OTBM: ${RME_WORLD_OTBM:-}
+    volumes:
+      - reference_learning:/app/exports/reference_learning
+      - ${RME_REFERENCE_MAPS_DIR:-./reference_maps}:/reference_maps:ro
+    restart: unless-stopped
+
+volumes:
+  reference_learning:
