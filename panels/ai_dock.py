@@ -264,6 +264,13 @@ class AiDock(QDockWidget):
         self._tabs.setCurrentIndex(0)  # Switch to AI Studio tab
         self._prompt_input.setFocus(Qt.ShortcutFocusReason)
 
+    def set_prompt_text(self, prompt: str) -> None:
+        """Load a prompt produced by the visual reference analyzer."""
+        self._prompt_input.setPlainText(str(prompt))
+        self.show()
+        self.raise_()
+        self.focus_prompt()
+
     def _open_prompter(self) -> None:
         dialog = getattr(self, "_prompter_dialog", None)
         if dialog is None:

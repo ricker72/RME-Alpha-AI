@@ -14,9 +14,9 @@ from core.otbm.otbm_importer import OTBMAttributeReader, OTBMNode, OTBMNodeReade
 from core.world_generator.reference_map_corpus import ReferenceMapCorpusAnalyzer
 
 
-SCANNER_VERSION = 3
+SCANNER_VERSION = 4
 FLOORS = tuple(range(16))
-EXCLUDED_TOWNS = {"krailos"}
+EXCLUDED_TOWNS: set[str] = set()
 
 
 def resolve_world_path(root: str | Path = ".", world_path: str | Path | None = None) -> Path:
@@ -84,6 +84,7 @@ class WorldTownScanner:
     def scan(self, *, source_sha256: str | None = None) -> dict[str, Any]:
         anchors = self._anchors()
         states = {name: self._new_state(anchor) for name, anchor in anchors.items()}
+        states["__outside_towns__"] = self._new_state({"id": 0, "x": 0, "y": 0, "z": 7})
         self._scan_otbm(anchors, states)
         houses = self._scan_houses(anchors)
         spawns = self._scan_monsters(anchors)
@@ -97,6 +98,10 @@ class WorldTownScanner:
                 spawns.get(name, {}),
                 npcs.get(name, {}),
             )
+        outside = towns.pop("__outside_towns__")
+        outside["town"] = "__outside_towns__"
+        outside["classification_policy"]["region"] = "asset semantics; TibiaWiki enrichment when available"
+        towns["__outside_towns__"] = outside
         return {
             "stage": "World Town Scanner",
             "status": "PASS" if towns else "BLOCKED",
@@ -164,7 +169,7 @@ class WorldTownScanner:
                         int(tile["x"]), int(tile["y"]), buckets, bucket_size, self.radius
                     )
                     if town is None:
-                        return
+                        town = "__outside_towns__"
                     current = {
                         "town": town,
                         "x": int(tile["x"]),
@@ -199,6 +204,8 @@ class WorldTownScanner:
             roles.update(str(role).upper() for role in semantics.get("roles", ()))
             names.append(str(semantics.get("name", "")).lower())
         floor["role_counts"].update(roles)
+        if state.get("aggregate_only"):
+            return
         position = (tile["x"], tile["y"])
         features = self._semantic_features(roles, names)
         for feature in features:
@@ -493,6 +500,7 @@ class WorldTownScanner:
     def _new_state(anchor: dict[str, Any]) -> dict[str, Any]:
         return {
             "anchor": anchor,
+            "aggregate_only": int(anchor.get("id", 1)) == 0,
             "house_footprints": defaultdict(lambda: defaultdict(set)),
             "floors": {
                 z: {

@@ -87,6 +87,7 @@ from panels.cli_chat_panel import CliChatPanel
 from panels.style_profile_panel import StyleProfilePanel
 from style_profile import StyleProfileStore
 from panels.generation_review_panel import GenerationReviewPanel
+from panels.image_reference_dialog import ImageReferenceDialog
 from i18n import LANGUAGES, language, set_language, register_language_listener, tr, translate_action_text, translate_message
 from workspace_ipc import LocalIpcBridge
 from workspace_core.live_delta_bus import LiveDeltaBus
@@ -297,6 +298,27 @@ class _MapOpenWorker(QObject):
             self.failed.emit(f"{type(exc).__name__}: {exc}")
 
 
+class _ReferenceLearningWorker(QObject):
+    completed = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, root: str, path: str) -> None:
+        super().__init__()
+        self._root = root
+        self._path = path
+
+    @Slot()
+    def run(self) -> None:
+        try:
+            from core.world_generator.reference_learning_tool import ReferenceLearningTool
+            report = ReferenceLearningTool(self._root).scan(self._path)
+            profile = report.get("profile", {})
+            self.completed.emit({"map": report.get("map", ""), "sha256": profile.get("source_sha256", ""), "floors": profile.get("dimensions", {}).get("floor_count", 0)})
+        except Exception as exc:  # noqa: BLE001 - learning never blocks editor
+            logger.exception("REFERENCE_LEARNING_WORKER_EXCEPTION path=%s", self._path)
+            self.failed.emit(f"{type(exc).__name__}: {exc}")
+
+
 class _InpaintWorker(QObject):
     """Worker que ejecuta inpaint_map_region en un hilo separado (no bloquea Qt)."""
 
@@ -447,6 +469,7 @@ class RmeWorkspaceMainWindow(QMainWindow):
 
         self._map_open_thread: QThread | None = None
         self._map_open_worker: _MapOpenWorker | None = None
+        self._reference_learning_threads: list[QThread] = []
         self._goto_dialog: GoToCoordinatesDialog | None = None
         self._menus: dict[str, QMenu] = {}
         self._toolbar_groups: dict[str, QToolBar] = {}
@@ -776,11 +799,16 @@ class RmeWorkspaceMainWindow(QMainWindow):
         )
         self._act_map_properties = self._make_action("Properties...", "Ctrl+P", self._open_map_properties)
         self._act_map_statistics = self._make_action("Statistics...", "F8", self._show_map_statistics)
+        self._act_image_reference = self._make_action(
+            "Diseñar mapa desde imagen…", None, self._open_image_reference_dialog
+        )
         for action in (self._act_edit_towns, self._act_edit_items, self._act_edit_monsters):
             map_menu.addAction(action)
         map_menu.addSeparator()
         map_menu.addAction(self._act_map_properties)
         map_menu.addAction(self._act_map_statistics)
+        map_menu.addSeparator()
+        map_menu.addAction(self._act_image_reference)
 
         tools_menu = QMenu("&Tools", self)
         self._menus["Tools"] = tools_menu
@@ -811,7 +839,9 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._menus["Selection"] = selection_menu
         menu_bar.addMenu(selection_menu)
         semantic_menu = selection_menu.addMenu("Semantic area selector")
+        self._semantic_selector_menu = semantic_menu
         semantic_action = QAction("Enable area selector (spawns…)", self)
+        self._semantic_selector_action = semantic_action
         semantic_action.setCheckable(True)
         semantic_action.setStatusTip(
             "Drag on the map to select an area, then right-click for the spawn HUD "
@@ -957,6 +987,9 @@ class RmeWorkspaceMainWindow(QMainWindow):
 
         selection_menu.clear()
         selection_menu.setTitle("&Select")
+        # The parity rebuild clears actions; restore the semantic selector.
+        selection_menu.addMenu(self._semantic_selector_menu)
+        selection_menu.addSeparator()
         self._selection_dependent_actions = []
         selection_operations = (
             ("Replace Items on Selection", lambda: self._replace_items_dialog(True)),
@@ -2765,6 +2798,31 @@ class RmeWorkspaceMainWindow(QMainWindow):
         if path:
             self.open_map_async(path)
 
+    def _start_reference_learning(self, path: str) -> None:
+        """Learn an opened map without touching the GUI or active document."""
+        if not str(path).lower().endswith(".otbm"):
+            return
+        thread = QThread(self)
+        worker = _ReferenceLearningWorker(str(Path(__file__).resolve().parent), str(path))
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.completed.connect(self._on_reference_learning_completed)
+        worker.failed.connect(self._on_reference_learning_failed)
+        worker.completed.connect(thread.quit)
+        worker.failed.connect(thread.quit)
+        thread.finished.connect(worker.deleteLater)
+        thread.finished.connect(lambda: self._reference_learning_threads.remove(thread) if thread in self._reference_learning_threads else None)
+        self._reference_learning_threads.append(thread)
+        thread.start()
+
+    @Slot(object)
+    def _on_reference_learning_completed(self, result: dict) -> None:
+        logger.info("REFERENCE_LEARNING_OK map=%s sha256=%s floors=%s", result.get("map"), result.get("sha256"), result.get("floors"))
+
+    @Slot(str)
+    def _on_reference_learning_failed(self, message: str) -> None:
+        logger.warning("REFERENCE_LEARNING_FAILED %s", message)
+
     def open_map_async(self, path: str) -> None:
         if self._map_open_thread is not None:
             self._status_bar.showMessage("A map is already loading.", 3000)
@@ -2815,6 +2873,7 @@ class RmeWorkspaceMainWindow(QMainWindow):
             if document is not None and document.source_path:
                 self._add_recent_otbm(document.source_path)
                 self._warn_server_id_map(document.source_path)
+                self._start_reference_learning(document.source_path)
             total_ms = (time.monotonic() - getattr(self, "_map_open_clock", time.monotonic())) * 1000
             logger.info(
                 "MAP_OPEN_OK path=%s bounds=%s floor=%s render=%s total_ms=%.0f "
@@ -3715,6 +3774,11 @@ class RmeWorkspaceMainWindow(QMainWindow):
     def reset_zoom(self) -> None:
         zoom = self._services.editor.viewport_controller.reset_zoom()
         self._view.set_zoom(zoom)
+
+    def _open_image_reference_dialog(self) -> None:
+        dialog = ImageReferenceDialog(Path.cwd(), self)
+        dialog.prompt_ready.connect(self._ai_dock.set_prompt_text)
+        dialog.exec()
 
     def toggle_grid(self, checked: bool | None = None) -> None:
         visible = self._services.editor.viewport_controller.toggle_grid(

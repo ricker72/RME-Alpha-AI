@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 import unicodedata
@@ -133,6 +134,8 @@ def build_mapper_plan(
     )
     objective_anchor = _objective_anchor(objective)
     objective_town = _objective_town_name(objective)
+    requested_bounds = _objective_bounds(objective, objective_anchor)
+    requested_tools = _requested_tools(objective)
     plan = MapperPlan(
         objective=objective,
         policies={
@@ -143,10 +146,29 @@ def build_mapper_plan(
             "town_name": objective_town,
             "minimum_hunt_routes": 3,
             "reference_policy": "world.otbm/OTMapGen provide abstract proportions only, never copied tile chunks",
+            "decision_order": [
+                "official_minimap_silhouette",
+                "semantic_ground_assignment",
+                "certified_brush_and_autoborder_resolution",
+                "walls_nature_objects",
+                "playability_and_floor_validation",
+            ],
+            "minimap_first": True,
             "otmapgen_reference_ready": (otmapgen_reference_report or {}).get("status") == "PASS",
+            "requested_bounds": requested_bounds,
+            "requested_tools": requested_tools,
         },
         reference_style=(world_style_profile.to_dict() if hasattr(world_style_profile, "to_dict") else dict(world_style_profile or {})),
     )
+    objective_seed = int.from_bytes(
+        hashlib.sha256(objective.encode("utf-8", errors="replace")).digest()[:8],
+        "big",
+    )
+    plan.policies.update({
+        "objective_seed": objective_seed,
+        "layout_variant": objective_seed % 12,
+        "reproducibility": "same prompt and references produce the same layout",
+    })
     guidance = dict(experience_guidance or {})
     if guidance:
         plan.reference_style["experience_learning"] = guidance
@@ -159,30 +181,41 @@ def build_mapper_plan(
     if compact_kind:
         _populate_compact_plan(plan, compact_kind, objective_anchor)
     else:
-        plan.regions.extend(
-            [
-            MapperPlannedRegion("main_swamp_island", "landmass", "wet_swamp_city", (1000, 1002), (145, 118), "grass", ("landmass", "city")),
-            MapperPlannedRegion("krailos_ruins_plateau", "landmass", "dry_ruins", (1172, 1008), (84, 58), "transition", ("landmass", "hunt")),
-            MapperPlannedRegion("roshamuul_depths_landmass", "landmass", "dark_cavern", (1174, 1090), (96, 72), "roshamuul_dark", ("landmass", "hunt")),
-            MapperPlannedRegion("boss_islet", "landmass", "ancient_boss_chamber", (1248, 1016), (34, 28), "boss_chamber", ("landmass", "boss")),
-            MapperPlannedRegion("western_swamp_water", "water", "swamp_inlet", (920, 1012), (34, 62), "water", ("water_cut", "dock_relation")),
-            MapperPlannedRegion("city_safe_core", "safe_zone", "pz_city_core", (1000, 1000), (42, 36), "plaza", ("pz", "depot", "temple")),
-            ]
-        )
-        plan.routes.extend(
-            [
-            MapperPlannedRoute("dock_to_plaza", "city_route", ((925, 1006), (952, 1004), (980, 1001), (1000, 1000)), 2, "road", ("safe_return", "land_connector")),
-            MapperPlannedRoute("plaza_to_hunts", "primary_route", ((1000, 1000), (1026, 996), (1068, 1002), (1115, 1006)), 3, "road", ("readable_path", "land_connector")),
-            MapperPlannedRoute("northwest_housing_loop", "city_route", ((1000, 1000), (996, 980), (985, 964), (960, 952), (948, 956)), 2, "road", ("npc_walk", "land_connector")),
-            MapperPlannedRoute("southern_house_loop", "city_route", ((1000, 1000), (1014, 1018), (1028, 1038), (1010, 1052), (972, 1056)), 2, "road", ("npc_walk", "land_connector")),
-            MapperPlannedRoute("krailos_branch", "hunt_route", ((1115, 1006), (1145, 1008), (1180, 1006), (1232, 1016)), 3, "hunt_corridor", ("kite_route", "land_connector")),
-            MapperPlannedRoute("roshamuul_branch", "hunt_route", ((1140, 1030), (1134, 1068), (1175, 1090), (1220, 1106)), 3, "hunt_corridor", ("danger_route", "land_connector")),
-            MapperPlannedRoute("transition_branch", "hunt_route", ((1115, 1006), (1118, 1038), (1138, 1058), (1168, 1078)), 3, "hunt_corridor", ("alternate_route", "land_connector")),
-            ]
-        )
+        _populate_prompt_plan(plan, objective, objective_anchor)
     _apply_validated_experience_guidance(plan, guidance)
     _apply_semantic_ai_guidance(plan, semantic_ai_guidance or {})
+    from core.world_generator.decision_board import build_decision_board, validate_decision_board
+    plan.policies["decision_board"] = build_decision_board(plan)
+    plan.policies["decision_board_validation"] = validate_decision_board(plan.policies["decision_board"])
     return plan
+
+
+def _objective_bounds(objective: str, anchor: tuple[int, int, int]) -> dict[str, int] | None:
+    """Extract an explicit rectangular generation limit from the user request."""
+    match = re.search(r"(\d+)\s*[x×]\s*(\d+)\s*(?:area|área|tiles?)?", objective, re.IGNORECASE)
+    if not match:
+        return None
+    width, height = (max(1, int(value)) for value in match.groups())
+    floor_match = re.search(r"(?:floor|z)\s*(?:=|:)?\s*(\d{1,2})", objective, re.IGNORECASE)
+    floor = int(floor_match.group(1)) if floor_match else anchor[2]
+    if not 0 <= floor <= 15:
+        raise ValueError(f"Requested floor outside RME range: {floor}")
+    x0 = anchor[0] - width // 2
+    y0 = anchor[1] - height // 2
+    return {"min_x": x0, "min_y": y0, "max_x": x0 + width - 1, "max_y": y0 + height - 1, "z": floor}
+
+
+def _requested_tools(objective: str) -> list[str]:
+    """Read Prompter tool activation without allowing arbitrary tool names."""
+    allowed = {
+        "reference_scan", "asset_catalog", "minimap_first", "biome_profile",
+        "border_solver", "playability_qa", "viewport_review", "vision_model",
+    }
+    match = re.search(r"Herramientas activas del equipo:\s*([^\.]+)", objective, re.IGNORECASE)
+    if not match:
+        return sorted(allowed)
+    requested = [item.strip().casefold() for item in match.group(1).split(",")]
+    return sorted({item for item in requested if item in allowed})
 
 
 def _compact_objective_kind(objective: str) -> str:
@@ -206,6 +239,31 @@ def _compact_objective_kind(objective: str) -> str:
     if any(feature in normalized for feature in ("isla", "island", "naturaleza", "nature", "bosque", "forest")):
         return "nature_island"
     return ""
+
+
+def _populate_prompt_plan(plan: MapperPlan, objective: str, anchor: tuple[int, int, int]) -> None:
+    """Create prompt-derived geometry when no compact recipe applies."""
+    seed = int(plan.policies.get("objective_seed", 0))
+    cx, cy, _ = anchor
+    spread = 70 + seed % 90
+    angle = seed % 4
+    dx, dy = ((spread, 24), (24, spread), (-spread, 24), (24, -spread))[angle]
+    normalized = objective.casefold()
+    tags = ("landmass", "city") if any(word in normalized for word in ("town", "ciudad", "city", "temple", "templo")) else ("landmass", "nature")
+    plan.regions.extend([
+        MapperPlannedRegion("prompt_core", "safe_zone", "prompt_town_core", (cx, cy), (32 + seed % 20, 28 + seed % 16), "ground", tags + ("pz",)),
+        MapperPlannedRegion("prompt_wilderness", "landmass", "prompt_biome", (cx + dx, cy + dy), (48 + seed % 32, 42 + seed % 28), "transition", ("landmass", "hunt")),
+        MapperPlannedRegion("prompt_coast", "water", "prompt_coastline", (cx - dy, cy + dx), (22 + seed % 18, 38 + seed % 24), "water", ("water_cut", "coast")),
+        MapperPlannedRegion("prompt_secondary_ground", "landmass", "prompt_secondary_biome", (cx - dx // 2, cy - dy // 2), (26 + seed % 16, 24 + seed % 14), "krailos grass", ("landmass", "nature")),
+        MapperPlannedRegion("prompt_dry_terrace", "landmass", "prompt_dry_terrace", (cx + dy // 2, cy - dx // 2), (22 + seed % 14, 20 + seed % 12), "krailos dirt", ("landmass", "nature")),
+        MapperPlannedRegion("prompt_mountain_complex", "mountain", "prompt_mountain_complex", (cx - dx // 2, cy + dy // 2), (24 + seed % 16, 22 + seed % 14), "mountain", ("landmass", "mountain", "hunt")),
+        MapperPlannedRegion("prompt_color_terrace", "landmass", "prompt_color_terrace", (cx + dx // 2, cy + dy // 2), (20 + seed % 14, 18 + seed % 12), "krailos yellow", ("landmass", "nature")),
+    ])
+    plan.routes.extend([
+        MapperPlannedRoute("prompt_core_to_wilderness", "primary_route", ((cx, cy), (cx + dx // 2, cy + dy // 2), (cx + dx, cy + dy)), 2 + seed % 2, "road", ("readable_path", "land_connector")),
+        MapperPlannedRoute("prompt_coast_access", "city_route", ((cx, cy), (cx - dy, cy + dx)), 2, "road", ("safe_return", "dock_relation")),
+    ])
+    plan.policies["layout_source"] = "prompt-derived procedural geometry"
 
 
 def _objective_anchor(objective: str) -> tuple[int, int, int]:
@@ -246,7 +304,16 @@ def _populate_compact_plan(
         "semantic_ai_nature_density": 0.78,
     })
     cx, cy, _z = anchor
+    # Compact recipes retain certified semantics while varying geometry per prompt.
+    variant = int(plan.policies.get("layout_variant", 0))
+    offset_x = (variant % 5 - 2) * 6
+    offset_y = ((variant // 5) % 5 - 2) * 5
+    cx += offset_x
+    cy += offset_y
+    plan.policies["layout_source"] = "prompt-derived certified compact recipe"
+    plan.policies["layout_offsets"] = {"x": offset_x, "y": offset_y}
     if kind == "krailos_island":
+        scale = 1.0 + ((variant % 4) - 1.5) * 0.06
         plan.policies.update({
             "recommended_level": 300,
             "official_autoborder_required": True,
@@ -257,15 +324,15 @@ def _populate_compact_plan(
         plan.regions.extend([
             MapperPlannedRegion(
                 "ikaro_krailos_island", "landmass", "krailos_dry_hunt", (cx, cy),
-                (45, 37), "transition", ("landmass", "nature", "hunt"),
+                (round(45 * scale), round(37 * scale)), "transition", ("landmass", "nature", "hunt"),
             ),
             MapperPlannedRegion(
                 "ikaro_oasis", "landmass", "krailos_oasis", (cx - 17, cy + 13),
-                (16, 12), "krailos grass", ("landmass", "nature"),
+                (round(16 * scale), round(12 * scale)), "krailos grass", ("landmass", "nature"),
             ),
             MapperPlannedRegion(
                 "ikaro_mountain", "landmass", "krailos_rock_plateau", (cx + 20, cy - 15),
-                (19, 14), "mountain", ("landmass", "mountain"),
+                (round(19 * scale), round(14 * scale)), "mountain", ("landmass", "mountain"),
             ),
             MapperPlannedRegion(
                 "ika_temple_safe_core", "safe_zone", "krailos_pz_temple", (cx, cy),
@@ -546,6 +613,8 @@ def mapper_plan_to_color_blueprint(
             if distance_to_polyline(x, y, route.points) <= route.width
         )
 
+    _paint_water_crossings(blueprint, plan, z)
+
     ground_selector = ContextualGroundBrushSelector()
     for route in plan.routes:
         if "water_cut" in route.tags:
@@ -578,8 +647,62 @@ def mapper_plan_to_color_blueprint(
     _paint_multilevel_geometry(blueprint, plan, z)
     _paint_nature_and_decorations(blueprint, plan, z)
     _paint_compact_krailos_landmarks(blueprint, plan, z)
+    requested = plan.policies.get("requested_bounds")
+    if isinstance(requested, dict):
+        bounds = {key: int(requested[key]) for key in ("min_x", "min_y", "max_x", "max_y")}
+        allowed = {
+            (x, y, floor)
+            for x in range(bounds["min_x"], bounds["max_x"] + 1)
+            for y in range(bounds["min_y"], bounds["max_y"] + 1)
+            for floor in range(0, 16)
+        }
+        for mask in blueprint.layers.values():
+            mask.erase(position for position in tuple(mask.cells) if position not in allowed)
+        blueprint.metadata["requested_bounds"] = dict(requested)
     _paint_vertical_connectors(blueprint, plan, z)
     return blueprint
+
+
+def _paint_water_crossings(blueprint: SemanticColorBlueprint, plan: MapperPlan, z: int) -> None:
+    """Place semantic bridge crossings only where a water route meets land routes."""
+    objective = plan.objective.casefold()
+    wants_bridge = any(word in objective for word in ("bridge", "puente", "puentes"))
+    bridge_cells: set[tuple[int, int, int]] = set()
+    for route in plan.routes:
+        if "water_cut" not in route.tags or not wants_bridge or len(route.points) < 2:
+            continue
+        point = route.points[len(route.points) // 2]
+        for dx in range(-route.width - 1, route.width + 2):
+            bridge_cells.add((point[0] + dx, point[1], z))
+    if bridge_cells:
+        blueprint.paint(BlueprintLayer.ROAD, bridge_cells, "road")
+        blueprint.metadata["bridge_crossings"] = [{"center": list(next(iter(bridge_cells))), "certified_brush": "road"}]
+    if any(word in objective for word in ("boat", "barco", "ship", "barco")):
+        water_routes = [route for route in plan.routes if "water_cut" in route.tags and route.points]
+        anchor = water_routes[0].points[len(water_routes[0].points) // 2] if water_routes else (plan.policies.get("city_center", [1000, 1000, z])[0], plan.policies.get("city_center", [1000, 1000, z])[1])
+        sea = set(blueprint.mask(BlueprintLayer.SEA_FOUNDATION).cells)
+        terrain = set(blueprint.mask(BlueprintLayer.TERRAIN).cells)
+        candidates = [position for position in sea if position[2] == z and position not in terrain]
+        def water_clearance(position: tuple[int, int, int]) -> int:
+            return min(
+                (abs(position[0] - other[0]) + abs(position[1] - other[1]) for other in terrain if other[2] == z),
+                default=999,
+            )
+        boat_position = min(
+            candidates,
+            key=lambda position: (
+                -water_clearance(position),
+                abs(position[0] - anchor[0]) + abs(position[1] - anchor[1]),
+            ),
+            default=(int(anchor[0]), int(anchor[1]), z),
+        )
+        blueprint.paint(BlueprintLayer.DECORATION, [boat_position], "boat_template")
+        blueprint.metadata["nautical_request"] = {
+            "requested": True,
+            "resolution": "official client boat/ship brush",
+            "brush": "boat template",
+            "position": list(boat_position),
+        }
 
 
 def _paint_compact_temple(
@@ -900,10 +1023,10 @@ def _paint_nature_and_decorations(blueprint: SemanticColorBlueprint, plan: Mappe
                 "sand": ("krailos_rocks", "krailos_plant", "dry_rock_detail"),
                 "mountain": ("dry_rock_detail", "dark_fungi"),
                 "krailos_dirt": ("krailos_rocks", "krailos_plant"),
-                "krailos_grass": ("krailos_plant", "krailos_rocks", "forest_shrub"),
-                "krailos_orange": ("krailos_rocks", "krailos_plant"),
-                "krailos_yellow": ("krailos_rocks", "krailos_plant", "krailos_mountains"),
-                "krailos_purple": ("krailos_rocks", "krailos_plant", "krailos_tanned_skin"),
+                "krailos_grass": ("krailos_cactus", "krailos_juniper", "krailos_palm", "krailos_dry_grass", "krailos_flower", "krailos_flower_dark"),
+                "krailos_orange": ("krailos_cactus", "krailos_flower", "krailos_flower_dark"),
+                "krailos_yellow": ("krailos_juniper", "krailos_palm", "krailos_dry_grass"),
+                "krailos_purple": ("krailos_cactus", "krailos_juniper", "krailos_flower"),
                 "rock_soil": ("krailos_rocks", "dry_rock_detail"),
             }.get(token, ("nature",))
             cursor = family_cursor.get(token)
@@ -1033,7 +1156,8 @@ def _paint_dark_chambers(
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
         )
     }
-    blueprint.paint(BlueprintLayer.WALL, boundary, "roshamuul_wall")
+    wall_token = "roshamuul_wall" if "roshamuul" in blueprint.metadata.get("objective", "").casefold() else "ruin_wall"
+    blueprint.paint(BlueprintLayer.WALL, boundary, wall_token)
     dangerous = {
         position
         for position in floor - boundary - routes
@@ -1067,9 +1191,54 @@ def _paint_multilevel_geometry(blueprint: SemanticColorBlueprint, plan: MapperPl
         links.extend(_paint_city_tower(blueprint, city, z))
     if boss is not None:
         links.extend(_paint_mountain_terraces(blueprint, boss, z))
+    for mountain in (region for region in plan.regions if "mountain" in region.tags and region is not boss):
+        links.extend(_paint_mountain_complex(blueprint, mountain, z))
     blueprint.metadata["vertical_links"] = links
     blueprint.metadata["vertical_link_count"] = len(links)
     blueprint.metadata["designed_floors"] = sorted({position[2] for position in blueprint.positions if 0 <= position[2] <= 7})
+
+
+def _paint_mountain_complex(
+    blueprint: SemanticColorBlueprint,
+    mountain: MapperPlannedRegion,
+    z: int,
+) -> list[dict[str, Any]]:
+    """Build CipSoft-style mountain complements: terraces, cave, walls and access."""
+    cx, cy = mountain.anchor
+    rx, ry = max(5, mountain.radius[0]), max(5, mountain.radius[1])
+    links: list[dict[str, Any]] = []
+    previous = (cx, cy + ry // 2, z)
+    for index, floor in enumerate((max(0, z - 1), max(0, z - 2), max(0, z - 3))):
+        level_rx, level_ry = max(3, rx - index * 4), max(3, ry - index * 3)
+        terrain = {
+            (x, y, floor)
+            for x in range(cx - level_rx, cx + level_rx + 1)
+            for y in range(cy - level_ry, cy + level_ry + 1)
+            if ((x - cx) / level_rx) ** 2 + ((y - cy) / level_ry) ** 2 <= 1.0
+        }
+        edge = {
+            position for position in terrain
+            if any((position[0] + dx, position[1] + dy, floor) not in terrain
+                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        }
+        blueprint.paint(BlueprintLayer.TERRAIN, terrain, "mountain")
+        blueprint.paint(BlueprintLayer.TERRAIN_BORDER, edge, "terrain_border")
+        cave = {(x, y, floor) for x, y, _ in terrain if abs(x - cx) <= max(2, level_rx // 3) and y <= cy}
+        cave_edge = {position for position in cave if any(
+            (position[0] + dx, position[1] + dy, floor) not in cave
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+        )}
+        blueprint.paint(BlueprintLayer.STRUCTURE_GROUND, cave, "dark_floor")
+        # Use a continuous official wall family; Roshamuul is reserved for explicit requests.
+        blueprint.paint(BlueprintLayer.WALL, cave_edge, "ruin_wall")
+        destination = (cx, cy + max(1, level_ry - 2), floor)
+        blueprint.paint(BlueprintLayer.STAIRS_RAMP, [previous], "gray_stone_stairs" if index % 2 == 0 else "ramp")
+        links.append({"kind": "mountain_connector", "from": previous, "to": destination, "floor": floor})
+        previous = destination
+    blueprint.metadata.setdefault("mountain_complements", []).append({
+        "name": mountain.name, "layers": ["terraces", "borders", "cave", "wall", "stairs"],
+    })
+    return links
 
 
 def _paint_city_roofs(

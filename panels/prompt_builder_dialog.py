@@ -63,6 +63,25 @@ class MapPrompterDialog(QDialog):
             options.addWidget(check)
         root.addLayout(options)
 
+        root.addWidget(QLabel("Herramientas del equipo procedural:"))
+        tools = QHBoxLayout()
+        self._tools: dict[str, QCheckBox] = {}
+        for key, label in (
+            ("reference_scan", "Estudiar referencia"),
+            ("asset_catalog", "Catálogo + satellites"),
+            ("minimap_first", "Trazar minimapa"),
+            ("biome_profile", "Perfil CipSoft"),
+            ("border_solver", "Grounds + borders"),
+            ("playability_qa", "QA jugabilidad"),
+            ("viewport_review", "Revisar viewport"),
+            ("vision_model", "IA visual opcional"),
+        ):
+            check = QCheckBox(label)
+            check.setChecked(True)
+            self._tools[key] = check
+            tools.addWidget(check)
+        root.addLayout(tools)
+
         root.addWidget(QLabel("Prompt generado:"))
         self._output = QTextEdit()
         self._output.setReadOnly(True)
@@ -90,18 +109,25 @@ class MapPrompterDialog(QDialog):
         values = {key: field.text().strip() for key, field in self._fields.items()}
         features = [label for key, label in (("houses", "casas"), ("temple", "templo"), ("quest", "quest"), ("shops", "tiendas"), ("depots", "depots")) if self._checks[key].isChecked()]
         reference = values["reference"] or "solicitar al usuario una ruta de mapa de referencia"
+        active_tools = [key for key, checkbox in self._tools.items() if checkbox.isChecked()]
         return (
             "Diseña un mapa nuevo, único y jugable mediante el pipeline procedural certificado. "
             f"Tipo: {values['map_type'] or 'no especificado'}. Referencia: {reference}. "
             f"Bioma: {values['biome'] or 'no especificado'}. Nivel: {self._level.value()}. "
             f"Town: {values['town'] or 'sin nombre'}. Elementos solicitados: {', '.join(features) or 'ninguno'}. "
             f"Detalles: {values['extra'] or 'ninguno'}. "
+            f"Herramientas activas del equipo: {', '.join(active_tools)}. "
+            "El Procedural coordina estas herramientas y el modelo local/IA solo propone decisiones semánticas. "
             "Primero estudia la referencia y la base de datos; extrae nombres, IDs oficiales, "
             "plantillas y satellites desde appearances.dat, catalog-content.json, map-*.dat, "
             "staticmapdata-*.dat y staticdata-*.dat. Trabaja floors 0 a 15, aplica grounds, "
             "borders, montañas, naturaleza y complementos en orden, valida que no haya objetos "
             "en agua, bordes o interior de montañas, valida rutas y conexiones verticales, "
-            "no inventes IDs y materializa solo mediante Core certificado."
+            "no inventes IDs y materializa solo mediante Core certificado. "
+            "Orden obligatorio: trazar primero una silueta de minimapa con colores oficiales RME; "
+            "después rellenarla con grounds, borders y assets resueltos por catálogo/satellites; "
+            "finalmente revisar conectividad, floors, colisiones, objetos en agua y viewport. "
+            "Si faltan detalles visuales, informa incertidumbre y crea una variante original coherente."
         )
 
     def _generate_prompt(self) -> None:
@@ -112,6 +138,8 @@ class MapPrompterDialog(QDialog):
             field.clear()
         for check in self._checks.values():
             check.setChecked(False)
+        for check in self._tools.values():
+            check.setChecked(True)
         self._level.setValue(50)
         self._output.clear()
 

@@ -49,8 +49,6 @@ class ReferenceMapCorpusAnalyzer:
 
     def analyze_path(self, path: str | Path) -> dict[str, Any]:
         candidate = Path(path).resolve()
-        if not candidate.is_relative_to(self.corpus_root):
-            raise ValueError("Reference map must be inside projects/Mapas Referencia")
         if candidate.suffix.casefold() != ".otbm" or not candidate.is_file():
             raise ValueError(f"Reference OTBM does not exist: {candidate}")
         return self._analyze_map(candidate)
@@ -149,11 +147,15 @@ class ReferenceMapCorpusAnalyzer:
             {"kind": kind, "name": brush_name, "count": count}
             for (kind, brush_name), count in brush_counts.most_common()
         ]
+        try:
+            source_name = str(path.relative_to(self.root))
+        except ValueError:
+            source_name = str(path)
         profile = {
             "status": "PASS",
             "name": path.stem,
             "archetype": path.stem.lower(),
-            "source": str(path.relative_to(self.root)),
+            "source": source_name,
             "source_sha256": self._sha256(path),
             "bytes": path.stat().st_size,
             "town": town,

@@ -82,6 +82,17 @@ class SemanticColorPalette:
         for token in self.tokens.values():
             collection = collections.get(token.brush_type, {})
             match = _find_brush(collection, token.brush_name, token.material_keywords)
+            if match is None and token.brush_type == "doodad":
+                # Some official client packs omit these appearance-linked names.
+                # Resolve to a verified Krailos doodad family, never to a guessed ID.
+                aliases = {
+                    "krailos banner": "krailos pot",
+                    "krailos totem pole": "krailos thing",
+                    "krailos totem pole - skull": "krailos rocks",
+                }
+                alias = aliases.get(token.brush_name.casefold())
+                if alias:
+                    match = _find_brush(collection, alias, (alias,))
             if match is None:
                 bound.register(token)
                 continue
@@ -108,6 +119,16 @@ class SemanticColorPalette:
             else:
                 item_ids = _variant_item_ids(getattr(brush, "variants", {}))
                 composites = ()
+            preferred = {
+                "krailos_cactus": (22291,),
+                "krailos_juniper": (22293,),
+                "krailos_palm": (22296,),
+                "krailos_dry_grass": (9820, 9821),
+                "krailos_flower": (22643, 22648),
+                "krailos_flower_dark": (22648,),
+            }.get(token.token_id)
+            if preferred:
+                item_ids = tuple(item_id for item_id in preferred if item_id in item_ids)
             bound.register(
                 replace(
                     token,
@@ -245,8 +266,15 @@ class SemanticColorPalette:
                 SemanticColorToken("krailos_plant", BlueprintLayer.NATURE, 119, "nature", "jungle fern", "doodad", material_keywords=("jungle fern", "fern"), requires_ground=True),
                 SemanticColorToken("krailos_rocks", BlueprintLayer.NATURE, 120, "nature", "krailos rocks", "doodad", material_keywords=("krailos rocks",), requires_ground=True),
                 SemanticColorToken("krailos_mountains", BlueprintLayer.NATURE, 118, "nature", "krailos mountains", "doodad", material_keywords=("krailos mountains",), requires_ground=True),
+                SemanticColorToken("krailos_cactus", BlueprintLayer.NATURE, 118, "nature", "cactus trees", "doodad", material_keywords=("cactus trees",), requires_ground=True),
+                SemanticColorToken("krailos_juniper", BlueprintLayer.NATURE, 118, "nature", "juniper trees", "doodad", material_keywords=("juniper trees",), requires_ground=True),
+                SemanticColorToken("krailos_palm", BlueprintLayer.NATURE, 118, "nature", "tuft palm trees", "doodad", material_keywords=("tuft palm trees",), requires_ground=True),
+                SemanticColorToken("krailos_dry_grass", BlueprintLayer.NATURE, 118, "nature", "dry grass tufts", "doodad", material_keywords=("dry grass tufts",), requires_ground=True),
+                SemanticColorToken("krailos_flower", BlueprintLayer.NATURE, 118, "nature", "flowers (white)", "doodad", material_keywords=("flowers (white)",), requires_ground=True),
+                SemanticColorToken("krailos_flower_dark", BlueprintLayer.NATURE, 118, "nature", "flowers (evil)", "doodad", material_keywords=("flowers (evil)",), requires_ground=True),
                 SemanticColorToken("dark_fungi", BlueprintLayer.NATURE, 128, "nature", "dark mushrooms", "doodad", material_keywords=("dark mushrooms", "void mushrooms"), requires_ground=True),
                 SemanticColorToken("decoration", BlueprintLayer.DECORATION, role["DECORATION"], "decoration", brush_type="doodad", material_keywords=("debris", "detail", "decoration"), requires_ground=True),
+                SemanticColorToken("boat_template", BlueprintLayer.DECORATION, role["DECORATION"], "decoration", "boat template", "doodad", material_keywords=("boat template", "boat", "ship")),
                 SemanticColorToken("krailos_banner", BlueprintLayer.DECORATION, 121, "decoration", "krailos banner", "doodad", material_keywords=("krailos banner",), requires_ground=True),
                 SemanticColorToken("krailos_totem", BlueprintLayer.DECORATION, 122, "decoration", "krailos totem pole", "doodad", material_keywords=("krailos totem pole",), requires_ground=True),
                 SemanticColorToken("krailos_pot", BlueprintLayer.DECORATION, 123, "decoration", "krailos pot", "doodad", material_keywords=("krailos pot",), requires_ground=True),

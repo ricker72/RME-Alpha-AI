@@ -717,6 +717,10 @@ class RmeMcpServer:
              "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
             {"name": "rme_planner_query", "description": "Query certified Planner knowledge; returns no mutation.",
              "inputSchema": {"type": "object", "properties": {"query": {"type": "string", "minLength": 1}}, "required": ["query"]}},
+            {"name": "rme_scan_reference_map", "description": "Scan an OTBM reference and publish abstract floor/material knowledge.",
+             "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+            {"name": "rme_search_reference_knowledge", "description": "Read shared reference-map knowledge returned from local storage or Neon.",
+             "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 32}}, "required": ["query"]}},
             {"name": "rme_create_proposal", "description": "Create a semantic map proposal. Planner may require coordinates, town or other constraints.",
              "inputSchema": {"type": "object", "properties": {"request": {"type": "string", "minLength": 1}}, "required": ["request"]}},
             {"name": "rme_get_status", "description": "Read live RME Alpha AI, Core, world and audit status.", "inputSchema": {"type": "object"}},
@@ -774,6 +778,25 @@ class RmeMcpServer:
             result = self.services.knowledge.query(query)
             self._event("planner_query", query=query[:200], result=self._result(result))
             return self._result(result)
+        if name == "rme_scan_reference_map":
+            path = Path(str(args.get("path", ""))).expanduser().resolve()
+            if path.suffix.lower() != ".otbm" or not path.is_file():
+                raise ValueError("path must be an existing .otbm file")
+            from core.world_generator.reference_learning_tool import ReferenceLearningTool
+            report = ReferenceLearningTool(Path(__file__).resolve().parent).scan(path)
+            payload = {"map": report.get("map"), "sha256": report.get("profile", {}).get("source_sha256"), "floors": report.get("visual_package", {}).get("floors", [])}
+            self._event("reference_scan", path=str(path), payload=payload)
+            return {"ok": True, "message": "Reference knowledge published", "payload": payload}
+        if name == "rme_search_reference_knowledge":
+            from core.world_generator.neon_reference_store import NeonReferenceStore
+            from core.world_generator.reference_learning_tool import ReferenceLearningTool
+            query = str(args.get("query", "")).strip()
+            if not query:
+                raise ValueError("query is required")
+            store = NeonReferenceStore()
+            rows = store.search(query, int(args.get("limit", 8))) if store.enabled else ReferenceLearningTool(Path(__file__).resolve().parent).search(query, int(args.get("limit", 8)))
+            self._event("reference_search", query=query[:200], result_count=len(rows))
+            return {"ok": True, "message": "Reference knowledge read", "payload": {"rows": rows, "source": "neon" if store.enabled else "local"}}
         if name == "rme_create_proposal":
             request = str(args.get("request", "")).strip()
             if not request:

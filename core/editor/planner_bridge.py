@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sqlite3
+import struct
 import logging
+import re
 import time
 from collections import OrderedDict
 from pathlib import Path
@@ -167,6 +170,20 @@ class WorkspacePlannerBridge:
             "town_names": [row.get("town", "") for row in world_town_scans[:12]],
             "visual_tags": sorted(memory.get("learned_priors", {}).get("profiles_by_tag", {}))[:20],
         }
+        from core.knowledge.tibia_external_knowledge import TibiaExternalKnowledge
+        external = TibiaExternalKnowledge(self.root)
+        if external.wiki_url:
+            ai_context["tibia_external_knowledge"] = external.query(objective)
+        visual_match = re.search(r"VISUAL_REFERENCE_IMAGE=(.+?)(?:\n|$)", objective)
+        if visual_match:
+            visual_path = Path(visual_match.group(1).strip()).expanduser()
+            if visual_path.is_file():
+                ai_context["reference_image_path"] = str(visual_path)
+                ai_context["visual_reference_policy"] = {
+                    "mode": "analyze_then_reconstruct",
+                    "allow_pixel_copy": False,
+                    "low_detail_behavior": "report uncertainty and create an original variant",
+                }
         material_brief: dict[str, Any] = {}
         reference_brief: dict[str, Any] = {}
         technical_grammar: dict[str, Any] = {}
@@ -191,6 +208,30 @@ class WorkspacePlannerBridge:
         except (OSError, RuntimeError, ValueError, sqlite3.Error) as exc:
             self.last_error = f"Reference brief: {type(exc).__name__}: {exc}"
         logger.info("PLANNER_STAGE_END stage=reference_brief elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
+        # Fallback for portable builds whose server database has not been rebuilt.
+        # The reference OTBM is analysed abstractly; source coordinates never enter the plan.
+        if reference_brief.get("status") != "PASS":
+            from core.world_generator.reference_map_corpus import ReferenceMapCorpusAnalyzer
+
+            reference_match = re.search(r"(?:Referencia|Reference)\s*:\s*[\"']?([^\"'\n]+\.otbm)", objective, re.IGNORECASE)
+            candidates = [Path(reference_match.group(1).strip())] if reference_match else []
+            if "krailos" in objective.casefold():
+                candidates.append(self.root / "projects" / "Mapas Referencia" / "Krailos" / "Krailos.otbm")
+            analyzer = ReferenceMapCorpusAnalyzer(self.root)
+            for candidate in candidates:
+                try:
+                    if candidate.is_file() and candidate.resolve().is_relative_to(analyzer.corpus_root):
+                        profile = analyzer.analyze_path(candidate)
+                        reference_brief = {
+                            "status": profile.get("status", "BLOCKED"),
+                            "source": "direct_reference_fallback",
+                            "brief_hash": profile.get("source_sha256", ""),
+                            "reference_maps": [profile],
+                            "world_towns": [],
+                        }
+                        break
+                except (OSError, ValueError, struct.error):
+                    continue
         try:
             stage_started = time.monotonic()
             technical_grammar = self.database.rme_technical_grammar(objective)
@@ -199,6 +240,30 @@ class WorkspacePlannerBridge:
         logger.info("PLANNER_STAGE_END stage=technical_grammar elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
         ai_context["certified_material_brief"] = material_brief
         ai_context["certified_reference_brief"] = reference_brief
+        visual_knowledge = []
+        for reference in reference_brief.get("reference_maps", [])[:8]:
+            source = Path(str(reference.get("source", "")))
+            candidates = [self.root / "exports" / "reference_learning" / f"{source.stem}.visual.json"]
+            candidates += list((self.root / "exports" / "reference_learning").glob(f"{source.stem}*.visual.json"))
+            for package_path in candidates:
+                if package_path.is_file():
+                    try:
+                        visual_knowledge.append(json.loads(package_path.read_text(encoding="utf-8")))
+                    except (OSError, json.JSONDecodeError):
+                        pass
+                    break
+        ai_context["reference_visual_knowledge"] = {
+            "format": "rme-reference-visual-v1",
+            "packages": visual_knowledge,
+            "instruction": "Use every available floor, official minimap colors, roles, connectors, and transitions; never replay coordinates.",
+        }
+        try:
+            from core.world_generator.neon_reference_store import NeonReferenceStore
+            neon = NeonReferenceStore()
+            if neon.enabled:
+                ai_context["shared_reference_knowledge"] = neon.search(objective, limit=6)
+        except (OSError, RuntimeError, ValueError):
+            ai_context["shared_reference_knowledge"] = []
         ai_context["certified_rme_grammar"] = technical_grammar
         ai_context["validated_experience_rules"] = experience_guidance
         try:
@@ -227,6 +292,7 @@ class WorkspacePlannerBridge:
                     "variation_policy": "resample proportions and topology; never replay source coordinates",
                     "similarity_guard_required": True,
                 },
+                "reference_visual_knowledge": ai_context["reference_visual_knowledge"],
                 "quest_script_knowledge": {
                     "patterns": quest_script_patterns,
                     "source": "sqlite",
@@ -254,6 +320,10 @@ class WorkspacePlannerBridge:
                     "world_towns": [row.get("town", "") for row in reference_brief.get("world_towns", ())],
                     "source_geometry_included": False,
                 },
+                "reference_profile": (
+                    reference_brief.get("reference_maps", [{}])[0]
+                    if reference_brief.get("reference_maps") else {}
+                ),
             },
             experience_guidance=experience_guidance,
             semantic_ai_guidance=ai_proposal.get("guidance", {}),
@@ -303,6 +373,16 @@ class WorkspacePlannerBridge:
                     "source_geometry_included": False,
                 },
                 "proposal_id": ai_proposal.get("proposal_id", ""),
+            },
+            "reproducibility": {
+                "objective_sha256": hashlib.sha256(objective.encode("utf-8", errors="replace")).hexdigest(),
+                "objective_seed": plan.policies.get("objective_seed"),
+                "layout_variant": plan.policies.get("layout_variant"),
+                "provider": ai_proposal.get("provider", ""),
+                "model": ai_proposal.get("model", ""),
+                "status": ai_proposal.get("status", ""),
+                "fallback": ai_proposal.get("status") == "DETERMINISTIC_FALLBACK",
+                "reference_brief_hash": reference_brief.get("brief_hash", ""),
             },
             "reference_archetypes": [row["name"] for row in reference_archetypes],
             "reference_scans": [row["map"] for row in reference_scans],

@@ -7,6 +7,7 @@ import os
 import re
 import threading
 import time
+import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
@@ -62,6 +63,14 @@ planner_feedback is a bounded correction from the deterministic Planner. Address
 listed issue in the next response and use its coordinate-free reference facts as measured
 style evidence, never as geometry to reproduce. Keep all preserve_zone_roles and
 preserve_rules while correcting the rejected parts.
+
+Decision order is mandatory: first trace a variable silhouette with official RME minimap
+colors; then assign semantic grounds; resolve official brushes and AutoBorders; place
+walls, nature and objects; finally validate routes, floors, collisions and water safety.
+Never force a fixed island, fixed minimap, or canned biome when the objective differs.
+Biome examples must come from certified CipSoft profiles or analyzed reference maps.
+The Mapper Decision Board is authoritative: preserve its order, mountain layers,
+vertical connectors, nature corridors, bridge safety and viewport review gate.
 
 Schema:
 {
@@ -216,7 +225,7 @@ class ModelProviderOrchestrator:
         selected_mode = str(mode or self._get("ai.default_mode", "auto")).strip().lower()
         if selected_mode in {"triple", "triple_consensus"}:
             return self._propose_consensus(user_payload)
-        if selected_mode in {"paxsenix", "openrouter", "custom", "ollama"}:
+        if selected_mode in {"paxsenix", "openrouter", "custom", "nvidia", "ollama"}:
             selected = [provider for provider in self.providers if provider.name == selected_mode]
             if not selected:
                 return self._finish("DETERMINISTIC_FALLBACK", errors=[{"provider": selected_mode, "code": "NOT_AVAILABLE"}])
@@ -245,7 +254,7 @@ class ModelProviderOrchestrator:
         providers = self.providers
         if selected_mode in {"triple", "triple_consensus"}:
             return self._review_viewport_consensus(user_payload)
-        if selected_mode in {"paxsenix", "openrouter", "custom", "ollama"}:
+        if selected_mode in {"paxsenix", "openrouter", "custom", "nvidia", "ollama"}:
             providers = [provider for provider in providers if provider.name == selected_mode]
         errors: list[dict[str, str]] = []
         for provider in providers:
@@ -423,9 +432,21 @@ class ModelProviderOrchestrator:
         system_prompt: str = _SYSTEM_PROMPT,
         deadline: float | None = None,
     ) -> tuple[str, str]:
+        user_text = json.dumps(user_payload, ensure_ascii=True, separators=(",", ":"))
+        image_path = str(user_payload.get("abstract_context", {}).get("reference_image_path", ""))
+        user_content: Any = user_text
+        if image_path and provider.name == "nvidia":
+            candidate = Path(image_path).expanduser()
+            if candidate.is_file() and candidate.stat().st_size <= 12 * 1024 * 1024:
+                mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}.get(candidate.suffix.lower(), "image/jpeg")
+                encoded = base64.b64encode(candidate.read_bytes()).decode("ascii")
+                user_content = [
+                    {"type": "text", "text": user_text},
+                    {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{encoded}"}},
+                ]
         messages = [
             {"role": "system", "content": system_prompt},
-            {"role": "user", "content": json.dumps(user_payload, ensure_ascii=True, separators=(",", ":"))},
+            {"role": "user", "content": user_content},
         ]
         if provider.kind == "ollama":
             headers: dict[str, str] = {}

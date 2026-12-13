@@ -33,6 +33,8 @@ from core.world_generator.planner_database_client import PlannerDatabaseClient
 from core.world_generator.experience_learning_loop import ExperienceLearningLoop
 from core.world_generator.ecological_distribution_planner import EcologicalDistributionPlanner
 from core.world_generator.repetition_critic import RepetitionCritic
+from core.world_generator.minimap_first_planner import trace_official_minimap
+from core.world_generator.pre_materialization_critic import PreMaterializationCritic
 
 
 def generate_color_first_map(
@@ -115,6 +117,26 @@ def _generate_color_first_map_impl(
     )
     hierarchical_audit = HierarchicalArchitecturalPlanner(base).enrich(plan)
     blueprint = mapper_plan_to_color_blueprint(plan, name="necro-color-first")
+    from core.world_generator.decision_board import validate_blueprint_topology
+    topology_validation = validate_blueprint_topology(blueprint)
+    if topology_validation["status"] != "PASS":
+        raise ValueError("Blueprint topology blocked: " + "; ".join(topology_validation["errors"][:8]))
+    decision_validation = plan.policies.get("decision_board_validation", {})
+    if decision_validation.get("status") != "PASS":
+        raise ValueError("Mapper Decision Board blocked: " + "; ".join(decision_validation.get("errors", ())))
+    minimap_trace = trace_official_minimap(blueprint, palette)
+    (base / "exports").mkdir(parents=True, exist_ok=True)
+    (base / "exports" / "MINIMAP_TRACE.json").write_text(
+        json.dumps(minimap_trace, indent=2), encoding="utf-8"
+    )
+    if minimap_trace["status"] != "PASS":
+        raise ValueError("Official minimap trace is empty")
+    pre_materialization_qa = PreMaterializationCritic().evaluate(blueprint)
+    (base / "exports" / "PRE_MATERIALIZATION_QA.json").write_text(
+        json.dumps(pre_materialization_qa, indent=2), encoding="utf-8"
+    )
+    if pre_materialization_qa["status"] != "PASS":
+        raise ValueError(f"Pre-materialization visual QA failed: {pre_materialization_qa['checks']}")
     contextual_audit = ContextualMaterialResolver().resolve(blueprint, plan)
     ecological_audit = EcologicalDistributionPlanner().apply(
         blueprint,
@@ -211,10 +233,22 @@ def _generate_color_first_map_impl(
         "ecological_distribution": ecological_audit,
         "repetition_critic": repetition_audit,
         "mapping_detail_qa": detail_qa,
+        "pre_materialization_qa": pre_materialization_qa,
         "blueprint": {
             "bounds": blueprint.bounds,
             "positions": len(blueprint.positions),
             "layers": {layer.name: len(mask.cells) for layer, mask in blueprint.layers.items()},
+        },
+        "minimap_first": {
+            "status": minimap_trace["status"],
+            "cell_count": minimap_trace["cell_count"],
+            "distinct_colors": minimap_trace["distinct_colors"],
+            "trace_path": str(base / "exports" / "MINIMAP_TRACE.json"),
+        },
+        "decision_board": {
+            "status": decision_validation.get("status", "MISSING"),
+            "validation": decision_validation,
+            "topology": topology_validation,
         },
         "palette": palette.audit(),
         "wall_visual_footprints": WallBrushVisualFootprintModel.load(base).audit(
