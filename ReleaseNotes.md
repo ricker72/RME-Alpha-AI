@@ -1,5 +1,19 @@
 # Release Notes — RME Alpha AI
 
+**Version:** 1.0.8 Alpha (`v1.0.8-alpha`)
+**Date:** 2026-12-13
+
+## Rev. 17 — v1.0.8-alpha (Release)
+
+- Background reference learning starts automatically when an OTBM opens.
+- Floor-aware visual packages preserve official minimap colors and grids.
+- Reference knowledge now covers floors 0–15 and outside-town regions.
+- MCP exposes reference scanning and shared knowledge search tools.
+- Local fallback keeps learning available without Neon credentials.
+- Neon exchange stores shared visual manifests and floor profiles.
+- AI Studio and Procedural receive the same validated reference context.
+- Packaging excludes API tokens, user paths, caches and temporary files.
+
 **Version:** 1.0.7 Alpha (`v1.0.7-alpha`)
 **Date:** 2026-12-13
 
