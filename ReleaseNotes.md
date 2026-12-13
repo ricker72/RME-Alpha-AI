@@ -1,5 +1,20 @@
 # Release Notes — RME Alpha AI
 
+**Version:** 1.0.7 Alpha (`v1.0.7-alpha`)
+**Date:** 2026-12-13
+
+## Rev. 16 — v1.0.7-alpha (Release)
+
+- Portable GitHub build: the PyInstaller specification now resolves the certified Core from the repository or `RME_AGENT_CORE_PATH`, without personal Windows paths.
+- Reference-map learning: 65 reference maps are indexed into the certified Planner knowledge pipeline with floors, materials, brushes, borders, minimap colors, transitions and archetypes.
+- OTBM ingestion fix: corrected traversal finalization and added gzip-compatible `.otbm` reading.
+- Knowledge database fix: duplicate reference names and archetype names are disambiguated without losing source provenance; SQLite integrity passes.
+- NVIDIA provider fix: model capabilities refresh after saving an API key and NVIDIA is accepted by the certified provider pipeline.
+- Window and viewport stability: maximized startup and responsive dock layout remain portable across screen sizes.
+- Security and packaging: user paths, build outputs, caches, logs and API secrets are excluded from GitHub sources.
+- AI Studio can plan original maps from certified references, resolve official materials through RME brushes, validate borders and walkability, and materialize only through the certified Core.
+- Procedural workflows support biomes, islands, towns, temples, houses, nature, mountains, beaches, quests, shops and depots across floors 0–15.
+
 **Version:** 1.0.6 Alpha (`v1.0.6-alpha`)
 **Date:** 2026-12-06 (rev. 15 — Release build for GitHub)
 
