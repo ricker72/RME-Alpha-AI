@@ -136,7 +136,11 @@ def _generate_color_first_map_impl(
         json.dumps(pre_materialization_qa, indent=2), encoding="utf-8"
     )
     if pre_materialization_qa["status"] != "PASS":
-        raise ValueError(f"Pre-materialization visual QA failed: {pre_materialization_qa['checks']}")
+        raise ValueError(
+            "Pre-materialization visual QA failed: "
+            f"checks={pre_materialization_qa['checks']}; "
+            f"metrics={pre_materialization_qa['metrics']}"
+        )
     contextual_audit = ContextualMaterialResolver().resolve(blueprint, plan)
     ecological_audit = EcologicalDistributionPlanner().apply(
         blueprint,

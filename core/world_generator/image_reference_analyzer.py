@@ -43,10 +43,24 @@ def analyze_reference_image(path: str | Path, *, columns: int = 32, rows: int = 
 
 def build_reconstruction_prompt(analysis: dict[str, Any]) -> str:
     grid = analysis["grid"]
+    roles = analysis.get("role_histogram", {})
+    observed = ", ".join(
+        f"{name}={int(count)} celdas"
+        for name, count in sorted(roles.items())
+        if int(count) > 0
+    ) or "sin clasificación cromática fiable"
     return (
         f"VISUAL_REFERENCE_IMAGE={analysis['source']}\n"
+        f"IMAGE_GRID_ROLES={observed}\n"
         "Reconstruye un mapa único desde esta referencia visual analizada. "
         f"Usa una cuadrícula de {grid['columns']}x{grid['rows']} en floor {grid['floor']}. "
+        "HERRAMIENTAS OBLIGATORIAS: reference_scan, asset_catalog, minimap_first, "
+        "biome_profile, border_solver, playability_qa, viewport_review y vision_model "
+        "cuando el proveedor elegido admita imágenes. Declara cuáles se activaron y su resultado. "
+        "Antes del diseño, entrega un inventario por categoría: grounds, waters, borders, "
+        "nature, walls, structures, decorations y vertical_connectors. Para cada material "
+        "incluye nombre oficial, ID de cliente validado, brush/plantilla, satellite disponible "
+        "y fuente; si falta evidencia, marca 'no encontrado' y no inventes IDs. "
         "Conserva proporciones, costas, caminos, edificios, paredes, agua y naturaleza. "
         "Resuelve cada rol mediante appearances.dat, catalog-content.json y satellites oficiales; "
         "no inventes IDs ni copies coordenadas. Detecta perspectiva, valida floors 0-15, "

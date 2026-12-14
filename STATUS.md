@@ -1,5 +1,10 @@
 # Status
 
+- Map observation phases 0–7 implemented: capture, coverage, minimap, stacks, entities, replay, MCP and optional Neon aggregates.
+- Observation imports and reprocessing run off the UI thread; AI context receives coordinate-free aggregates.
+- Neon Data API REST sync is wired on map open and successful saves; shared summaries return to Planner cache.
+- Neon Data API migration and RLS are applied; integration smoke synced and retrieved one map summary.
+
 - Fixed large AI refresh path in `mainwindow.py`.
 - Large applies refresh visible chunks only.
 - Large applies skip camera fitting and minimap rebuild.

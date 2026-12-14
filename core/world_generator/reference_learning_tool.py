@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +14,7 @@ from core.world_generator.reference_map_corpus import ReferenceMapCorpusAnalyzer
 from core.world_generator.reference_map_scanner import ReferenceMapScanner
 from core.world_generator.neon_reference_store import NeonReferenceStore
 from core.world_generator.reference_visual_package import ReferenceVisualPackageBuilder
+from core.world_generator.map_observation_store import MapObservationStore
 
 
 class ReferenceLearningTool:
@@ -36,14 +39,43 @@ class ReferenceLearningTool:
         }
         stem = source.stem.replace(" ", "_")
         report["visual_package"] = ReferenceVisualPackageBuilder(self.root).build(source, self.output_dir)
+        observation_store = MapObservationStore(self.root)
+        observation = observation_store.ingest(source)
+        report["observations"] = observation
         (self.output_dir / f"{stem}.json").write_text(
             json.dumps(report, indent=2, sort_keys=True), encoding="utf-8"
         )
         self._store(report)
         self._write_catalog()
-        if NeonReferenceStore().enabled:
-            NeonReferenceStore().upsert_report(report)
+        neon = NeonReferenceStore()
+        sync_enabled = os.environ.get("RME_NEON_SHARE_MAP_OBSERVATIONS", "1").strip().casefold() not in {"0", "false", "no", "off"}
+        if neon.postgres_enabled:
+            try:
+                neon.upsert_report(_privacy_safe_shared_report(report, source.name))
+            except Exception as exc:
+                report["neon_sync"] = {"status": "FAILED", "error_type": type(exc).__name__}
+        if neon.enabled and sync_enabled:
+            try:
+                neon.upsert_observation_summary(observation_store.shared_summary(observation["source_sha256"]))
+                received = neon.search("", limit=32)
+                cached = observation_store.cache_shared_summaries(received)
+                report["neon_sync"] = {
+                    "status": "SYNCED", "transport": "postgres" if neon.postgres_enabled else "data_api",
+                    "received_summaries": cached,
+                }
+            except Exception as exc:
+                # Keep local map opening/scanning available during offline or unconfigured Neon.
+                report["neon_sync"] = {"status": "PENDING", "error_type": type(exc).__name__}
         return report
+
+    def observe(self, path: str | Path) -> dict[str, Any]:
+        return MapObservationStore(self.root).ingest(path)
+
+    def observation_coverage(self, source_sha256: str) -> dict[str, Any]:
+        return MapObservationStore(self.root).coverage(source_sha256)
+
+    def reprocess_observations(self, path: str | Path) -> dict[str, Any]:
+        return MapObservationStore(self.root).reprocess(path)
 
     def scan_many(self, paths: list[str | Path]) -> dict[str, Any]:
         reports = []
@@ -71,7 +103,12 @@ class ReferenceLearningTool:
             if needle and needle not in str(name).casefold() and needle not in str(source).casefold():
                 continue
             report = json.loads(payload)
-            result.append({"name": name, "source": source, "sha256": sha256, "profile": report.get("profile", {}), "visual_package": report.get("visual_package", {})})
+            observations = {}
+            try:
+                observations = MapObservationStore(self.root).shared_summary(sha256)
+            except (OSError, sqlite3.Error, ValueError):
+                pass
+            result.append({"name": name, "source": source, "sha256": sha256, "profile": report.get("profile", {}), "visual_package": report.get("visual_package", {}), "observation_summary": observations})
             if len(result) >= max(1, min(32, int(limit))):
                 break
         return result
@@ -136,3 +173,27 @@ class ReferenceLearningTool:
             rows = db.execute("SELECT name,source,sha256 FROM reference_maps ORDER BY name").fetchall()
         catalog = {"format": "rme-reference-learning-v1", "maps": [{"name": n, "source": s, "sha256": h} for n, s, h in rows]}
         (self.output_dir / "REFERENCE_LEARNING_CATALOG.json").write_text(json.dumps(catalog, indent=2), encoding="utf-8")
+
+
+def _privacy_safe_shared_report(report: dict[str, Any], source_label: str) -> dict[str, Any]:
+    """Remove local paths and tile-level observations before Neon synchronization."""
+    shared = deepcopy(report)
+    shared.pop("observations", None)
+
+    def scrub(value: Any, key: str = "") -> Any:
+        if isinstance(value, dict):
+            result = {}
+            for child_key, child in value.items():
+                normalized = str(child_key).casefold()
+                if normalized.endswith("path") or normalized in {"source_path_local", "local_path"}:
+                    continue
+                if normalized == "source":
+                    result[child_key] = source_label
+                else:
+                    result[child_key] = scrub(child, normalized)
+            return result
+        if isinstance(value, list):
+            return [scrub(item, key) for item in value]
+        return value
+
+    return scrub(shared)

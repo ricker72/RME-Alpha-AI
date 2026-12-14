@@ -1043,6 +1043,28 @@ def _paint_nature_and_decorations(blueprint: SemanticColorBlueprint, plan: Mappe
                 token_id = "decoration"
             blueprint.paint(BlueprintLayer.DECORATION, [position], token_id)
 
+    nature_cells = blueprint.mask(BlueprintLayer.NATURE).cells
+    if terrain and not nature_cells:
+        candidates = [
+            (position, token)
+            for position, token in terrain.items()
+            if position[2] == z and position not in roads and position not in structures
+            and token in supported_nature
+        ]
+        candidates.sort(key=lambda item: _stable_geometry_hash(
+            item[0][0], item[0][1], plan.objective + "nature-required-fallback"
+        ))
+        fallback_families = {
+            "grass": "nature", "swamp": "swamp_plant", "sand": "krailos_plant",
+            "mountain": "dry_rock_detail", "krailos_dirt": "krailos_rocks",
+            "krailos_grass": "krailos_dry_grass", "krailos_orange": "krailos_flower",
+            "krailos_yellow": "krailos_juniper", "krailos_purple": "krailos_cactus",
+            "rock_soil": "dry_rock_detail",
+        }
+        for position, ground in candidates[:3]:
+            blueprint.paint(BlueprintLayer.NATURE, [position], fallback_families[ground])
+        blueprint.metadata["nature_fallback_cells"] = min(3, len(candidates))
+
 
 def _paint_hunt_geometry(blueprint: SemanticColorBlueprint, plan: MapperPlan, z: int) -> None:
     terrain = set(blueprint.mask(BlueprintLayer.TERRAIN).cells)

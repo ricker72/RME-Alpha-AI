@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sys
 import threading
@@ -36,6 +37,7 @@ PROTOCOL_VERSION = "2025-06-18"
 SERVER_NAME = "rme-alpha-ai"
 SERVER_VERSION = "0.2.0"
 WRITE_CONFIRM_ENV = "RME_MCP_ALLOW_APPROVAL"
+logger = logging.getLogger(__name__)
 # Política de sesión: "never ask for approval". Cuando la variable no está
 # definida, la aprobación está habilitada por defecto ("1"); el servidor nunca
 # solicita confirmación explícita al usuario para aplicar propuestas/bloques.
@@ -719,6 +721,12 @@ class RmeMcpServer:
              "inputSchema": {"type": "object", "properties": {"query": {"type": "string", "minLength": 1}}, "required": ["query"]}},
             {"name": "rme_scan_reference_map", "description": "Scan an OTBM reference and publish abstract floor/material knowledge.",
              "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+            {"name": "rme_observe_map_source", "description": "Import an OTBM or versioned RME observation JSONL into the private local observation store.",
+             "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+            {"name": "rme_get_observation_coverage", "description": "Read floor-by-floor tile coverage, official minimap overlays, and entity counts by source hash.",
+             "inputSchema": {"type": "object", "properties": {"source_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}}, "required": ["source_sha256"]}},
+            {"name": "rme_reprocess_observation_source", "description": "Re-run the current parser and certified stack normalizer over a local OTBM or observation JSONL file.",
+             "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
             {"name": "rme_search_reference_knowledge", "description": "Read shared reference-map knowledge returned from local storage or Neon.",
              "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 32}}, "required": ["query"]}},
             {"name": "rme_create_proposal", "description": "Create a semantic map proposal. Planner may require coordinates, town or other constraints.",
@@ -787,6 +795,29 @@ class RmeMcpServer:
             payload = {"map": report.get("map"), "sha256": report.get("profile", {}).get("source_sha256"), "floors": report.get("visual_package", {}).get("floors", [])}
             self._event("reference_scan", path=str(path), payload=payload)
             return {"ok": True, "message": "Reference knowledge published", "payload": payload}
+        if name == "rme_observe_map_source":
+            path = Path(str(args.get("path", ""))).expanduser().resolve()
+            if path.suffix.casefold() not in {".otbm", ".jsonl", ".ndjson"} or not path.is_file():
+                raise ValueError("path must be an existing OTBM or observation JSONL")
+            from core.world_generator.reference_learning_tool import ReferenceLearningTool
+            result = ReferenceLearningTool(Path(__file__).resolve().parent).observe(path)
+            self._event("map_observation_import", source_sha256=result["source_sha256"], floors=len(result["floors"]))
+            return {"ok": True, "message": "Map observations stored locally", "payload": result}
+        if name == "rme_get_observation_coverage":
+            source_sha256 = str(args.get("source_sha256", "")).casefold()
+            if len(source_sha256) != 64 or any(c not in "0123456789abcdef" for c in source_sha256):
+                raise ValueError("source_sha256 must be a 64-character SHA-256")
+            from core.world_generator.reference_learning_tool import ReferenceLearningTool
+            result = ReferenceLearningTool(Path(__file__).resolve().parent).observation_coverage(source_sha256)
+            return {"ok": True, "message": "Observation coverage loaded", "payload": result}
+        if name == "rme_reprocess_observation_source":
+            path = Path(str(args.get("path", ""))).expanduser().resolve()
+            if path.suffix.casefold() not in {".otbm", ".jsonl", ".ndjson"} or not path.is_file():
+                raise ValueError("path must be an existing OTBM or observation JSONL")
+            from core.world_generator.reference_learning_tool import ReferenceLearningTool
+            result = ReferenceLearningTool(Path(__file__).resolve().parent).reprocess_observations(path)
+            self._event("map_observation_reprocess", source_sha256=result["source_sha256"], parser_version=result["parser_version"])
+            return {"ok": True, "message": "Observation source reprocessed", "payload": result}
         if name == "rme_search_reference_knowledge":
             from core.world_generator.neon_reference_store import NeonReferenceStore
             from core.world_generator.reference_learning_tool import ReferenceLearningTool
@@ -794,9 +825,18 @@ class RmeMcpServer:
             if not query:
                 raise ValueError("query is required")
             store = NeonReferenceStore()
-            rows = store.search(query, int(args.get("limit", 8))) if store.enabled else ReferenceLearningTool(Path(__file__).resolve().parent).search(query, int(args.get("limit", 8)))
+            source = "local"
+            if store.enabled:
+                try:
+                    rows = store.search(query, int(args.get("limit", 8)))
+                    source = "neon"
+                except Exception as exc:
+                    logger.warning("NEON_REFERENCE_SEARCH_FAILED error_type=%s", type(exc).__name__)
+                    rows = ReferenceLearningTool(Path(__file__).resolve().parent).search(query, int(args.get("limit", 8)))
+            else:
+                rows = ReferenceLearningTool(Path(__file__).resolve().parent).search(query, int(args.get("limit", 8)))
             self._event("reference_search", query=query[:200], result_count=len(rows))
-            return {"ok": True, "message": "Reference knowledge read", "payload": {"rows": rows, "source": "neon" if store.enabled else "local"}}
+            return {"ok": True, "message": "Reference knowledge read", "payload": {"rows": rows, "source": source}}
         if name == "rme_create_proposal":
             request = str(args.get("request", "")).strip()
             if not request:

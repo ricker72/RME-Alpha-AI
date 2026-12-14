@@ -424,6 +424,31 @@ class ModelProviderOrchestrator:
             return False
         return provider.kind == "ollama" or self.secret_store.configured(provider.name)
 
+    def list_provider_models(self, provider_name: str) -> list[str]:
+        """Return the authenticated live catalog, falling back to known NVIDIA IDs."""
+        provider = next((item for item in self.providers if item.name == provider_name), None)
+        if provider is None:
+            return []
+        if provider.name != "nvidia":
+            return [provider.model] if provider.model else []
+        api_key = self.secret_store.get(provider.name)
+        if not api_key:
+            return list(dict.fromkeys((provider.model, "nvidia/nemotron-3-ultra-550b-a55b")))
+        try:
+            response = requests.get(
+                f"{provider.base_url}/models",
+                headers={"Authorization": f"Bearer {api_key}"},
+                timeout=min(self.timeout, 15.0),
+            )
+            response.raise_for_status()
+            payload = response.json()
+            entries = payload.get("data", []) if isinstance(payload, dict) else []
+            ids = [str(entry.get("id", "")).strip() for entry in entries if isinstance(entry, dict)]
+            ids = list(dict.fromkeys(value for value in ids if value))
+            return sorted(ids, key=lambda value: (value != provider.model, value))
+        except (requests.RequestException, ValueError, TypeError, AttributeError):
+            return list(dict.fromkeys((provider.model, "nvidia/nemotron-3-ultra-550b-a55b")))
+
     def _request(
         self,
         provider: _Provider,
@@ -808,6 +833,14 @@ def _safe_reference_brief(brief: dict[str, Any]) -> dict[str, Any]:
         "brief_hash": str(brief.get("brief_hash", ""))[:64],
         "reference_maps": [_compact_reference_map(row) for row in list(brief.get("reference_maps", ()))[:2]],
         "world_towns": [_compact_world_town(row) for row in list(brief.get("world_towns", ()))[:2]],
+        "map_observation_summaries": [
+            {"name": str(row.get("name", ""))[:120],
+             "client_version": row.get("client_version"),
+             "floors": list(row.get("floors", ()))[:16],
+             "material_frequency": list(row.get("material_frequency", ()))[:16],
+             "coordinates_included": False, "stacks_included": False}
+            for row in list(brief.get("map_observation_summaries", ()))[:3] if isinstance(row, dict)
+        ],
         "facts_are_read_only": True,
         "source_coordinates_included": False,
         "source_geometry_included": False,

@@ -724,3 +724,8 @@ python -m pytest tests/ -v
 ```
 
 ---
+# Observation knowledge
+
+Map scan, floor coverage, normalized JSONL recording format, local replay, MCP,
+and optional aggregate-only Neon sharing are documented in
+[`docs/MAP_OBSERVATION_RECORDING.md`](docs/MAP_OBSERVATION_RECORDING.md).

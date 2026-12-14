@@ -88,6 +88,7 @@ from panels.style_profile_panel import StyleProfilePanel
 from style_profile import StyleProfileStore
 from panels.generation_review_panel import GenerationReviewPanel
 from panels.image_reference_dialog import ImageReferenceDialog
+from panels.map_observation_inspector import MapObservationInspector
 from i18n import LANGUAGES, language, set_language, register_language_listener, tr, translate_action_text, translate_message
 from workspace_ipc import LocalIpcBridge
 from workspace_core.live_delta_bus import LiveDeltaBus
@@ -470,6 +471,8 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._map_open_thread: QThread | None = None
         self._map_open_worker: _MapOpenWorker | None = None
         self._reference_learning_threads: list[QThread] = []
+        self._reference_learning_inflight: set[str] = set()
+        self._reference_learning_pending: dict[str, str] = {}
         self._goto_dialog: GoToCoordinatesDialog | None = None
         self._menus: dict[str, QMenu] = {}
         self._toolbar_groups: dict[str, QToolBar] = {}
@@ -1334,7 +1337,11 @@ class RmeWorkspaceMainWindow(QMainWindow):
         for menu in (file_menu, edit_menu, map_menu, selection_menu, view_menu, window_menu, floor_menu):
             menu_bar.removeAction(menu.menuAction())
             menu_bar.addMenu(menu)
-        menu_bar.addAction(self._act_ai_studio)
+        ai_studio_menu = QMenu("AI Studio", self)
+        ai_studio_menu.addAction(self._act_ai_studio)
+        ai_studio_menu.addSeparator()
+        ai_studio_menu.addAction(self._act_image_reference)
+        menu_bar.addMenu(ai_studio_menu)
         menu_bar.addMenu(selection_export_menu)
         cli_menu = QMenu("CLI Control", self)
         cli_batch_menu = QMenu("CLI/Batch", cli_menu)
@@ -1355,6 +1362,9 @@ class RmeWorkspaceMainWindow(QMainWindow):
         extras_menu.addAction(self._make_action("Map Brief", None, self._show_cli_chat))
         extras_menu.addAction(self._act_style_profile)
         extras_menu.addAction(self._act_generation_review)
+        extras_menu.addAction(self._make_action(
+            "Map Observation Inspector", None, self._show_map_observation_inspector,
+        ))
         sync_menu = QMenu(tr("material_sync_title"), extras_menu)
         for sync_target in ("items_xml", "tilesets", "brushs", "borders"):
             sync_menu.addAction(self._make_action(
@@ -2798,12 +2808,21 @@ class RmeWorkspaceMainWindow(QMainWindow):
         if path:
             self.open_map_async(path)
 
+    def _show_map_observation_inspector(self) -> None:
+        MapObservationInspector(Path(__file__).resolve().parent, self).exec()
+
     def _start_reference_learning(self, path: str) -> None:
-        """Learn an opened map without touching the GUI or active document."""
+        """Learn opened/saved maps off-thread without touching the active document."""
         if not str(path).lower().endswith(".otbm"):
             return
+        normalized_path = str(Path(path).resolve())
+        key = os.path.normcase(normalized_path)
+        if key in self._reference_learning_inflight:
+            self._reference_learning_pending[key] = normalized_path
+            return
+        self._reference_learning_inflight.add(key)
         thread = QThread(self)
-        worker = _ReferenceLearningWorker(str(Path(__file__).resolve().parent), str(path))
+        worker = _ReferenceLearningWorker(str(Path(__file__).resolve().parent), normalized_path)
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         worker.completed.connect(self._on_reference_learning_completed)
@@ -2811,13 +2830,25 @@ class RmeWorkspaceMainWindow(QMainWindow):
         worker.completed.connect(thread.quit)
         worker.failed.connect(thread.quit)
         thread.finished.connect(worker.deleteLater)
-        thread.finished.connect(lambda: self._reference_learning_threads.remove(thread) if thread in self._reference_learning_threads else None)
+        thread.finished.connect(lambda t=thread, k=key: self._finish_reference_learning(k, t))
         self._reference_learning_threads.append(thread)
         thread.start()
 
+    def _finish_reference_learning(self, key: str, thread: QThread) -> None:
+        if thread in self._reference_learning_threads:
+            self._reference_learning_threads.remove(thread)
+        self._reference_learning_inflight.discard(key)
+        pending_path = self._reference_learning_pending.pop(key, None)
+        if pending_path:
+            self._start_reference_learning(pending_path)
+
     @Slot(object)
     def _on_reference_learning_completed(self, result: dict) -> None:
-        logger.info("REFERENCE_LEARNING_OK map=%s sha256=%s floors=%s", result.get("map"), result.get("sha256"), result.get("floors"))
+        sync = result.get("neon_sync", {})
+        logger.info("REFERENCE_LEARNING_OK map=%s sha256=%s floors=%s neon=%s",
+                    result.get("map"), result.get("sha256"), result.get("floors"), sync.get("status", "disabled"))
+        if sync.get("status") == "PENDING":
+            logger.warning("NEON_MAP_SYNC_PENDING error_type=%s", sync.get("error_type", "unknown"))
 
     @Slot(str)
     def _on_reference_learning_failed(self, message: str) -> None:
@@ -3378,6 +3409,10 @@ class RmeWorkspaceMainWindow(QMainWindow):
             return self.save_map_as_dialog()
         result = lifecycle.save()
         self._sync_live_record_after_save(result)
+        if result is not None and result.ok:
+            document = self._services.editor.active_document
+            if document is not None and document.source_path:
+                self._start_reference_learning(document.source_path)
         self._show_operation_status(result)
         self._refresh_shell_state()
         return result
@@ -3392,6 +3427,10 @@ class RmeWorkspaceMainWindow(QMainWindow):
             return None
         result = self._services.editor.document_lifecycle.save(path)
         self._sync_live_record_after_save(result)
+        if result is not None and result.ok:
+            document = self._services.editor.active_document
+            if document is not None and document.source_path:
+                self._start_reference_learning(document.source_path)
         self._show_operation_status(result)
         self._refresh_shell_state()
         return result

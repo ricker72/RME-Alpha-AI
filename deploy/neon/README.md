@@ -29,3 +29,14 @@ Never place Neon tokens, API keys, or personal paths in the image.
 
 Only abstract profiles, material roles, counts and transitions are uploaded.
 Source map coordinates and raw tile chunks are never uploaded.
+# Map observation aggregates
+
+The `migrations/003_neon_data_api_permissions.sql` migration creates the table
+and grants bounded aggregate access. RME uses the configured Data API URL and
+Neon Auth's short-lived anonymous JWT; no Neon management key is embedded.
+`RME_NEON_DATA_API_URL` and `RME_NEON_AUTH_URL` can override the defaults.
+Uploads are enabled by default as requested; set
+`RME_NEON_SHARE_MAP_OBSERVATIONS=0` to disable them. Shared rows contain aggregate floor coverage,
+material frequencies and entity counts only. Coordinates, stack order, captures
+and local source paths remain in the client SQLite database. See
+[`../../docs/MAP_OBSERVATION_RECORDING.md`](../../docs/MAP_OBSERVATION_RECORDING.md).

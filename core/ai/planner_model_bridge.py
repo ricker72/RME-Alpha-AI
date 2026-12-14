@@ -190,6 +190,16 @@ def _reference_facts(reference_brief: Mapping[str, Any]):
         brushes = [str(row.get("name", "")) for row in reference.get("dominant_brushes", ())[:6] if isinstance(row, Mapping)]
         if brushes:
             yield f"{reference.get('name', 'reference')} dominant brush families: {', '.join(brushes)}."
+    for observation in list(reference_brief.get("map_observation_summaries", ()))[:2]:
+        if not isinstance(observation, Mapping):
+            continue
+        materials = ", ".join(str(row.get("item_id")) for row in observation.get("material_frequency", ())[:8] if isinstance(row, Mapping))
+        if materials:
+            yield f"{observation.get('name', 'observed map')} aggregate official material IDs: {materials}; style evidence only, no coordinates or copied stacks."
+        floors = [row for row in observation.get("floors", ())[:4] if isinstance(row, Mapping)]
+        if floors:
+            ratios = ", ".join(f"z{row.get('floor')} coverage={float(row.get('coverage_percent', 0)):.1f}%" for row in floors)
+            yield f"{observation.get('name', 'observed map')} coverage evidence: {ratios}; incomplete cells are unknown, not empty."
 
 
 def _tokens(value: str) -> set[str]:

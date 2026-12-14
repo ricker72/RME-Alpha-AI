@@ -24,11 +24,13 @@ class CertifiedReferenceBriefBuilder:
             towns = self._rank_towns(connection, tokens, town_limit)
             reference_profiles = [self._reference_profile(connection, row) for row in references]
             town_profiles = [self._town_profile(connection, row) for row in towns]
+        observation_summaries = self._observation_summaries(tokens)
         payload = {
             "status": "CERTIFIED",
             "source": "pre-scanned world.otbm + reference OTBMs",
             "reference_maps": reference_profiles,
             "world_towns": town_profiles,
+            "map_observation_summaries": observation_summaries,
             "facts_are_read_only": True,
             "source_coordinates_included": False,
             "source_geometry_included": False,
@@ -43,6 +45,73 @@ class CertifiedReferenceBriefBuilder:
             json.dumps(payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
         return payload
+
+    def _observation_summaries(self, tokens: set[str]) -> list[dict[str, Any]]:
+        """Read local aggregate evidence only; never expose observed coordinates/stacks."""
+        path = self.database_path.resolve().parent.parent / "map_observations" / "MAP_OBSERVATIONS.sqlite3"
+        if not path.is_file():
+            return []
+        try:
+            with sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True) as db:
+                sources = db.execute(
+                    "SELECT source_sha256,source_label,client_version FROM observation_sources ORDER BY updated_at DESC LIMIT 64"
+                ).fetchall()
+                ranked = sorted(sources, key=lambda row: (-len(tokens & _tokens(str(row[1]))), str(row[1]).casefold()))
+                selected = [row for row in ranked if not tokens or tokens & _tokens(str(row[1]))][:3]
+                output = []
+                for sha, label, version in selected:
+                    floors = db.execute(
+                        "SELECT floor,observed_count,known_empty_count,expected_count,coverage_percent "
+                        "FROM observation_floor_coverage WHERE source_sha256=? ORDER BY floor",
+                        (sha,),
+                    ).fetchall()
+                    counts: dict[int, int] = {}
+                    for (payload,) in db.execute(
+                        "SELECT normalized_stack_json FROM observed_tiles WHERE source_sha256=?", (sha,)
+                    ):
+                        stack = json.loads(payload)
+                        if stack.get("ground_id") is not None:
+                            item_id = int(stack["ground_id"])
+                            counts[item_id] = counts.get(item_id, 0) + 1
+                        for item in stack.get("items", ()):
+                            item_id = int(item.get("id", item.get("item_id", 0))) if isinstance(item, dict) else int(item)
+                            counts[item_id] = counts.get(item_id, 0) + 1
+                    output.append({
+                        "source_sha256": str(sha), "name": str(label)[:120], "client_version": version,
+                        "floors": [{"floor": int(z), "observed_tiles": int(observed),
+                                    "known_empty_tiles": int(empty), "expected_cells": int(expected),
+                                    "coverage_percent": float(percent)}
+                                   for z, observed, empty, expected, percent in floors[:16]],
+                        "material_frequency": [{"item_id": item_id, "count": count}
+                                               for item_id, count in sorted(counts.items(), key=lambda pair: -pair[1])[:16]],
+                        "coordinates_included": False, "stacks_included": False,
+                    })
+                try:
+                    shared_rows = db.execute(
+                        "SELECT source_sha256,payload_json FROM shared_observation_summaries "
+                        "ORDER BY updated_at DESC LIMIT 64"
+                    ).fetchall()
+                    for sha, payload in shared_rows:
+                        if any(item.get("source_sha256") == str(sha) for item in output):
+                            continue
+                        summary = json.loads(payload)
+                        label = str(summary.get("source_label", ""))
+                        if tokens and not (tokens & _tokens(label)):
+                            continue
+                        output.append({
+                            "source_sha256": str(sha), "name": label[:120],
+                            "client_version": summary.get("client_version"),
+                            "floors": list(summary.get("floors", ()))[:16],
+                            "material_frequency": list(summary.get("material_frequency", ()))[:16],
+                            "coordinates_included": False, "stacks_included": False,
+                            "shared": True,
+                        })
+                except sqlite3.OperationalError:
+                    pass
+                output.sort(key=lambda item: (-len(tokens & _tokens(item.get("name", ""))), item.get("name", "").casefold()))
+                return output[:3]
+        except (sqlite3.Error, OSError, ValueError, TypeError):
+            return []
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(

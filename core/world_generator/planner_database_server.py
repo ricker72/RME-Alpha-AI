@@ -404,7 +404,14 @@ class PlannerDatabaseApplication:
             elif provider == "paxsenix":
                 caps.update({"supports_streaming": True, "supports_tools": True, "supports_vision": False, "max_tokens": 128000, "models": ["gpt-5-nano", "gpt-4o-mini", "gpt-4o"]})
             elif provider == "nvidia":
-                caps.update({"supports_streaming": True, "supports_tools": True, "supports_vision": True, "max_tokens": 128000, "models": ["nvidia/nemotron-3.5-super-vl-120b-a12b", "nvidia/nemotron-3-ultra", "nvidia/llama-3.1-nemotron-70b-instruct"]})
+                models = self.models.list_provider_models("nvidia")
+                caps.update({
+                    "supports_streaming": True,
+                    "supports_tools": True,
+                    "supports_vision": True,
+                    "max_tokens": 128000,
+                    "models": models,
+                })
             elif provider == "ollama":
                 caps.update({"supports_streaming": True, "supports_tools": False, "supports_vision": False, "max_tokens": 8192, "models": ["qwen3:8b", "nemotron-3-super", "llama3.1:8b"]})
             elif provider == "custom":

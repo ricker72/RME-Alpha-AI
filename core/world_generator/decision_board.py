@@ -67,9 +67,22 @@ def validate_blueprint_topology(blueprint: Any) -> dict[str, Any]:
             if len(value) != 3 or value not in positions:
                 errors.append(f"vertical connector {key} is not materialized: {value}")
     layers = getattr(blueprint, "layers", {})
-    nature = len(getattr(layers.get(90), "cells", {}))
-    roads = len(getattr(layers.get(40), "cells", {}))
-    if nature and not roads:
+    nature_cells = set(getattr(layers.get(90), "cells", {}))
+    road_cells = set(getattr(layers.get(40), "cells", {}))
+    terrain_cells = set(getattr(layers.get(20), "cells", {}))
+    # Every ground tile is traversable unless occupied by a nature obstacle;
+    # a separately painted road is optional for natural paths.
+    walkable_corridor = (terrain_cells - nature_cells) | road_cells
+    if nature_cells and not walkable_corridor:
         errors.append("nature has no walkable corridor layer")
-    return {"status": "PASS" if not errors else "BLOCKED", "errors": errors, "links": len(links), "nature_cells": nature, "corridor_cells": roads}
+    isolated_nature = len(nature_cells - terrain_cells - road_cells)
+    return {
+        "status": "PASS" if not errors else "BLOCKED",
+        "errors": errors,
+        "links": len(links),
+        "nature_cells": len(nature_cells),
+        "corridor_cells": len(walkable_corridor),
+        "nature_over_corridor_cells": len(nature_cells & road_cells),
+        "isolated_nature_cells": isolated_nature,
+    }
 

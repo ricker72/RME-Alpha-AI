@@ -214,6 +214,10 @@ class WorkspaceAgentService:
     def set_ai_mode(self, mode: str) -> dict[str, Any]:
         return self.planner.set_ai_mode(mode)
 
+    def set_ai_api_key(self, provider: str, api_key: str) -> dict[str, Any]:
+        """Persist a provider credential through the local Planner secret store."""
+        return self.planner.set_ai_api_key(provider, api_key)
+
     def get_ai_api_key_status(self, provider: str) -> dict[str, Any]:
         return self.planner.get_ai_api_key_status(provider)
 

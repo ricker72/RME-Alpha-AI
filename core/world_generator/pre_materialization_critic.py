@@ -24,14 +24,22 @@ class PreMaterializationCritic:
             if not any((x + dx, y + dy, z) in roads for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
         )
         structure_tokens = Counter(blueprint.mask(BlueprintLayer.STRUCTURE_GROUND).cells.values())
+        composition_layers = (BlueprintLayer.TERRAIN, BlueprintLayer.ROAD, BlueprintLayer.NATURE)
+        composition_counts = {
+            layer.name.lower(): len(blueprint.mask(layer).cells)
+            for layer in composition_layers
+        }
+        missing_composition_layers = [
+            name for name, count in composition_counts.items() if count == 0
+        ]
         checks = {
             "boat_on_water": not boat_on_land,
             "roads_have_neighbors": disconnected_roads <= max(4, len(roads) // 100),
             "structures_have_ground": all(pos in terrain or pos in structures for pos in structures),
             "has_composition_layers": all(
-                len(blueprint.mask(layer).cells) > 0
-                for layer in (BlueprintLayer.TERRAIN, BlueprintLayer.ROAD, BlueprintLayer.NATURE)
+                count > 0 for count in composition_counts.values()
             ),
+            "missing_composition_layers": missing_composition_layers,
         }
         return {
             "status": "PASS" if all(checks.values()) else "BLOCKED",
@@ -41,5 +49,6 @@ class PreMaterializationCritic:
                 "boat_on_land": boat_on_land[:12],
                 "disconnected_road_tiles": disconnected_roads,
                 "structure_families": dict(structure_tokens),
+                "composition_layer_cells": composition_counts,
             },
         }

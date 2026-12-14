@@ -80,8 +80,12 @@ PROVIDERS: dict[str, ProviderSpec] = {
         id="nvidia", label="NVIDIA NIM",
         base_url="https://integrate.api.nvidia.com/v1",
         key_env="NVIDIA_API_KEY",
-        default_model="z-ai/glm-5.3",
-        curated_models=("z-ai/glm-5.3",),
+        default_model="nvidia/nemotron-3.5-super-vl-120b-a12b",
+        curated_models=(
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "z-ai/glm-5.3",
+        ),
     ),
 }
 
@@ -224,6 +228,10 @@ def chat(
             {"role": "user", "content": prompt},
         ],
     }
+    if provider_id == "nvidia":
+        body["extra_body"] = {
+            "chat_template_kwargs": {"enable_thinking": True},
+        }
     data = _http_json("POST", f"{spec.base_url}/chat/completions", key, body, timeout)
     try:
         content = data["choices"][0]["message"]["content"]  # type: ignore[index]
