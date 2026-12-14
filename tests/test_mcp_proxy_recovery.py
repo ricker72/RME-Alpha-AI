@@ -109,6 +109,22 @@ def test_proxy_crash_does_not_close_bridge_or_change_map(monkeypatch):
         pump.join(timeout=2)
 
 
+def test_frozen_proxy_dispatches_before_gui_entrypoint():
+    from pathlib import Path
+
+    hook = (Path(__file__).parents[1] / "runtime_hooks" / "qt_dll_path.py").read_text(encoding="utf-8")
+    hud = (Path(__file__).parents[1] / "panels" / "mcp_control_dock.py").read_text(encoding="utf-8")
+    spec = (Path(__file__).parents[1] / "rme_workspace.spec").read_text(encoding="utf-8")
+
+    assert 'mcp_executable = Path(sys.executable).resolve().with_name("RME_Alpha_AI_MCP.exe")' in hud
+    assert 'self._process.setArguments(["--stdio"])' in hud
+    assert 'if getattr(sys, "frozen", False)' in hud
+    assert 'command_program = str(Path(root) / "RME_Alpha_AI_MCP.exe")' in hud
+    assert 'command_args = ["--stdio"]' in hud
+    assert '"RME_Alpha_AI_MCP"' in spec
+    assert 'console=True' in spec
+
+
 def _pump(app, stop):
     while not stop.is_set():
         app.processEvents()

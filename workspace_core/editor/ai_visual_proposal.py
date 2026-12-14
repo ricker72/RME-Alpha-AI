@@ -82,6 +82,7 @@ class AIVisualProposalEngine:
                 diagnostics.append("change rejected: missing or invalid x/y/z")
                 continue
             by_coord[coord] = change
+        self._prefetch(by_coord)
         for coord, change in by_coord.items():
             before = self._map.get_tile_stack(coord.x, coord.y, coord.z)
             try:
@@ -131,6 +132,7 @@ class AIVisualProposalEngine:
         if not diff.valid:
             return CoreOperationResult(False, "Blocked AI visual diff cannot be applied", diff, "RME-AI-DIFF-VALIDATION")
         coords = diff.affected_coords
+        self._prefetch(coords)
         checkpoint = self._map.capture_edit_snapshot(coords)
         if not checkpoint.ok:
             return checkpoint
@@ -183,6 +185,22 @@ class AIVisualProposalEngine:
             self.current = None
         return result
 
+    def _prefetch(self, coords: Iterable[Any]) -> None:
+        """Warm indexed map chunks before stack reads; this is an optimization only."""
+        prefetch = getattr(self._engine, "_prefetch_tile_blocks", None)
+        if not callable(prefetch):
+            return
+        try:
+            prefetch(
+                (coord.x, coord.y, coord.z) if isinstance(coord, TileCoord)
+                else (int(coord["x"]), int(coord["y"]), int(coord["z"]))
+                if isinstance(coord, dict)
+                else (int(coord.x), int(coord.y), int(coord.z))
+                for coord in coords
+            )
+        except Exception:  # noqa: BLE001 - optimization must never block review
+            return
+
     def apply_selected(self, coords: Iterable[TileCoord]) -> CoreOperationResult:
         """Apply only selected diff tiles, retaining the rest for later review."""
         diff = self.current
@@ -196,6 +214,7 @@ class AIVisualProposalEngine:
             return CoreOperationResult(False, "Selected block contains coordinates outside the staged diff", blocker="RME-AI-BLOCK-SCOPE")
         if not all(entry.valid for entry in entries):
             return CoreOperationResult(False, "Selected block contains invalid changes", blocker="RME-AI-DIFF-VALIDATION")
+        self._prefetch(entry.coord for entry in entries)
         checkpoint = self._map.capture_edit_snapshot(entry.coord for entry in entries)
         if not checkpoint.ok:
             return checkpoint

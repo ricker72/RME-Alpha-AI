@@ -57,6 +57,7 @@ from procedural_map_generator import (
 )
 
 logger = logging.getLogger("rme_workspace.workspace_core.services")
+AI_GOVERNANCE_MARKER = "[[RME_GOVERNANCE_CONTRACT]]"
 
 
 def _find_concrete_blueprint_fields(value: Any) -> set[str]:
@@ -258,13 +259,15 @@ class AIService:
             "PROCEDURAL GOVERNANCE (MANDATORY): inspect reference map or ask for its path; "
             "extract official names/IDs from appearances.dat and catalog; resolve each asset's "
             "satellite/template; inspect map-*.dat, staticmapdata-*.dat and staticdata-*.dat; "
-            "plan semantic geometry before IDs; generate a unique design across floors 0..15; "
+            "plan semantic geometry before IDs; generate a unique design only on the floors "
+            "the objective asks for (default: surface floor 7); "
             "apply terrain, borders, structures, nature and gameplay in order; reject objects "
             "on water, borders, or mountain interiors; validate walkability and vertical links; "
             "materialize only through Certified Core. User-configured or local models must obey "
             "this contract and may not invent IDs.\n"
         )
-        governed = f"{contract}{context}\n{prompt}" if context else f"{contract}{prompt}"
+        governance_context = f"{contract}{context}\n" if context else contract
+        governed = f"{prompt}\n\n{AI_GOVERNANCE_MARKER}\n{governance_context}"
         result = self._engine.propose_ai_changes(governed)
         if result.ok and isinstance(result.payload, AiProposal):
             self._current_proposal = result.payload
@@ -323,6 +326,22 @@ class AIService:
             return None
         active = result.payload.get("active_provider")
         return str(active) if active and active != "none" else None
+
+    def list_provider_models(self, provider: str) -> dict:
+        """Live model catalog: {models, selected, source, error}. Never raises."""
+        getter = getattr(self._engine, "list_ai_provider_models", None)
+        if not callable(getter):
+            return {"models": [], "selected": "", "source": "none", "error": "unavailable"}
+        result = getter(provider)
+        if not result.ok or not isinstance(result.payload, dict):
+            return {"models": [], "selected": "", "source": "none", "error": str(result.message)}
+        return result.payload
+
+    def set_provider_model(self, provider: str, model: str) -> CoreOperationResult:
+        setter = getattr(self._engine, "set_ai_provider_model", None)
+        if not callable(setter):
+            return CoreOperationResult(False, "AI model selection is unavailable")
+        return setter(provider, model)
 
     def approve_proposal(self, proposal_id: str | None = None) -> CoreOperationResult:
         pid = proposal_id or (self._current_proposal.id if self._current_proposal else None)

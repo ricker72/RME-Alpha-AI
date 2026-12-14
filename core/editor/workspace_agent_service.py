@@ -230,6 +230,12 @@ class WorkspaceAgentService:
     def get_active_ai_provider(self) -> dict[str, Any]:
         return self.planner.get_active_ai_provider()
 
+    def list_ai_models(self, provider: str) -> dict[str, Any]:
+        return self.planner.list_ai_models(provider)
+
+    def set_ai_model(self, provider: str, model: str) -> dict[str, Any]:
+        return self.planner.set_ai_model(provider, model)
+
     def record_workspace_export(
         self,
         otbm_path: str | Path,

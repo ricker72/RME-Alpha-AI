@@ -61,6 +61,9 @@ class PlannerDatabaseApplication:
         self.experience = ExperienceLearningLoop(self.experience_path)
         self.models = ModelProviderOrchestrator(self.resource_root)
         self.ai_bridge = PlannerModelBridge(self.models, self.experience)
+        self.ai_models_path = self.ai_preferences_path.with_name("AI_MODEL_SELECTION.json")
+        self._preferences_lock = threading.Lock()
+        self._load_model_overrides()
         self.viewport_observer = ViewportObserver(self.resource_root)
         self.reference_corpus = ReferenceCorpusLiveService(self.root, self.knowledge)
         self.reference_corpus.start()
@@ -371,9 +374,15 @@ class PlannerDatabaseApplication:
             if provider not in {"ollama", "openrouter", "paxsenix", "custom", "nvidia"}:
                 raise ValueError("unsupported AI provider")
             secret = str(payload.get("api_key", "")).strip()
-            if len(secret) < 12:
-                raise ValueError("API key is too short")
+            if not secret:
+                # An empty key clears the stored credential ("Clear all keys").
+                self.models.secret_store.delete(provider)
+                self.models.refresh_providers()
+                return {"status": "PASS", "provider": provider, "configured": self.models.secret_store.configured(provider)}
+            # Minimum lengths are enforced per provider by AISecretStore.set
+            # (a hard-coded 12 here contradicted it for ollama/nvidia).
             self.models.secret_store.set(provider, secret)
+            self.models.refresh_providers()
             return {"status": "PASS", "provider": provider, "configured": True}
         if route == "/v1/ai/preferences/key/status":
             provider = str(payload.get("provider", "")).strip().lower()
@@ -417,6 +426,22 @@ class PlannerDatabaseApplication:
             elif provider == "custom":
                 caps.update({"supports_streaming": True, "supports_tools": True, "supports_vision": False, "max_tokens": 8192, "models": ["custom"]})
             return {"status": "PASS", "provider": provider, **caps}
+        if route == "/v1/ai/preferences/models":
+            provider = str(payload.get("provider", "")).strip().lower()
+            if provider not in {"ollama", "openrouter", "paxsenix", "custom", "nvidia"}:
+                raise ValueError("unsupported AI provider")
+            return {"status": "PASS", "provider": provider, **self.models.list_provider_models_detailed(provider)}
+        if route == "/v1/ai/preferences/model/set":
+            provider = str(payload.get("provider", "")).strip().lower()
+            if provider not in {"ollama", "openrouter", "paxsenix", "custom", "nvidia"}:
+                raise ValueError("unsupported AI provider")
+            model = str(payload.get("model", "")).strip()
+            if not model or len(model) > 200 or any(ch in model for ch in "\r\n\t"):
+                raise ValueError("invalid model id")
+            if not self.models.set_provider_model(provider, model):
+                raise ValueError("AI provider unavailable")
+            self._write_model_overrides()
+            return {"status": "PASS", "provider": provider, "model": model}
         if route == "/v1/ai/preferences/active":
             prefs = self._ai_preferences()
             mode = prefs.get("mode", "auto")
@@ -530,6 +555,27 @@ class PlannerDatabaseApplication:
             temporary = self.ai_preferences_path.with_suffix(".tmp")
             temporary.write_text(json.dumps(preferences, sort_keys=True), encoding="utf-8")
             os.replace(temporary, self.ai_preferences_path)
+
+    def _load_model_overrides(self) -> None:
+        """Re-apply the user's per-provider model choices saved by a previous session."""
+        try:
+            saved = json.loads(self.ai_models_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            return
+        if isinstance(saved, dict):
+            for provider, model in saved.items():
+                if isinstance(provider, str) and isinstance(model, str):
+                    self.models.set_provider_model(provider, model)
+
+    def _write_model_overrides(self) -> None:
+        with self._preferences_lock:
+            self.ai_models_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = self.ai_models_path.with_suffix(".tmp")
+            temporary.write_text(
+                json.dumps(dict(getattr(self.models, "_model_overrides", {})), sort_keys=True),
+                encoding="utf-8",
+            )
+            os.replace(temporary, self.ai_models_path)
 
     def _load_token(self) -> str:
         configured = os.environ.get("RME_PLANNER_TOKEN", "").strip()

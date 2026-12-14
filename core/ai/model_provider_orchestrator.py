@@ -147,6 +147,7 @@ class ModelProviderOrchestrator:
         self.max_output_tokens = max(256, min(8192, int(self._get("ai.max_output_tokens", 1800))))
         self.secret_store = AISecretStore()
         self.providers = self._providers()
+        self._model_overrides: dict[str, str] = {}
         self.last_result: dict[str, Any] = {"status": "NOT_RUN"}
 
     def _get(self, key: str, default: Any) -> Any:
@@ -424,30 +425,75 @@ class ModelProviderOrchestrator:
             return False
         return provider.kind == "ollama" or self.secret_store.configured(provider.name)
 
-    def list_provider_models(self, provider_name: str) -> list[str]:
-        """Return the authenticated live catalog, falling back to known NVIDIA IDs."""
+    def refresh_providers(self) -> None:
+        """Rebuild providers after a credential change, keeping user model choices."""
+        overrides = dict(getattr(self, "_model_overrides", {}))
+        self.providers = self._providers()
+        for name, model in overrides.items():
+            self.set_provider_model(name, model)
+
+    def set_provider_model(self, provider_name: str, model: str) -> bool:
+        """Select the model a provider will use (in-memory; the server persists it)."""
+        import dataclasses
+
+        model = str(model).strip()
+        if not model:
+            return False
+        if not hasattr(self, "_model_overrides"):
+            self._model_overrides = {}
+        for index, provider in enumerate(self.providers):
+            if provider.name == provider_name:
+                self.providers[index] = dataclasses.replace(provider, model=model)
+                self._model_overrides[provider_name] = model
+                return True
+        return False
+
+    def list_provider_models_detailed(self, provider_name: str) -> dict[str, Any]:
+        """Live model catalog of one provider with an explicit source/error report."""
         provider = next((item for item in self.providers if item.name == provider_name), None)
         if provider is None:
-            return []
-        if provider.name != "nvidia":
-            return [provider.model] if provider.model else []
+            return {"models": [], "selected": "", "source": "none", "error": "provider_unavailable"}
+        selected = provider.model
+        fallback = [selected] if selected else []
+        if provider.name == "nvidia":
+            fallback = list(dict.fromkeys((*fallback, "nvidia/nemotron-3-ultra-550b-a55b")))
+
+        def fail(code: str) -> dict[str, Any]:
+            return {"models": fallback, "selected": selected, "source": "fallback", "error": code}
+
+        if not provider.base_url:
+            return fail("base_url_missing")
         api_key = self.secret_store.get(provider.name)
-        if not api_key:
-            return list(dict.fromkeys((provider.model, "nvidia/nemotron-3-ultra-550b-a55b")))
+        if provider.kind != "ollama" and not api_key:
+            return fail("not_configured")
+        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+        url = f"{provider.base_url}/api/tags" if provider.kind == "ollama" else f"{provider.base_url}/models"
         try:
-            response = requests.get(
-                f"{provider.base_url}/models",
-                headers={"Authorization": f"Bearer {api_key}"},
-                timeout=min(self.timeout, 15.0),
-            )
+            response = requests.get(url, headers=headers, timeout=min(self.timeout, 15.0))
             response.raise_for_status()
             payload = response.json()
-            entries = payload.get("data", []) if isinstance(payload, dict) else []
-            ids = [str(entry.get("id", "")).strip() for entry in entries if isinstance(entry, dict)]
-            ids = list(dict.fromkeys(value for value in ids if value))
-            return sorted(ids, key=lambda value: (value != provider.model, value))
-        except (requests.RequestException, ValueError, TypeError, AttributeError):
-            return list(dict.fromkeys((provider.model, "nvidia/nemotron-3-ultra-550b-a55b")))
+            if provider.kind == "ollama":
+                entries = payload.get("models", []) if isinstance(payload, dict) else []
+                ids = [str(e.get("name") or e.get("model") or "").strip() for e in entries if isinstance(e, dict)]
+            else:
+                entries = payload.get("data", []) if isinstance(payload, dict) else []
+                ids = [str(e.get("id", "")).strip() for e in entries if isinstance(e, dict)]
+        except requests.HTTPError as exc:
+            status = getattr(exc.response, "status_code", "?")
+            return fail(f"HTTP {status}")
+        except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
+            return fail(type(exc).__name__)
+        ids = [value for value in dict.fromkeys(ids) if value][:500]
+        if not ids:
+            return fail("empty_catalog")
+        ordered = sorted(ids, key=lambda value: (value != selected, value.casefold()))
+        if selected and selected not in ordered:
+            ordered.insert(0, selected)
+        return {"models": ordered, "selected": selected, "source": "live", "error": None}
+
+    def list_provider_models(self, provider_name: str) -> list[str]:
+        """Model ids for one provider (live catalog, falling back to the configured model)."""
+        return list(self.list_provider_models_detailed(provider_name)["models"])
 
     def _request(
         self,

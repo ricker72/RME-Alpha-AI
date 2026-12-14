@@ -217,20 +217,28 @@ class McpControlDock(QDockWidget):
 
     def _profile(self) -> tuple[str, str]:
         root = str(Path(__file__).resolve().parents[1])
-        script = str(Path(root) / "mcp_server.py")
+        if getattr(sys, "frozen", False):
+            root = str(Path(sys.executable).resolve().parent)
+            command_program = str(Path(root) / "RME_Alpha_AI_MCP.exe")
+            command_args = ["--stdio"]
+        else:
+            command_program = sys.executable
+            command_args = [str(Path(root) / "mcp_server.py"), "--stdio"]
         client = self.client_combo.currentText()
         if client == "OpenCode":
             data = {"mcp": {"servers": {"rme-alpha-ai": {
-                "type": "local", "command": [sys.executable, script, "--stdio"], "cwd": root,
+                "type": "local", "command": [command_program, *command_args], "cwd": root,
                 "environment": {"RME_IPC_HOST": "127.0.0.1", "RME_IPC_PORT": "37421", "RME_IPC_TOKEN": "{env:RME_IPC_TOKEN}"}
             }}}}
-            return json.dumps(data, indent=2), f'opencode mcp add rme-alpha-ai -- "{sys.executable}" "{script}" --stdio'
+            return json.dumps(data, indent=2), f'opencode mcp add rme-alpha-ai -- "{command_program}" ' + " ".join(f'"{arg}"' for arg in command_args)
         if client == "Claude Code":
-            command = f'claude mcp add --transport stdio rme-alpha-ai -- "{sys.executable}" "{script}" --stdio'
-            data = {"type": "stdio", "command": sys.executable, "args": [script, "--stdio"], "env": {"RME_IPC_HOST": "127.0.0.1", "RME_IPC_PORT": "37421", "RME_IPC_TOKEN": "${RME_IPC_TOKEN}"}}
+            command = f'claude mcp add --transport stdio rme-alpha-ai -- "{command_program}" ' + " ".join(f'"{arg}"' for arg in command_args)
+            data = {"type": "stdio", "command": command_program, "args": command_args, "env": {"RME_IPC_HOST": "127.0.0.1", "RME_IPC_PORT": "37421", "RME_IPC_TOKEN": "${RME_IPC_TOKEN}"}}
             return json.dumps(data, indent=2), command
-        data = "[mcp_servers.rme-alpha-ai]\ncommand = %r\nargs = [%r, \"--stdio\"]\ncwd = %r\n\n[mcp_servers.rme-alpha-ai.env]\nRME_IPC_HOST = \"127.0.0.1\"\nRME_IPC_PORT = \"37421\"\nenv_vars = [\"RME_IPC_TOKEN\"]" % (sys.executable, script, root)
-        return data, f'codex mcp add rme-alpha-ai -- "{sys.executable}" "{script}" --stdio'
+        args_text = ", ".join(repr(arg) for arg in command_args)
+        data = f'[mcp_servers.rme-alpha-ai]\ncommand = {command_program!r}\nargs = [{args_text}]\ncwd = {root!r}\n\n[mcp_servers.rme-alpha-ai.env]\nRME_IPC_HOST = "127.0.0.1"\nRME_IPC_PORT = "37421"\nenv_vars = ["RME_IPC_TOKEN"]'
+        command = f'codex mcp add rme-alpha-ai -- "{command_program}" ' + " ".join(f'"{arg}"' for arg in command_args)
+        return data, command
 
     def _refresh_client_config(self, *_args) -> None:
         config, _command = self._profile()
@@ -259,8 +267,15 @@ class McpControlDock(QDockWidget):
         self._stop_requested = False
         self._restart_requested = False
         self._set_proxy_health("Restarting" if self._proxy_health_state == "Crashed" else "Running")
-        self._process.setProgram(sys.executable)
-        self._process.setArguments([str(Path(__file__).resolve().parents[1] / "mcp_server.py"), "--stdio"])
+        if getattr(sys, "frozen", False):
+            # MCP requires inherited stdin/stdout pipes; the GUI-subsystem
+            # application bootloader does not preserve those handles.
+            mcp_executable = Path(sys.executable).resolve().with_name("RME_Alpha_AI_MCP.exe")
+            self._process.setProgram(str(mcp_executable))
+            self._process.setArguments(["--stdio"])
+        else:
+            self._process.setProgram(sys.executable)
+            self._process.setArguments([str(Path(__file__).resolve().parents[1] / "mcp_server.py"), "--stdio"])
         if self._ipc_environment is not None:
             self._process.setProcessEnvironment(self._ipc_environment)
         self._process.setProcessChannelMode(QProcess.SeparateChannels)

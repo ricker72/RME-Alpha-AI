@@ -98,7 +98,14 @@ class PlannerDatabaseClient:
                 if not isinstance(value, dict):
                     raise ValueError("Planner server response must be an object")
                 return value
-            except urllib.error.HTTPError:
+            except urllib.error.HTTPError as exc:
+                # Surface the server's own reason (the body was discarded before).
+                try:
+                    detail = json.loads(exc.read().decode("utf-8")).get("error")
+                except Exception:  # noqa: BLE001 - diagnostics only
+                    detail = None
+                if detail:
+                    exc.msg = f"{exc.msg}: {detail}"
                 raise
             except (OSError, urllib.error.URLError, json.JSONDecodeError, ValueError) as exc:
                 last_error = exc
@@ -217,6 +224,12 @@ class PlannerDatabaseClient:
 
     def get_active_ai_provider(self) -> dict[str, Any]:
         return self.request("/v1/ai/preferences/active", {})
+
+    def list_ai_models(self, provider: str) -> dict[str, Any]:
+        return self.request("/v1/ai/preferences/models", {"provider": provider}, timeout=45.0)
+
+    def set_ai_model(self, provider: str, model: str) -> dict[str, Any]:
+        return self.request("/v1/ai/preferences/model/set", {"provider": provider, "model": model})
 
     def start_experience(self, objective: str, **kwargs: Any) -> str:
         payload = {"objective": objective, **kwargs}

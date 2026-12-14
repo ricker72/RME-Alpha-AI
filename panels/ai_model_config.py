@@ -10,8 +10,9 @@ Extracted from AiDock to give AI Studio more space for its core functions
 from __future__ import annotations
 
 import logging
+import threading
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -37,15 +38,29 @@ class AiModelConfigWidget(QWidget):
     """Standalone widget for AI model/provider selection and API key management."""
 
     provider_changed = Signal(str)  # emitted when provider mode changes
-    api_key_saved = Signal(str, str)  # provider, api_key
+    api_key_saved = Signal(str, str)  # provider, "" (the key itself is never broadcast)
+
+    # Worker threads never touch widgets: they emit these (queued to the GUI thread).
+    _info_ready = Signal(int, object)      # refresh serial, info dict
+    _status_text = Signal(str)
+    _mode_applied = Signal(str)
+    _key_saved = Signal(str, bool, str)    # provider, ok, message
+    _model_applied = Signal(str, str, bool, str)  # provider, model, ok, message
+    _test_done = Signal()
+    _refresh_request = Signal()
+
+    PROVIDERS = ("ollama", "openrouter", "paxsenix", "nvidia")
 
     def __init__(self, ai_service: AIService, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._ai = ai_service
+        self._refresh_serial = 0
+        self._sync_mode = True  # adopt the server-side provider mode on first refresh
         self._build_ui()
         self._connect_signals()
         register_language_listener(self._on_language_changed)
-        self._refresh_provider_status()
+        # Never hit the local Planner server from the GUI thread.
+        QTimer.singleShot(0, self._refresh_async)
 
     def _build_ui(self) -> None:
         main_layout = QVBoxLayout(self)
@@ -85,6 +100,21 @@ class AiModelConfigWidget(QWidget):
         self._current_model_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self._current_model_label.setStyleSheet("color: #888; font-size: 11px;")
         provider_form.addRow(tr("current_model"), self._current_model_label)
+
+        # Model selector: live catalog of the selected provider (editable so a
+        # custom model id can be typed), plus an explicit refresh button.
+        model_row = QHBoxLayout()
+        self._model_combo = QComboBox()
+        self._model_combo.setEditable(True)
+        self._model_combo.setInsertPolicy(QComboBox.NoInsert)
+        self._model_combo.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self._model_combo.setMinimumContentsLength(24)
+        self._model_combo.setEnabled(False)
+        self._model_combo.setToolTip(tr("Pick a model, or type a model id and press Enter", "Pick a model, or type a model id and press Enter"))
+        self._model_refresh_btn = QPushButton(tr("Reload models", "Reload models"))
+        model_row.addWidget(self._model_combo, 1)
+        model_row.addWidget(self._model_refresh_btn)
+        provider_form.addRow(tr("Model", "Model"), model_row)
 
         provider_layout.addWidget(provider_group)
 
@@ -199,61 +229,157 @@ class AiModelConfigWidget(QWidget):
         self._clear_keys_btn.clicked.connect(self._on_clear_all_keys)
         self._bio_recipes_btn.clicked.connect(self._on_biome_recipes)
         self._bio_divide_btn.clicked.connect(self._on_divide_plan)
+        self._model_refresh_btn.clicked.connect(self._refresh_async)
+        self._model_combo.activated.connect(self._on_model_chosen)
+        line_edit = self._model_combo.lineEdit()
+        if line_edit is not None:
+            line_edit.returnPressed.connect(self._on_model_chosen)
+        self._info_ready.connect(self._apply_info)
+        self._status_text.connect(self._status_label.setText)
+        self._mode_applied.connect(self._on_mode_applied)
+        self._key_saved.connect(self._on_key_saved)
+        self._model_applied.connect(self._on_model_applied)
+        self._test_done.connect(lambda: self._test_connection_btn.setEnabled(True))
+        self._refresh_request.connect(self._refresh_async)
 
+    # ---- helpers -------------------------------------------------------
+    def _run_bg(self, name: str, target) -> None:
+        threading.Thread(target=target, daemon=True, name=name).start()
+
+    @staticmethod
+    def _failure(exc: BaseException) -> str:
+        return f"{type(exc).__name__}: {exc}"
+
+    # ---- provider mode -------------------------------------------------
     def _on_provider_changed(self, _index: int) -> None:
         mode = str(self._provider_mode.currentData())
-        result = self._ai.set_provider_mode(mode)
-        if result.ok:
-            self._status_label.setText(tr("ai_status_mode_changed").format(mode=mode))
-            self.provider_changed.emit(mode)
-            self._refresh_provider_status()
-            self._update_capabilities_display()
-        else:
-            self._status_label.setText(tr("ai_status_error").format(msg=result.message))
+        self._model_combo.setEnabled(False)
 
+        def work() -> None:
+            try:
+                result = self._ai.set_provider_mode(mode)
+            except Exception as exc:  # noqa: BLE001 - never kill a worker silently
+                self._status_text.emit(tr("ai_status_error").format(msg=self._failure(exc)))
+                return
+            if result.ok:
+                self._mode_applied.emit(mode)
+            else:
+                self._status_text.emit(tr("ai_status_error").format(msg=result.message))
+
+        self._run_bg("AIProviderMode", work)
+
+    def _on_mode_applied(self, mode: str) -> None:
+        self._status_label.setText(tr("ai_status_mode_changed").format(mode=mode))
+        self.provider_changed.emit(mode)
+        self._refresh_async()
+
+    # ---- API key -------------------------------------------------------
     def _on_save_api_key(self) -> None:
-        provider = str(self._provider_mode.currentData())
-        if provider == "auto":
-            # For auto mode, save to the currently active provider
-            provider = self._ai.get_active_provider() or "openrouter"
+        mode = str(self._provider_mode.currentData())
         api_key = self._api_key.text().strip()
         if not api_key:
             self._status_label.setText(tr("ai_status_empty_key"))
             return
-        result = self._ai.set_provider_api_key(provider, api_key)
-        if result.ok:
+        if mode not in self.PROVIDERS:
+            # "Auto"/"consensus" have no single owner for a key; guessing one
+            # (the old fallback) silently filed keys under the wrong provider.
+            self._status_label.setText(tr(
+                "Select a specific provider (not Auto) to save its key",
+                "Select a specific provider (not Auto) to save its key",
+            ))
+            return
+        self._api_save.setEnabled(False)
+        self._status_label.setText(tr("Saving key…", "Saving key…"))
+
+        def work() -> None:
+            try:
+                result = self._ai.set_provider_api_key(mode, api_key)
+                ok, message = bool(result.ok), str(result.message)
+            except Exception as exc:  # noqa: BLE001
+                ok, message = False, self._failure(exc)
+            self._key_saved.emit(mode, ok, message)
+
+        self._run_bg("AIKeySave", work)
+
+    def _on_key_saved(self, provider: str, ok: bool, message: str) -> None:
+        self._api_save.setEnabled(True)
+        if ok:
             self._api_key.clear()
             self._status_label.setText(tr("ai_status_key_saved").format(provider=provider))
-            self.api_key_saved.emit(provider, api_key)
-            self._refresh_provider_status()
-            self._update_capabilities_display()
+            self.api_key_saved.emit(provider, "")
+            self._refresh_async()
         else:
-            self._status_label.setText(tr("ai_status_error").format(msg=result.message))
+            self._status_label.setText(tr("ai_status_error").format(msg=message))
 
     def _on_test_connection(self) -> None:
-        provider = str(self._provider_mode.currentData())
-        if provider == "auto":
-            provider = self._ai.get_active_provider() or "openrouter"
-        self._status_label.setText(tr("ai_status_testing").format(provider=provider))
-        # Test in background thread
-        import threading
-        def test():
+        mode = str(self._provider_mode.currentData())
+        self._test_connection_btn.setEnabled(False)
+
+        def work() -> None:
+            provider = mode
             try:
+                if provider not in self.PROVIDERS:
+                    provider = self._ai.get_active_provider() or ""
+                if not provider:
+                    self._status_text.emit(tr("ai_status_error").format(msg="no active provider"))
+                    return
+                self._status_text.emit(tr("ai_status_testing").format(provider=provider))
                 result = self._ai.test_provider_connection(provider)
                 if result.ok:
-                    self._status_label.setText(tr("ai_status_connected").format(provider=provider))
+                    self._status_text.emit(tr("ai_status_connected").format(provider=provider))
                 else:
-                    self._status_label.setText(tr("ai_status_connection_failed").format(msg=result.message))
-            except Exception as exc:
-                self._status_label.setText(tr("ai_status_error").format(msg=str(exc)))
-        threading.Thread(target=test, daemon=True, name="AIConnectionTest").start()
+                    self._status_text.emit(tr("ai_status_connection_failed").format(msg=result.message))
+            except Exception as exc:  # noqa: BLE001
+                self._status_text.emit(tr("ai_status_error").format(msg=self._failure(exc)))
+            finally:
+                self._test_done.emit()
+
+        self._run_bg("AIConnectionTest", work)
 
     def _on_clear_all_keys(self) -> None:
-        for provider in ("ollama", "openrouter", "paxsenix", "nvidia"):
-            self._ai.set_provider_api_key(provider, "")
         self._api_key.clear()
-        self._status_label.setText(tr("ai_status_keys_cleared"))
-        self._refresh_provider_status()
+
+        def work() -> None:
+            failures: list[str] = []
+            for provider in self.PROVIDERS:
+                try:
+                    result = self._ai.set_provider_api_key(provider, "")
+                    if not result.ok:
+                        failures.append(f"{provider}: {result.message}")
+                except Exception as exc:  # noqa: BLE001
+                    failures.append(f"{provider}: {self._failure(exc)}")
+            if failures:
+                self._status_text.emit(tr("ai_status_error").format(msg="; ".join(failures)))
+            else:
+                self._status_text.emit(tr("ai_status_keys_cleared"))
+            self._refresh_request.emit()
+
+        self._run_bg("AIKeysClear", work)
+
+    # ---- model selection -----------------------------------------------
+    def _on_model_chosen(self, *_args) -> None:
+        model = self._model_combo.currentText().strip()
+        mode = str(self._provider_mode.currentData())
+        if not model or mode not in self.PROVIDERS:
+            return
+        self._model_combo.setEnabled(False)
+
+        def work() -> None:
+            try:
+                result = self._ai.set_provider_model(mode, model)
+                ok, message = bool(result.ok), str(result.message)
+            except Exception as exc:  # noqa: BLE001
+                ok, message = False, self._failure(exc)
+            self._model_applied.emit(mode, model, ok, message)
+
+        self._run_bg("AIModelSelect", work)
+
+    def _on_model_applied(self, provider: str, model: str, ok: bool, message: str) -> None:
+        if ok:
+            self._status_label.setText(tr("Model for {provider}: {model}", "Model for {provider}: {model}").format(provider=provider, model=model))
+        else:
+            self._status_label.setText(tr("ai_status_error").format(msg=message))
+        self._refresh_async()
 
     def _on_biome_recipes(self) -> None:
         env = self._bio_env.currentText()
@@ -299,27 +425,64 @@ class AiModelConfigWidget(QWidget):
         self._bio_output.setPlainText("\n".join(lines))
 
     def _refresh_provider_status(self) -> None:
-        """Update the status labels for each provider."""
-        for provider_id, label in self._provider_status.items():
-            has_key = self._ai.has_provider_api_key(provider_id)
-            is_active = (self._ai.provider_mode() == provider_id or
-                         (self._ai.provider_mode() == "auto" and self._ai.get_active_provider() == provider_id))
-            if is_active:
-                prefix = "🟢 "
-            elif has_key:
-                prefix = "🟡 "
-            else:
-                prefix = "⚪ "
-            label.setText(f"{prefix}{tr(f'provider_{provider_id}')}: {tr('configured' if has_key else 'not_configured')}")
+        """Compatibility wrapper: all status/capability reads are asynchronous now."""
+        self._refresh_async()
 
     def _update_capabilities_display(self) -> None:
-        """Show capabilities for the selected provider."""
-        provider = str(self._provider_mode.currentData())
-        caps = self._ai.get_provider_capabilities(provider)
-        if caps:
-            models = caps.get("models") or []
-            self._current_model_label.setText(str(models[0]) if models else "—")
-            lines = []
+        """Compatibility wrapper (see _refresh_provider_status)."""
+        self._refresh_async()
+
+    def _refresh_async(self, *_args) -> None:
+        """Read key status, mode, capabilities and the live model catalog off the GUI thread."""
+        mode = str(self._provider_mode.currentData())
+        self._refresh_serial += 1
+        serial = self._refresh_serial
+        self._model_refresh_btn.setEnabled(False)
+
+        def work() -> None:
+            info: dict = {"mode": mode, "has_key": {}, "errors": []}
+            try:
+                for provider_id in self.PROVIDERS:
+                    info["has_key"][provider_id] = bool(self._ai.has_provider_api_key(provider_id))
+                info["server_mode"] = self._ai.provider_mode()
+                info["active"] = self._ai.get_active_provider()
+                provider = mode if mode in self.PROVIDERS else (info["active"] if mode == "auto" else None)
+                info["provider"] = provider
+                if provider:
+                    info["caps"] = self._ai.get_provider_capabilities(provider)
+                    info["models"] = self._ai.list_provider_models(provider)
+            except Exception as exc:  # noqa: BLE001
+                info["errors"].append(self._failure(exc))
+            self._info_ready.emit(serial, info)
+
+        self._run_bg("AIModelConfigRefresh", work)
+
+    def _apply_info(self, serial: int, info: dict) -> None:
+        if serial != self._refresh_serial:
+            return  # a newer refresh is in flight
+        self._model_refresh_btn.setEnabled(True)
+        if self._sync_mode and info.get("server_mode"):
+            index = self._provider_mode.findData(info["server_mode"])
+            if index >= 0 and index != self._provider_mode.currentIndex():
+                self._provider_mode.blockSignals(True)
+                self._provider_mode.setCurrentIndex(index)
+                self._provider_mode.blockSignals(False)
+            self._sync_mode = False
+        server_mode = info.get("server_mode") or info.get("mode")
+        active = info.get("active")
+        for provider_id, label in self._provider_status.items():
+            has_key = bool(info.get("has_key", {}).get(provider_id))
+            is_active = server_mode == provider_id or (server_mode == "auto" and active == provider_id)
+            prefix = "🟢 " if is_active else ("🟡 " if has_key else "⚪ ")
+            label.setText(f"{prefix}{tr(f'provider_{provider_id}')}: {tr('configured' if has_key else 'not_configured')}")
+
+        provider = info.get("provider")
+        caps = info.get("caps")
+        models_info = info.get("models") or {}
+        models = [str(m) for m in (models_info.get("models") or [])]
+        selected = str(models_info.get("selected") or "")
+        lines: list[str] = []
+        if isinstance(caps, dict):
             if caps.get("supports_streaming"):
                 lines.append("✓ " + tr("cap_streaming"))
             if caps.get("supports_tools"):
@@ -328,12 +491,35 @@ class AiModelConfigWidget(QWidget):
                 lines.append("✓ " + tr("cap_vision"))
             if caps.get("max_tokens"):
                 lines.append(f"• {tr('cap_max_tokens')}: {caps['max_tokens']:,}")
-            if models:
-                lines.append(f"• {tr('cap_models')}: {', '.join(models[:5])}" + ("…" if len(models) > 5 else ""))
-            self._capabilities_text.setText("\n".join(lines) if lines else tr("cap_unknown"))
-        else:
-            self._current_model_label.setText("—")
-            self._capabilities_text.setText(tr("cap_unknown"))
+            if not models:
+                models = [str(m) for m in (caps.get("models") or [])]
+        if models:
+            source = models_info.get("source")
+            suffix = f" ({source})" if source else ""
+            lines.append(f"• {tr('cap_models')}: {len(models)}{suffix}")
+        if models_info.get("error"):
+            lines.append("⚠ " + tr("Model catalog: {error}", "Model catalog: {error}").format(error=models_info["error"]))
+        for err in info.get("errors", ()):
+            lines.append("⚠ " + err)
+        self._capabilities_text.setText("\n".join(lines) if lines else tr("cap_unknown"))
+        self._current_model_label.setText(selected or (models[0] if models else "—"))
+
+        typed = self._model_combo.currentText()
+        self._model_combo.blockSignals(True)
+        self._model_combo.clear()
+        self._model_combo.addItems(models)
+        if selected:
+            at = self._model_combo.findText(selected)
+            if at >= 0:
+                self._model_combo.setCurrentIndex(at)
+            else:
+                self._model_combo.setEditText(selected)
+        elif typed:
+            self._model_combo.setEditText(typed)
+        self._model_combo.blockSignals(False)
+        self._model_combo.setEnabled(bool(provider))
+        if not provider:
+            self._model_combo.setEditText("")
 
     def _on_language_changed(self) -> None:
         """Rebuild UI text when language changes."""
@@ -370,13 +556,9 @@ class AiModelConfigWidget(QWidget):
         self._provider_mode.setFocus()
 
     def refresh(self) -> None:
-        """Refresh all dynamic content."""
-        self._refresh_provider_status()
-        self._update_capabilities_display()
-        current = self._ai.provider_mode()
-        idx = self._provider_mode.findData(current)
-        if idx >= 0:
-            self._provider_mode.setCurrentIndex(idx)
+        """Refresh all dynamic content (asynchronous)."""
+        self._sync_mode = True
+        self._refresh_async()
 
 
 # Need to import QTextEdit for the biome output

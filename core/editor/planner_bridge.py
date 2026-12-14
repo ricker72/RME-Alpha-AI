@@ -132,8 +132,14 @@ class WorkspacePlannerBridge:
         from core.world_generator.hierarchical_architectural_planner import HierarchicalArchitecturalPlanner
         from core.world_generator.mapper_planner import build_mapper_plan
 
+        governed_objective = objective
+        objective, _marker, _contract = objective.partition("[[RME_GOVERNANCE_CONTRACT]]")
+        objective = objective.strip() or governed_objective
         started = time.monotonic()
-        logger.info("PLANNER_STAGE_BEGIN stage=memory objective_chars=%s", len(objective))
+        logger.info(
+            "PLANNER_STAGE_BEGIN stage=memory objective_chars=%s governed_chars=%s",
+            len(objective), len(governed_objective),
+        )
         memory = self.memory()
         logger.info("PLANNER_STAGE_END stage=memory elapsed_ms=%.1f", (time.monotonic() - started) * 1000)
         stage_started = time.monotonic()
@@ -269,13 +275,13 @@ class WorkspacePlannerBridge:
         try:
             stage_started = time.monotonic()
             ai_proposal = (
-                    self.experience.ai_plan(objective, context=ai_context, mode=provider_mode)
+                    self.experience.ai_plan(governed_objective, context=ai_context, mode=provider_mode)
                     if self.database_server_mode == "LOCAL_SERVER"
-                    else self.model_orchestrator.propose(objective, context=ai_context, mode=provider_mode)
+                    else self.model_orchestrator.propose(governed_objective, context=ai_context, mode=provider_mode)
             )
         except (OSError, RuntimeError, ValueError) as exc:
             self.last_error = f"AI gateway: {type(exc).__name__}: {exc}"
-            ai_proposal = self.model_orchestrator.propose(objective, context=ai_context)
+            ai_proposal = self.model_orchestrator.propose(governed_objective, context=ai_context)
         logger.info("PLANNER_STAGE_END stage=ai_proposal elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
         stage_started = time.monotonic()
         plan = build_mapper_plan(
@@ -459,6 +465,16 @@ class WorkspacePlannerBridge:
         if self.database_server_mode != "LOCAL_SERVER":
             return {"status": "PASS", "active_provider": "none"}
         return self.experience.get_active_ai_provider()
+
+    def list_ai_models(self, provider: str) -> dict[str, Any]:
+        if self.database_server_mode != "LOCAL_SERVER":
+            return {"status": "FAIL", "provider": provider, "models": [], "error": "local_server_required"}
+        return self.experience.list_ai_models(provider)
+
+    def set_ai_model(self, provider: str, model: str) -> dict[str, Any]:
+        if self.database_server_mode != "LOCAL_SERVER":
+            raise RuntimeError("AI model selection requires the local Planner server")
+        return self.experience.set_ai_model(provider, model)
 
 
 __all__ = ["WorkspacePlannerBridge"]

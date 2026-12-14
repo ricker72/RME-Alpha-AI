@@ -654,7 +654,7 @@ def mapper_plan_to_color_blueprint(
             (x, y, floor)
             for x in range(bounds["min_x"], bounds["max_x"] + 1)
             for y in range(bounds["min_y"], bounds["max_y"] + 1)
-            for floor in range(0, 16)
+            for floor in (int(requested.get("z", z)),)
         }
         for mask in blueprint.layers.values():
             mask.erase(position for position in tuple(mask.cells) if position not in allowed)

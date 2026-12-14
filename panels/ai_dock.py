@@ -475,8 +475,21 @@ class AiDock(QDockWidget):
 
         def generate() -> None:
             try:
+                started = time.monotonic()
+                logger.info("AI_GENERATE_BEGIN serial=%s prompt_chars=%s", serial, len(prompt))
                 result = self._ai.generate_proposal(prompt)
+                logger.info(
+                    "AI_GENERATE_PROPOSAL_END serial=%s ok=%s elapsed_ms=%.1f",
+                    serial, result.ok, (time.monotonic() - started) * 1000,
+                )
+                preview_started = time.monotonic()
                 preview = self._ai.preview_current() if result.ok else None
+                logger.info(
+                    "AI_GENERATE_PREVIEW_END serial=%s ok=%s elapsed_ms=%.1f total_ms=%.1f",
+                    serial, getattr(preview, "ok", None),
+                    (time.monotonic() - preview_started) * 1000,
+                    (time.monotonic() - started) * 1000,
+                )
             except Exception as exc:  # noqa: BLE001 - provider failures must not terminate Qt
                 logger.exception("AI_PROPOSAL_WORKER_EXCEPTION serial=%s", serial)
                 self.generation_failed.emit(f"{type(exc).__name__}: {exc}")
@@ -556,7 +569,13 @@ class AiDock(QDockWidget):
 
         def approve() -> None:
             try:
+                started = time.monotonic()
+                logger.info("AI_APPROVE_BEGIN serial=%s", serial)
                 result = self._ai.approve_proposal()
+                logger.info(
+                    "AI_APPROVE_END serial=%s ok=%s elapsed_ms=%.1f",
+                    serial, result.ok, (time.monotonic() - started) * 1000,
+                )
             except Exception as exc:  # noqa: BLE001 - worker failures must not terminate Qt
                 logger.exception("AI_APPROVAL_WORKER_EXCEPTION serial=%s", serial)
                 self.approval_failed.emit(f"{type(exc).__name__}: {exc}")

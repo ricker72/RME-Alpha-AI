@@ -50,6 +50,7 @@ def _tree(source: str, target: str, datas: list[tuple[str, str]]) -> None:
 # Hidden imports
 # ---------------------------------------------------------------------------
 hiddenimports = [
+    "mcp_server",
     "PySide6",
     "PySide6.QtCore",
     "PySide6.QtGui",
@@ -212,11 +213,47 @@ exe = EXE(
     entitlements_file=None,
 )
 
+# Separate console-subsystem executable for MCP clients. STDIO transports need
+# inherited stdin/stdout handles; the GUI executable uses the windowed loader.
+mcp_analysis = Analysis(
+    ["mcp_stdio_proxy.py"],
+    pathex=[ROOT],
+    binaries=[],
+    datas=[],
+    hiddenimports=["windows_secret_store"],
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=[],
+    win_no_prefer_redirects=False,
+    win_private_assemblies=False,
+    cipher=None,
+    noarchive=False,
+)
+mcp_pyz = PYZ(mcp_analysis.pure, mcp_analysis.zipped_data, cipher=None)
+mcp_exe = EXE(
+    mcp_pyz,
+    mcp_analysis.scripts,
+    [],
+    exclude_binaries=True,
+    name="RME_Alpha_AI_MCP",
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    console=True,
+    disable_windowed_traceback=False,
+)
+
 coll = COLLECT(
     exe,
+    mcp_exe,
     a.binaries,
     a.zipfiles,
     a.datas,
+    mcp_analysis.binaries,
+    mcp_analysis.zipfiles,
+    mcp_analysis.datas,
     strip=False,
     upx=True,
     upx_exclude=[],

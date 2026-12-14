@@ -3614,6 +3614,24 @@ class CertifiedCoreAdapter(BaseWorkspaceEngine):
         except Exception as exc:
             return CoreOperationResult(False, f"Active AI provider failed: {exc}")
 
+    def list_ai_provider_models(self, provider: str) -> CoreOperationResult:
+        if self._agent_service is None:
+            return CoreOperationResult(False, "Local AI gateway unavailable")
+        try:
+            payload = self._agent_service.list_ai_models(provider)
+            return CoreOperationResult(True, "AI provider models", payload)
+        except Exception as exc:  # noqa: BLE001 - local service boundary.
+            return CoreOperationResult(False, f"AI provider models failed: {exc}")
+
+    def set_ai_provider_model(self, provider: str, model: str) -> CoreOperationResult:
+        if self._agent_service is None:
+            return CoreOperationResult(False, "Local AI gateway unavailable")
+        try:
+            payload = self._agent_service.set_ai_model(provider, model)
+            return CoreOperationResult(True, "AI provider model updated", payload)
+        except Exception as exc:  # noqa: BLE001 - local service boundary.
+            return CoreOperationResult(False, f"AI provider model rejected: {exc}")
+
     def finalize_ai_proposal(self, proposal_id: str, status: str) -> CoreOperationResult:
         result = super().finalize_ai_proposal(proposal_id, status)
         if not result.ok or self._agent_service is None:
@@ -3645,6 +3663,23 @@ class CertifiedCoreAdapter(BaseWorkspaceEngine):
     def approve_ai(self, proposal_id: str) -> CoreOperationResult:
         return self.finalize_ai_proposal(proposal_id, "approved")
 
+    def _prefetch_tile_blocks(self, coords: Iterable[tuple[int, int, int]], block: int = 256) -> int:
+        """Load each indexed 256x256 source block once before per-tile reads."""
+        if not (self._project_path and self._world_dict.get("rme_import_mode") == "indexed"):
+            return 0
+        block = max(1, int(block))
+        blocks: set[tuple[int, int, int]] = set()
+        for x, y, z in coords:
+            x, y, z = int(x), int(y), int(z)
+            if not self._coordinate_is_loaded(x, y, z):
+                blocks.add(((x // block) * block, (y // block) * block, z))
+        started = time.perf_counter()
+        for bx, by, bz in sorted(blocks):
+            self.get_map_chunk(bx, by, bz, block, block)
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        logger.info("AI_PREFETCH_BLOCKS blocks=%s elapsed_ms=%.1f", len(blocks), elapsed_ms)
+        return len(blocks)
+
     def materialize_ai_preview(self, proposal_id: str) -> CoreOperationResult:
         proposal = self._proposals.get(proposal_id)
         if proposal is None:
@@ -3652,11 +3687,14 @@ class CertifiedCoreAdapter(BaseWorkspaceEngine):
         if self._agent_service is None:
             return CoreOperationResult(False, "Certified Mapper Planner unavailable")
         output: Path | None = None
+        started = time.perf_counter()
+        logger.info("AI_PREVIEW_BEGIN proposal=%s prompt_chars=%s", proposal_id[:8], len(proposal.prompt))
         try:
             report = self._agent_service.generate(
                 proposal.prompt,
                 output_name=f"ai_preview_{proposal_id}.otbm",
             )
+            logger.info("AI_PREVIEW_STAGE generate_otbm elapsed_ms=%.1f", (time.perf_counter() - started) * 1000)
             learning = report.get("experience_learning", {})
             experience_id = str(learning.get("experience_id", ""))
             if experience_id:
@@ -3666,6 +3704,7 @@ class CertifiedCoreAdapter(BaseWorkspaceEngine):
             from core.otbm import OTBMImporter
 
             imported = OTBMImporter(validate=True).import_file(output)
+            logger.info("AI_PREVIEW_STAGE import_otbm elapsed_ms=%.1f", (time.perf_counter() - started) * 1000)
             if not imported.get("success"):
                 return CoreOperationResult(
                     False,
@@ -3705,6 +3744,14 @@ class CertifiedCoreAdapter(BaseWorkspaceEngine):
             changes: list[dict[str, Any]] = []
             seen_tiles: set[tuple[int, int, int]] = set()
             source_tiles: Any = indexed_tiles or getattr(world_model, "tiles", {}).values()
+            logger.info("AI_PREVIEW_STAGE read_tiles tiles=%s elapsed_ms=%.1f", len(source_tiles), (time.perf_counter() - started) * 1000)
+            self._prefetch_tile_blocks(
+                (int(tile["x"]), int(tile["y"]), int(tile["z"]))
+                if isinstance(tile, dict)
+                else (int(tile.x), int(tile.y), int(tile.z))
+                for tile in source_tiles
+            )
+            compare_started = time.perf_counter()
             for tile in source_tiles:
                 if isinstance(tile, dict):
                     coord = TileCoord(int(tile["x"]), int(tile["y"]), int(tile["z"]))
@@ -3737,9 +3784,12 @@ class CertifiedCoreAdapter(BaseWorkspaceEngine):
                 before = self.get_tile_stack(coord.x, coord.y, coord.z)
                 if before != after:
                     changes.append({"x": coord.x, "y": coord.y, "z": coord.z, "after": after})
+            logger.info("AI_PREVIEW_STAGE compare_tiles changed=%s elapsed_ms=%.1f", len(changes), (time.perf_counter() - compare_started) * 1000)
             from workspace_core.editor.stack_normalizer import normalize_changes
 
+            normalize_started = time.perf_counter()
             changes, normalization = normalize_changes(changes, self.get_item_type_catalog())
+            logger.info("AI_PREVIEW_END changed=%s normalize_ms=%.1f total_ms=%.1f", len(changes), (time.perf_counter() - normalize_started) * 1000, (time.perf_counter() - started) * 1000)
             return CoreOperationResult(
                 True,
                 f"Certified AI preview materialized: {len(changes)} changed tile(s)",
