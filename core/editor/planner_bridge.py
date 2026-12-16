@@ -180,16 +180,18 @@ class WorkspacePlannerBridge:
         external = TibiaExternalKnowledge(self.root)
         if external.wiki_url:
             ai_context["tibia_external_knowledge"] = external.query(objective)
-        visual_match = re.search(r"VISUAL_REFERENCE_IMAGE=(.+?)(?:\n|$)", objective)
-        if visual_match:
-            visual_path = Path(visual_match.group(1).strip()).expanduser()
-            if visual_path.is_file():
-                ai_context["reference_image_path"] = str(visual_path)
-                ai_context["visual_reference_policy"] = {
-                    "mode": "analyze_then_reconstruct",
-                    "allow_pixel_copy": False,
-                    "low_detail_behavior": "report uncertainty and create an original variant",
-                }
+        # The objective is whitespace-normalised to ONE line before it gets here, so the old
+        # "until end of line" regex swallowed the whole prompt. Use the quoted directive instead.
+        from core.world_generator.image_blueprint import parse_image_directive
+
+        image_directive = parse_image_directive(objective)
+        if image_directive:
+            ai_context["reference_image_path"] = image_directive["path"]
+            ai_context["visual_reference_policy"] = {
+                "mode": "analyze_then_reconstruct",
+                "allow_pixel_copy": False,
+                "low_detail_behavior": "report uncertainty and create an original variant",
+            }
         material_brief: dict[str, Any] = {}
         reference_brief: dict[str, Any] = {}
         technical_grammar: dict[str, Any] = {}
@@ -263,13 +265,23 @@ class WorkspacePlannerBridge:
             "packages": visual_knowledge,
             "instruction": "Use every available floor, official minimap colors, roles, connectors, and transitions; never replay coordinates.",
         }
+        neon_started = time.monotonic()
         try:
             from core.world_generator.neon_reference_store import NeonReferenceStore
             neon = NeonReferenceStore()
             if neon.enabled:
                 ai_context["shared_reference_knowledge"] = neon.search(objective, limit=6)
-        except (OSError, RuntimeError, ValueError):
+                logger.info(
+                    "NEON_SEARCH_OK rows=%s terms=%s elapsed_ms=%.1f",
+                    len(ai_context["shared_reference_knowledge"]), neon.search_terms(objective),
+                    (time.monotonic() - neon_started) * 1000,
+                )
+        except Exception as exc:  # noqa: BLE001 - psycopg errors are not OSError/RuntimeError
             ai_context["shared_reference_knowledge"] = []
+            logger.warning(
+                "NEON_SEARCH_FAILED error_type=%s detail=%s elapsed_ms=%.1f",
+                type(exc).__name__, str(exc)[:160], (time.monotonic() - neon_started) * 1000,
+            )
         ai_context["certified_rme_grammar"] = technical_grammar
         ai_context["validated_experience_rules"] = experience_guidance
         try:
@@ -335,6 +347,12 @@ class WorkspacePlannerBridge:
             semantic_ai_guidance=ai_proposal.get("guidance", {}),
         )
         plan.reference_style.setdefault("semantic_ai", {})["proposal_id"] = str(ai_proposal.get("proposal_id", ""))
+        if image_directive:
+            plan.policies["image_reference"] = image_directive
+            logger.info(
+                "IMAGE_REFERENCE_ACTIVE file=%s tiles=%sx%s floor=%s",
+                Path(image_directive["path"]).name, image_directive["cols"], image_directive["rows"] or "auto", image_directive["floor"],
+            )
         logger.info("PLANNER_STAGE_END stage=build_mapper_plan elapsed_ms=%.1f total_ms=%.1f", (time.monotonic() - stage_started) * 1000, (time.monotonic() - started) * 1000)
         try:
             hierarchy = HierarchicalArchitecturalPlanner(self.root).enrich(plan)

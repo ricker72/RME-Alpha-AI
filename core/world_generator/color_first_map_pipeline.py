@@ -116,7 +116,15 @@ def _generate_color_first_map_impl(
         .bind_rme_brush_engine(brush_engine)
     )
     hierarchical_audit = HierarchicalArchitecturalPlanner(base).enrich(plan)
-    blueprint = mapper_plan_to_color_blueprint(plan, name="necro-color-first")
+    image_reference = plan.policies.get("image_reference")
+    if image_reference:
+        # Geometry comes from the reference image; materials still go through the certified palette.
+        from core.world_generator.image_blueprint import image_reference_to_blueprint
+
+        blueprint = image_reference_to_blueprint(image_reference, palette, name="necro-color-first")
+        plan.policies["image_reference_report"] = blueprint.metadata.get("image_reference", {})
+    else:
+        blueprint = mapper_plan_to_color_blueprint(plan, name="necro-color-first")
     from core.world_generator.decision_board import validate_blueprint_topology
     topology_validation = validate_blueprint_topology(blueprint)
     if topology_validation["status"] != "PASS":

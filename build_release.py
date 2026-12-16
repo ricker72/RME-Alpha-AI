@@ -63,7 +63,8 @@ def _remove_previous_artifacts() -> None:
         if not path.is_dir() or path in {STAGING_BUILD, STAGING_DIST}:
             continue
         if path.name.startswith(("build", "dist")):
-            _safe_remove(path)
+            if not _safe_remove(path, required=False):
+                print(f"WARNING: preserving locked build artifact: {path}", file=sys.stderr)
     for pattern in ("build*.log", "dist*.log"):
         for path in ROOT.glob(pattern):
             _safe_remove(path, required=False)

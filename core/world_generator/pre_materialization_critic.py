@@ -24,7 +24,12 @@ class PreMaterializationCritic:
             if not any((x + dx, y + dy, z) in roads for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
         )
         structure_tokens = Counter(blueprint.mask(BlueprintLayer.STRUCTURE_GROUND).cells.values())
-        composition_layers = (BlueprintLayer.TERRAIN, BlueprintLayer.ROAD, BlueprintLayer.NATURE)
+        # Maps rebuilt from an image only guarantee terrain: roads/nature are not invented from a picture.
+        composition_layers = (
+            (BlueprintLayer.TERRAIN,)
+            if blueprint.metadata.get("source") == "ImageReference"
+            else (BlueprintLayer.TERRAIN, BlueprintLayer.ROAD, BlueprintLayer.NATURE)
+        )
         composition_counts = {
             layer.name.lower(): len(blueprint.mask(layer).cells)
             for layer in composition_layers
@@ -42,7 +47,8 @@ class PreMaterializationCritic:
             "missing_composition_layers": missing_composition_layers,
         }
         return {
-            "status": "PASS" if all(checks.values()) else "BLOCKED",
+            # `missing_composition_layers` is a diagnostic list (empty == good); only booleans gate.
+            "status": "PASS" if all(v for v in checks.values() if isinstance(v, bool)) else "BLOCKED",
             "checks": checks,
             "metrics": {
                 "boat_positions": len(boat_positions),

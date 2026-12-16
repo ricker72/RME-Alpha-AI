@@ -79,7 +79,7 @@ class NeonReferenceStore:
             return token
 
     def _data_api_request(self, method: str, resource: str, *, query: dict[str, str] | None = None,
-                          payload: Any = None, prefer: str = "") -> Any:
+                          payload: Any = None, prefer: str = "", _retried: bool = False) -> Any:
         url = f"{self.data_api_url}/{resource}"
         if query:
             url += "?" + urlencode(query, safe="*")
@@ -99,6 +99,12 @@ class NeonReferenceStore:
                 raw = response.read(2 * 1024 * 1024)
                 return json.loads(raw.decode("utf-8")) if raw else None
         except HTTPError as exc:
+            if exc.code in (401, 403) and not _retried:
+                # The short-lived anonymous token expired: fetch a new one and retry once.
+                self._anonymous_token = ""
+                self._token_expires_at = 0.0
+                return self._data_api_request(method, resource, query=query, payload=payload,
+                                              prefer=prefer, _retried=True)
             # Do not expose response bodies, which may contain remote data.
             raise RuntimeError(f"Neon Data API returned HTTP {exc.code}") from None
         except (URLError, TimeoutError, OSError) as exc:
@@ -176,32 +182,68 @@ class NeonReferenceStore:
                      json.dumps(summary["gameplay_entity_counts"])),
                 )
 
+    _STOPWORDS = frozenset((
+        "with", "that", "this", "from", "into", "have", "make", "map", "mapa", "para", "como", "con", "una",
+        "uno", "los", "las", "del", "que", "por", "the", "and", "for", "area", "zona", "diseno", "design",
+        "create", "crear", "hacer", "quiero", "town", "ciudad", "hunt", "style", "estilo", "real", "name",
+        "test", "cerca", "cercana", "cercano", "oscuro", "oscura", "oscuras", "dark", "nearby", "with",
+    ))
+
+    @classmethod
+    def search_terms(cls, query: str) -> list[str]:
+        """Keywords of a free-text objective (the old code searched the whole sentence)."""
+        import re
+        import unicodedata
+
+        text = unicodedata.normalize("NFKD", str(query)).encode("ascii", "ignore").decode("ascii").casefold()
+        terms: list[str] = []
+        for token in re.findall(r"[a-z0-9]{4,}", text):
+            if token not in cls._STOPWORDS and not token.isdigit() and token not in terms:
+                terms.append(token)
+        return terms[:8]
+
     def search(self, query: str, limit: int = 8) -> list[dict[str, Any]]:
+        import re
+
+        limit = max(1, min(32, int(limit)))
+        text = str(query or "").strip()
+        terms = self.search_terms(text) if text else []
+        if text and not terms:  # very short query: keep the literal behaviour
+            terms = [re.sub(r"[^a-z0-9 _-]", "", text.casefold())[:60]] if re.sub(r"[^a-z0-9]", "", text.casefold()) else []
+        select = ("source_sha256,source_label,source_kind,client_version,parser_version,floors,"
+                  "material_frequency,gameplay_entity_counts")
+
+        def rank(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            return sorted(rows, key=lambda r: -sum(t in str(r.get("name", "")).casefold() for t in terms))
+
         if not self.postgres_enabled:
+            if terms:
+                clauses = ",".join(f"source_label.ilike.*{term}*" for term in terms)
+                flt = {"or": f"({clauses})"}
+            else:
+                flt = {"source_label": "not.is.null"}
             rows = self._data_api_request(
                 "GET", "map_observation_summaries",
-                query={
-                    "select": "source_sha256,source_label,source_kind,client_version,parser_version,floors,material_frequency,gameplay_entity_counts",
-                    "source_label": f"ilike.*{query[:120]}*" if query else "not.is.null",
-                    "order": "updated_at.desc", "limit": str(max(1, min(32, int(limit)))),
-                },
+                query={"select": select, **flt, "order": "updated_at.desc", "limit": str(limit)},
             ) or []
-            return [{"name": row["source_label"], "source": "Neon aggregate observations",
-                     "observation_summary": {**row,
-                         "privacy": "aggregate only; no coordinates, stacks, or local paths"}}
-                    for row in rows if isinstance(row, dict)]
+            return rank([{"name": row["source_label"], "source": "Neon aggregate observations",
+                          "observation_summary": {**row,
+                              "privacy": "aggregate only; no coordinates, stacks, or local paths"}}
+                         for row in rows if isinstance(row, dict)])
+        patterns = [f"%{term}%" for term in terms] or ["%"]
         with self._connect() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT name,source_label,profile,material_roles FROM reference_maps WHERE lower(name) LIKE lower(%s) ORDER BY updated_at DESC LIMIT %s",
-                    (f"%{query}%", max(1, min(32, int(limit)))),
+                    "SELECT name,source_label,profile,material_roles FROM reference_maps "
+                    "WHERE lower(name) LIKE ANY(%s) ORDER BY updated_at DESC LIMIT %s",
+                    (patterns, limit),
                 )
                 results = [{"name": n, "source": s, "profile": p, "material_roles": m} for n, s, p, m in cursor.fetchall()]
                 try:
                     cursor.execute(
                         "SELECT source_sha256,source_label,source_kind,client_version,parser_version,floors,material_frequency,gameplay_entity_counts "
-                        "FROM map_observation_summaries WHERE lower(source_label) LIKE lower(%s) "
-                        "ORDER BY updated_at DESC LIMIT %s", (f"%{query}%", max(1, min(32, int(limit))))
+                        "FROM map_observation_summaries WHERE lower(source_label) LIKE ANY(%s) "
+                        "ORDER BY updated_at DESC LIMIT %s", (patterns, limit)
                     )
                     for sha, label, kind, version, parser, floors, materials, entities in cursor.fetchall():
                         results.append({"name": label, "source": "Neon aggregate observations", "observation_summary": {
@@ -214,4 +256,4 @@ class NeonReferenceStore:
                     # Existing deployments may not have applied migration 002 yet.
                     if "map_observation_summaries" not in str(exc):
                         raise
-                return results[:max(1, min(32, int(limit)))]
+                return rank(results)[:limit]

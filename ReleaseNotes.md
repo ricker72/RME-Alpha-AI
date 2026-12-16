@@ -1,64 +1,72 @@
-# 🗺️ RME Alpha AI — v1.0.9 Alpha
+<div align="center">
 
-![Release](https://img.shields.io/badge/RELEASE-v1.0.9--alpha-7c3aed?style=for-the-badge&logo=github)
-![Windows](https://img.shields.io/badge/WINDOWS-x64-0078D4?style=for-the-badge&logo=windows11)
-![Shared knowledge](https://img.shields.io/badge/SHARED_KNOWLEDGE-NEON-00e599?style=for-the-badge&logo=postgresql)
+# 🗺️ RME Alpha AI — Version 1.1.0
 
-**Rev. 18 · 14 de diciembre de 2026**
+### Revision 19 · MCP & AI Provider Reliability
 
-> [!IMPORTANT]
-> RME aprende de los mapas que abres y guardas. Comparte con Neon resúmenes estadísticos; los mapas, coordenadas y stacks permanecen locales.
+![Release](https://img.shields.io/badge/RELEASE-v1.1.0-6d5dfc?style=for-the-badge&logo=github)
+![MCP](https://img.shields.io/badge/MCP-STDIO%20FIX-11a8cd?style=for-the-badge&logo=dependabot)
+![Regression tests](https://img.shields.io/badge/FOCUSED%20TESTS-20%20PASSED-18a058?style=for-the-badge&logo=pytest)
+![Build](https://img.shields.io/badge/WINDOWS-x64-0078d4?style=for-the-badge&logo=windows11)
 
-![Flujo animado de observación, Neon y Planner](https://raw.githubusercontent.com/ricker72/RME-Alpha-AI/main/docs/assets/v1.0.9-neon-knowledge-flow.gif)
+**Version:** 1.1.0 (`v1.1.0`)
+**Date:** 2026-12-14 (rev. 19 — MCP and AI provider fixes)
 
-## ✨ Novedades de esta versión
+<img src="https://raw.githubusercontent.com/ricker72/RME-Alpha-AI/main/docs/assets/v1.1.0-mcp-flow.gif" alt="Animated MCP request flow from the client through the authenticated proxy to certified RME services" width="760">
 
-### 🔎 Observación de mapas y aprendizaje compartido
-- Analiza cada OTBM al abrirlo en segundo plano y conserva conocimiento local.
-- Actualiza el análisis al guardar cambios, sin bloquear la edición.
-- El visor **Map Observation Inspector** muestra cobertura y minimapa por piso.
-- Distingue tiles observados, vacíos confirmados y áreas todavía desconocidas.
-- Conserva colores oficiales del minimapa, orden de objetos y atributos de stacks.
-- Registra towns, casas, spawns, NPC y tiendas cuando la fuente los incluye.
-- Reprocesa fuentes JSONL capturadas con el analizador actualizado.
+*More reliable MCP startup, clearer AI provider setup, and steadier map proposals.*
 
-### 🌐 Neon Data API y contexto del Planner
-- Comparte hash, nombre del mapa, pisos, frecuencias de materiales y conteos de entidades.
-- Recibe resúmenes compartidos para el Planner y los modelos configurados.
-- Usa JWT anónimos de corta duración; no incorpora credenciales de Neon.
-- Mantiene aprendizaje local y edición disponibles si Neon no responde.
-- La política de datos permite insertar y consultar agregados; no modificar ni borrar registros.
+</div>
 
-| Dato | Uso | Alcance compartido |
-|---|---|---|
-| Pisos y cobertura | Detectar zonas y niveles observados | Conteos agregados |
-| Grounds y materiales | Mejorar selecciones por bioma | Frecuencias por ID |
-| Entidades | Distinguir casas, spawns, NPC y tiendas | Totales por tipo |
-| Procedencia | Rastrear la fuente del conocimiento | Hash y nombre del mapa |
+## 0. Rev. 19 — MCP & AI Provider Fixes
 
-### 🧰 MCP y reprocesamiento
-- `rme_observe_map_source` registra una fuente de mapa.
-- `rme_get_observation_coverage` consulta cobertura por coordenadas y pisos.
-- `rme_reprocess_observation_source` vuelve a analizar una fuente JSONL.
-- AI Studio y Procedural reciben evidencia agregada para fundamentar sus propuestas.
+> [!NOTE]
+> This release contains fixes made for MCP startup, AI provider configuration, and map proposal reliability.
 
-> [!TIP]
-> Abre **Extras → Map Observation Inspector** para revisar cobertura y minimapa.
+### 🔌 MCP startup and packaged builds
 
-## 📦 Descarga y verificación
+- Added a dedicated console-subsystem `RME_Alpha_AI_MCP.exe` so MCP clients receive the STDIO handles they need without launching the GUI executable as a console process.
+- Updated the MCP control panel to use the dedicated proxy in packaged builds and the Python entry point in development builds.
+- Hardened the STDIO proxy against incomplete messages and a closed IPC bridge, with failures reported to stderr.
 
-| Archivo | Descarga |
-|---|---|
-| Paquete Windows x64 | [RME.Alpha.AI.zip](https://github.com/ricker72/RME-Alpha-AI/releases/download/v1.0.9-alpha/RME.Alpha.AI.zip) |
-| SHA-256 | [RME.Alpha.AI.zip.sha256](https://github.com/ricker72/RME-Alpha-AI/releases/download/v1.0.9-alpha/RME.Alpha.AI.zip.sha256) |
+### 🤖 AI provider configuration
 
-Verifica el archivo descargado en PowerShell:
+- Corrected provider key handling: each provider now uses its own credential length rules, and an empty key clears the saved credential.
+- Refreshes provider configuration after saving or clearing a key, including local versus cloud Ollama configuration.
+- Added live model catalogs and persistent model selection for NVIDIA, OpenRouter, PaxSenix, custom OpenAI-compatible endpoints, and Ollama.
+- Preserves useful Planner server error details when a provider request fails.
+- Moved provider status, model catalog, key, and connection work off the UI thread. API keys are not sent through UI signals.
 
-```powershell
-Get-FileHash .\RME.Alpha.AI.zip -Algorithm SHA256
-```
+### 🗺️ Map proposal reliability
 
-## ✅ Validación de entrega
-- Compilación Windows x64 mediante PyInstaller en modo onedir.
-- Sincronización agregada con Neon verificada; el modo local permanece disponible.
-- El paquete se genera desde `dist_current` e incluye el manual de usuario.
+- Keeps generated road and composition layers on the requested floor and within the requested map area.
+- Warms indexed map tiles before AI proposal preview and approval reads, reducing avoidable delays while retaining the certified edit and visual review path.
+- Adds timing diagnostics around AI generation, preview, and approval to make slow stages easier to identify.
+
+### ✅ Verification
+
+| Check | Result |
+|:---|---:|
+| Focused MCP, map-layer, version, client-context, and release-tool regression tests | **20 passed** |
+| Full local test suite | **682 passed · 18 skipped · 4 failed** |
+| Packaged GUI self-test | **Passed** |
+| Packaged MCP proxy CLI smoke check (`--help`) | **Passed** |
+| Live MCP IPC handshake | **Not verified — no local RME IPC listener was available** |
+| Windows x64 PyInstaller onedir build | **Completed for this release** |
+
+The four full-suite failures are known test mismatches: two assertions expect older NVIDIA model values, one expects an icy-mountain entry in the local OTBM catalog, and one still expects the AI prompt to end before its required governance contract. They remain visible here and are not counted as passing release checks.
+
+> [!WARNING]
+> A bug may still be present. If you encounter one, please report it with the steps to reproduce; we will review it and work to address it as quickly as possible.
+
+---
+
+<div align="center">
+
+### 📦 Release package
+
+The Windows x64 onedir build and SHA-256 checksum will be attached to the GitHub Release for `v1.1.0`.
+
+**RME Alpha AI · Revision 19 · Built for dependable MCP workflows**
+
+</div>

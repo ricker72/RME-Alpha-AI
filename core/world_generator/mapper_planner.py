@@ -563,6 +563,8 @@ def mapper_plan_to_color_blueprint(
             "reference_style": _safe_reference_summary(plan.reference_style),
             "effective_water_margin": effective_water_margin,
             "plan_scale": plan.policies.get("plan_scale", "full"),
+            # _paint_dark_chambers reads this key to pick roshamuul_wall (it was never set).
+            "objective": plan.objective,
         },
     )
     sea = ((x, y, z) for x in range(min_x, max_x + 1) for y in range(min_y, max_y + 1))
@@ -1066,9 +1068,73 @@ def _paint_nature_and_decorations(blueprint: SemanticColorBlueprint, plan: Mappe
         blueprint.metadata["nature_fallback_cells"] = min(3, len(candidates))
 
 
+def _paint_generated_hunts(
+    blueprint: SemanticColorBlueprint,
+    plan: MapperPlan,
+    terrain: set[tuple[int, int, int]],
+    routes: set[tuple[int, int, int]],
+    z: int,
+) -> int:
+    """Procedural multi-floor hunts (see hunt_layout_generator). Returns layouts painted."""
+    from core.world_generator.hunt_layout_generator import build_hunt_layout, paint_hunt_layout
+
+    known: set[str] | None = None
+    try:
+        from core.world_generator.semantic_color_blueprint import SemanticColorPalette
+
+        tokens = SemanticColorPalette.official_defaults().tokens
+        known = {getattr(t, "token_id", "") for t in (tokens.values() if isinstance(tokens, dict) else tokens)}
+    except Exception:  # noqa: BLE001 - token filter is an optimisation only
+        known = None
+    hunts = [r for r in plan.regions if "hunt" in r.tags and "mountain" not in r.tags]
+    city = next((r for r in plan.regions if "city" in r.tags or "pz" in r.tags), None)
+    painted = chamber_tiles = floors = 0
+    for region in hunts:
+        x1, y1, x2, y2 = region.bounds
+        width, height = min(128, x2 - x1 - 8), min(104, y2 - y1 - 8)
+        if width < 48 or height < 40:
+            continue
+        ox, oy = region.anchor[0] - width // 2, region.anchor[1] - height // 2
+        near = min(
+            (r for r in routes if r[2] == z),
+            key=lambda r: abs(r[0] - region.anchor[0]) + abs(r[1] - region.anchor[1]),
+            default=None,
+        )
+        target = near[:2] if near else (city.anchor if city else region.anchor)
+        hint = (max(0, min(width - 1, target[0] - ox)), max(0, min(height - 1, target[1] - oy)))
+        seed = _stable_geometry_hash(region.anchor[0], region.anchor[1], plan.objective) % 1_000_000
+        layout = build_hunt_layout(
+            plan.objective, width, height, seed,
+            entrance_hint=hint,
+            allowed=lambda lx, ly, _ox=ox, _oy=oy: (_ox + lx, _oy + ly, z) in terrain,
+        )
+        result = paint_hunt_layout(
+            blueprint, layout, (ox, oy), z,
+            token_exists=(lambda token: token in known) if known else None,
+            terrain=terrain, routes=routes,
+        )
+        blueprint.metadata.setdefault("hunt_vertical_links", []).extend(result["links"])
+        blueprint.metadata.setdefault("hunt_layouts", []).append(
+            {"region": region.name, "origin": [ox, oy], "size": [width, height], **layout.metrics}
+        )
+        painted += 1
+        floors += len(layout.floors)
+        chamber_tiles += result["tiles"]
+    if painted:
+        blueprint.metadata["generated_hunt_complexes"] = floors
+        blueprint.metadata["generated_hunt_chamber_tiles"] = chamber_tiles
+    return painted
+
+
 def _paint_hunt_geometry(blueprint: SemanticColorBlueprint, plan: MapperPlan, z: int) -> None:
     terrain = set(blueprint.mask(BlueprintLayer.TERRAIN).cells)
     routes = set(blueprint.mask(BlueprintLayer.ROAD).cells)
+    if plan.policies.get("hunt_generator", "layouts") != "legacy":
+        try:
+            if _paint_generated_hunts(blueprint, plan, terrain, routes, z):
+                return
+        except Exception as exc:  # noqa: BLE001 - keep the previous painter as a safety net
+            blueprint.metadata["hunt_generator_error"] = f"{type(exc).__name__}: {exc}"
     complexes = 0
     chamber_tiles = 0
     for region in (value for value in plan.regions if "hunt" in value.tags):
@@ -1215,6 +1281,7 @@ def _paint_multilevel_geometry(blueprint: SemanticColorBlueprint, plan: MapperPl
         links.extend(_paint_mountain_terraces(blueprint, boss, z))
     for mountain in (region for region in plan.regions if "mountain" in region.tags and region is not boss):
         links.extend(_paint_mountain_complex(blueprint, mountain, z))
+    links.extend(blueprint.metadata.pop("hunt_vertical_links", []))
     blueprint.metadata["vertical_links"] = links
     blueprint.metadata["vertical_link_count"] = len(links)
     blueprint.metadata["designed_floors"] = sorted({position[2] for position in blueprint.positions if 0 <= position[2] <= 7})
