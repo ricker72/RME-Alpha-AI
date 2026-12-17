@@ -50,7 +50,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pytest pytest-cov pyvirtualdisplay
+          pip install pytest pytest-cov pyvirtualdisplay pip-audit bandit ruff mypy
 
       - name: Run secret scan (skill.secrets_scan)
         run: python -m tools.skills run skill.secrets_scan
@@ -69,7 +69,9 @@ jobs:
           else
             python -m pytest tests -q --tb=short --cov=. --cov-report=term --cov-report=xml
           fi
-          python -m tools.skills run skill.test_runner --threshold 60 || echo "Coverage below threshold (see report)"
+
+      - name: Run test runner skill report
+        run: python -m tools.skills run skill.test_runner --threshold 60
 
       - name: Upload coverage
         if: always()

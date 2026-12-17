@@ -134,9 +134,11 @@ def test_ai_proposal_carries_version_context():
     service = AIService(engine)
     service.generate_proposal("build a house")
     assert len(engine.prompts) == 1
-    assert engine.prompts[0].endswith("build a house")
+    prompt = engine.prompts[0]
+    assert prompt.startswith("build a house")
+    assert "[[RME_GOVERNANCE_CONTRACT]]" in prompt
     if active_asset_version() is not None:
-        assert engine.prompts[0].startswith("[Active client:")
+        assert "[Active client:" in prompt
 
 
 def test_blank_tileset_stale_id_fixed():

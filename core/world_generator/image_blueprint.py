@@ -502,6 +502,9 @@ def image_reference_to_blueprint(reference: dict[str, Any], palette: Any = None,
     if palette is not None:
         known = set(getattr(palette, "tokens", {}) or {})
 
+    def token_for_raw(token: str, fallback: str) -> str:
+        return token if known is None or token in known else fallback
+
     def token_for(role: str, fallback: str) -> str:
         token = ROLE_TOKEN.get(role, fallback)
         return token if known is None or token in known else fallback
@@ -553,8 +556,10 @@ def image_reference_to_blueprint(reference: dict[str, Any], palette: Any = None,
         interior = [(ox + x, oy + y, z) for x, y in seg.structures]
         walls = [(ox + x, oy + y, z) for x, y in seg.structures
                  if any((x + dx, y + dy) not in seg.structures for dx, dy in N4)]
-        blueprint.paint(BlueprintLayer.STRUCTURE_GROUND, interior, "interior")
-        blueprint.paint(BlueprintLayer.WALL, walls, "wall")
+        floor_token = str(reference.get("floor_token", "interior"))
+        wall_token = str(reference.get("wall_token", "wall"))
+        blueprint.paint(BlueprintLayer.STRUCTURE_GROUND, interior, token_for_raw(floor_token, "interior"))
+        blueprint.paint(BlueprintLayer.WALL, walls, token_for_raw(wall_token, "wall"))
 
     if seg.roads:
         road_cells: dict[str, list[tuple[int, int, int]]] = {}

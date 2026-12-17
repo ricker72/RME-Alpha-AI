@@ -31,13 +31,13 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run skill.secrets_scan
-        run: python -m tools.skills run skill.secrets_scan || true
+        run: python -m tools.skills run skill.secrets_scan
 
       - name: Run skill.static_analysis (bandit, semgrep)
-        run: python -m tools.skills run skill.static_analysis || true
+        run: python -m tools.skills run skill.static_analysis
 
       - name: Run pip-audit
-        run: pip-audit -r requirements.txt || true
+        run: pip-audit -r requirements.txt
 
       - name: Upload SARIF (if semgrep produced)
         if: always()

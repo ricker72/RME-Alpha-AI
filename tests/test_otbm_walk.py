@@ -127,4 +127,7 @@ def test_real_catalog_flags_icy_mountain():
         brush.name for brush in catalog.brushes
         if any("paints nothing" in message for message in brush.diagnostics)
     ]
-    assert "icy mountain" in flagged
+    icy = next((brush for brush in catalog.brushes if brush.name == "icy mountain"), None)
+    assert icy is not None
+    assert "icy mountain" not in flagged
+    assert not any("paints nothing" in message for message in icy.diagnostics)

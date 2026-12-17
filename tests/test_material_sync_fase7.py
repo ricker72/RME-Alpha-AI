@@ -35,7 +35,8 @@ def test_registry_integrity():
     assert PROVIDERS["llm7"].anonymous_key == "unused"
     assert PROVIDERS["nvidia"].base_url == "https://integrate.api.nvidia.com/v1"
     assert PROVIDERS["nvidia"].key_env == "NVIDIA_API_KEY"
-    assert PROVIDERS["nvidia"].default_model == "z-ai/glm-5.3"
+    assert PROVIDERS["nvidia"].default_model == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    assert "z-ai/glm-5.3" in PROVIDERS["nvidia"].curated_models
     with pytest.raises(ProviderError):
         get_spec("nope")
 
@@ -162,9 +163,10 @@ def test_list_models_curated_without_key(monkeypatch):
     # Sin key ni catálogo público: curados (el chat sí exigirá la key).
     monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
     models = list_models("nvidia", api_key="")
-    assert [m.id for m in models] == ["z-ai/glm-5.3"]
+    assert [m.id for m in models] == list(PROVIDERS["nvidia"].curated_models)
+    assert models[0].id == PROVIDERS["nvidia"].default_model
     with pytest.raises(ProviderError):
-        chat("nvidia", "z-ai/glm-5.3", "s", "p", api_key="")
+        chat("nvidia", PROVIDERS["nvidia"].default_model, "s", "p", api_key="")
 
 
 def test_chat_bad_format_raises(monkeypatch):

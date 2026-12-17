@@ -5,6 +5,7 @@ Copia este archivo a la carpeta del workspace (rme_workspace\rme_workspace) y ej
 
     # 1) captura del cliente (32 px = 1 tile); reasigna zonas mal detectadas si hace falta
     python render_image_map.py "C:\ruta\captura.jpg" --ppt 32 --remap "dirt=structure"
+    (por defecto llama al pipeline directo: sin IA ni servidor; --via-service usa el camino de AI Studio)
 
     # 2) minimapa / imagen plana (1 px = 1 tile)
     python render_image_map.py "C:\ruta\minimapa.png" --ppt 1
@@ -118,6 +119,9 @@ def main() -> int:
     parser.add_argument("--remap", default="", help='reasignar zonas, ej. "dirt=structure,sand=grass"')
     parser.add_argument("--otbm", help="renderizar este OTBM en lugar de generar uno")
     parser.add_argument("--tile-size", type=int, default=32)
+    parser.add_argument("--via-service", action="store_true",
+                        help="usar WorkspaceAgentService (como AI Studio, necesita Planner/IA); por defecto el pipeline se llama directo, sin IA")
+    parser.add_argument("--no-ai", action="store_true", help="con --via-service: intenta desactivar el modelo de IA")
     parser.add_argument("--root", default=str(ROOT), help="carpeta del workspace")
     args = parser.parse_args()
 
@@ -138,8 +142,7 @@ def main() -> int:
     else:
         if not args.image:
             parser.error("indica una imagen o --otbm")
-        from core.editor.workspace_agent_service import WorkspaceAgentService
-        from core.world_generator.image_blueprint import parse_remap, render_preview, render_textured, segment_image
+        from core.world_generator.image_blueprint import parse_image_directive, parse_remap, render_preview, render_textured, segment_image
         from core.world_generator.image_reference_analyzer import analyze_reference_image, build_reconstruction_prompt
 
         image = Path(args.image).resolve()
@@ -152,9 +155,27 @@ def main() -> int:
         print("Zonas detectadas:", analysis["role_histogram"])
         segmentation = segment_image(image, grid["columns"], grid["rows"], px_per_tile=args.ppt, remap=parse_remap(args.remap))
         prompt = build_reconstruction_prompt(analysis)
-        service = WorkspaceAgentService(root)
         print("Generando el mapa con el pipeline certificado...")
-        report = service.generate(prompt, output_name=f"{stem}.otbm")
+        if args.via_service:
+            from core.editor.workspace_agent_service import WorkspaceAgentService
+
+            service = WorkspaceAgentService(root)
+            if args.no_ai:
+                try:
+                    service.set_ai_mode("none")
+                except Exception as exc:  # noqa: BLE001
+                    print(f"(aviso) no pude desactivar la IA: {exc}")
+            report = service.generate(prompt, output_name=f"{stem}.otbm")
+        else:
+            # Direct path: image -> blueprint -> certified brushes. No AI model, no Planner server.
+            from types import SimpleNamespace
+
+            from core.world_generator.color_first_map_pipeline import generate_color_first_map
+            from core.world_generator.mapper_planner import build_mapper_plan
+
+            plan = build_mapper_plan(city_blueprint={}, hunt_blueprint={}, semantic_plan=SimpleNamespace(objective=prompt))
+            plan.policies["image_reference"] = parse_image_directive(prompt)
+            report = generate_color_first_map(plan, root=root, output_name=f"{stem}.otbm")
         otbm = Path(report["output"]).resolve()
         (out_dir / f"{stem}_reporte.json").write_text(json.dumps(
             {k: report[k] for k in report if k in ("output", "status", "qa", "pre_materialization_qa", "validation")},
@@ -194,12 +215,7 @@ def main() -> int:
         from PySide6.QtGui import QColor, QPainter, QPixmap
 
         image_path, zones, textured = original
-        panels = [
-            QPixmap(str(image_path)),
-            QPixmap.fromImage(pil_to_qimage(zones)),
-            QPixmap.fromImage(pil_to_qimage(textured)),
-            main_png[1],
-        ]
+        panels = [QPixmap(str(image_path)), QPixmap.fromImage(pil_to_qimage(zones)), main_png[1]]
         height = 480
         scaled = [p.scaledToHeight(height, Qt.TransformationMode.SmoothTransformation) for p in panels]
         sheet = QPixmap(sum(p.width() for p in scaled) + 16 * (len(scaled) - 1), height)

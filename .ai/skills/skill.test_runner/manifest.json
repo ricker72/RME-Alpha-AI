@@ -1,0 +1,20 @@
+{
+  "name": "skill.test_runner",
+  "version": "0.1.0",
+  "description": "Ejecuta suite de pruebas, reporta cobertura, falla si < umbral configurable",
+  "triggers": ["pre-edit", "ci", "manual"],
+  "inputs": {
+    "root_path": "string (default: workspace root)",
+    "threshold": "number (default: 80, porcentaje mínimo de cobertura)"
+  },
+  "outputs": {
+    "report_path": "string",
+    "summary": "object {tests_run, passed, failed, skipped, coverage_percent, threshold, passed_threshold}"
+  },
+  "preconditions": [],
+  "postconditions": [
+    ".ai/reports/<timestamp>/test_runner.json exists",
+    ".ai/reports/<timestamp>/test_runner.md exists"
+  ],
+  "safety_level": "read_only"
+}

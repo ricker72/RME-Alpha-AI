@@ -81,7 +81,11 @@ log.txt
 # Agent profiles (local only)
 .opencode/
 .cursor/
-.ai/
+.ai/*
+!.ai/skills/
+!.ai/README.md
+.ai/reports/
+.ai/**/__pycache__/
 .mypy_cache/
 .ruff_cache/
 extracted_world/

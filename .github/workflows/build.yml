@@ -68,15 +68,15 @@ jobs:
 
       - name: Build executable (PyInstaller onedir)
         if: runner.os == 'Windows'
+        env:
+          RME_AGENT_CORE_PATH: ${{ github.workspace }}
         run: python build_release.py
-        continue-on-error: true
 
       - name: Upload artefacts
-        if: always()
+        if: runner.os == 'Windows' && success()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: artefacts-${{ matrix.os }}-${{ matrix.python-version }}
+          if-no-files-found: error
           path: |
-            dist_current/
-            build/
-        continue-on-error: true
+            dist_current/RME_Alpha_AI/**

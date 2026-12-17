@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
+  build-windows:
+    runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -27,15 +27,47 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install PyInstaller
 
-      - name: Generate checksums (if zip exists)
+      - name: Build executable (PyInstaller onedir)
+        env:
+          RME_AGENT_CORE_PATH: ${{ github.workspace }}
+        run: python build_release.py
+
+      - name: Package release zip
+        shell: pwsh
         run: |
-          if [ -f "RME.Alpha.AI.zip" ]; then
-            sha256sum RME.Alpha.AI.zip > RME.Alpha.AI.zip.sha256
-          else
-            echo "No RME.Alpha.AI.zip found; skipping checksum generation"
-            echo "RME_ALPHA_AI_ZIP_EXISTS=false" >> $GITHUB_ENV
-          fi
+          if (-not (Test-Path "dist_current/RME_Alpha_AI/RME_Alpha_AI.exe")) {
+            throw "Expected build output missing: dist_current/RME_Alpha_AI/RME_Alpha_AI.exe"
+          }
+          if (Test-Path "RME.Alpha.AI.zip") { Remove-Item "RME.Alpha.AI.zip" -Force }
+          Compress-Archive -Path "dist_current/RME_Alpha_AI/*" -DestinationPath "RME.Alpha.AI.zip" -Force
+          $hash = (Get-FileHash "RME.Alpha.AI.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  RME.Alpha.AI.zip" | Out-File -FilePath "RME.Alpha.AI.zip.sha256" -Encoding ascii -NoNewline
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: RME.Alpha.AI-windows
+          if-no-files-found: error
+          path: |
+            RME.Alpha.AI.zip
+            RME.Alpha.AI.zip.sha256
+
+  release:
+    needs: build-windows
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: RME.Alpha.AI-windows
+
+      - name: Verify release assets
+        run: |
+          test -f RME.Alpha.AI.zip
+          test -f RME.Alpha.AI.zip.sha256
+          sha256sum -c RME.Alpha.AI.zip.sha256
 
       - name: Create release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
@@ -44,6 +76,6 @@ jobs:
             RME.Alpha.AI.zip
             RME.Alpha.AI.zip.sha256
           generate_release_notes: true
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
