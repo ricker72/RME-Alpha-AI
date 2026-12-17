@@ -57,11 +57,22 @@ jobs:
       - name: Run test suite
         shell: bash
         run: |
+          set -o pipefail
           if [ "${{ runner.os }}" = "Linux" ]; then
-            xvfb-run -a python -m pytest tests -q --tb=short
+            xvfb-run -a python -m pytest tests -vv --maxfail=20 --tb=long --junitxml=pytest-junit.xml 2>&1 | tee pytest-build.log
           else
-            python -m pytest tests -q --tb=short
+            python -m pytest tests -vv --maxfail=20 --tb=long --junitxml=pytest-junit.xml 2>&1 | tee pytest-build.log
           fi
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: build-test-logs-${{ matrix.os }}-${{ matrix.python-version }}
+          if-no-files-found: warn
+          path: |
+            pytest-build.log
+            pytest-junit.xml
 
       - name: Verify build matrix
         run: python -m tools.skills run skill.build_matrix
