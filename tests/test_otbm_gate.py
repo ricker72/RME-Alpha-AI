@@ -88,7 +88,11 @@ def test_rate_limiter_blocks_bursts_and_recovers():
     assert blocked.blocker == "CORE-OTBM-RATELIMIT"
     import time
 
-    time.sleep(0.06)
+    deadline = time.monotonic() + 1.0
+    while time.monotonic() < deadline:
+        if limiter.check().ok:
+            return
+        time.sleep(0.02)
     assert limiter.check().ok
 
 
