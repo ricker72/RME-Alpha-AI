@@ -11,6 +11,9 @@ test_dir/
 _internal/
 .rme_build_staging/
 .rme_dist_staging/
+# Keep tracked build scripts (scripts/build/) versioned.
+!scripts/build/
+!scripts/build/*.py
 *.exe
 *.dll
 *.so
