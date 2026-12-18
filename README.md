@@ -1,6 +1,6 @@
-<div align="center">
+﻿<div align="center">
 
-# 🗺️ RME Alpha AI
+# RME Alpha AI
 
 ![Version](https://img.shields.io/badge/version-1.1.0-6d5dfc?style=for-the-badge&logo=github)
 ![Revision](https://img.shields.io/badge/revision-19-7856a8?style=for-the-badge)
@@ -8,11 +8,13 @@
 ![MCP](https://img.shields.io/badge/MCP-STDIO-11a8cd?style=for-the-badge)
 [![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)](LICENSE)
 
-**An AI-assisted map editor for OpenTibia, with a certified proposal and validation workflow.**
+**AI-assisted OpenTibia map editor with a certified proposal, preview, and validation workflow.**
 
 [Releases](https://github.com/ricker72/RME-Alpha-AI/releases) · [Release notes](ReleaseNotes.md) · [MCP integration](docs/RME_ALPHA_AI_MCP_INTEGRATION.md) · [Report an issue](https://github.com/ricker72/RME-Alpha-AI/issues)
 
-<img src="docs/assets/v1.1.0-mcp-flow.gif" alt="MCP request flow through the local proxy and certified RME services" width="760">
+<img src="docs/assets/mcp-flow.svg" alt="MCP request flow: MCP client to local STDIO proxy to authenticated IPC bridge to running RME Alpha AI certified services" width="960">
+
+<sub>Sharp static diagram. Animated capture: <a href="docs/assets/v1.1.0-mcp-flow.gif">v1.1.0-mcp-flow.gif</a>.</sub>
 
 </div>
 
@@ -21,6 +23,7 @@
 ## Contents
 
 - [About](#about)
+- [What's new](#whats-new)
 - [Highlights](#highlights)
 - [AI providers](#ai-providers)
 - [Map generation and safety](#map-generation-and-safety)
@@ -35,16 +38,27 @@
 
 RME Alpha AI combines a desktop map editor with AI-assisted planning. Describe a map change, review the generated proposal and preview, then approve it through the editor's certified core. The application is in active development; generated content should be reviewed before use.
 
+## What's new
+
+Recent updates integrated on `main` (verified in repository history):
+
+- **Image-to-map reconstruction:** image references can be converted into terrain blueprints for the color-first generation pipeline.
+- **Procedural hunt generation:** hunt/cave layouts now use procedural multi-floor generation with connected routes, floor/ground variation, and validation/QA checks before materialization.
+- **Neon reference search hardening:** reference lookup is more resilient (keyword-based matching and retry on expired anonymous token) with planner bridge diagnostics.
+- **CI/build reliability:** GitHub Actions workflows were hardened, required build/test dependencies were aligned (`Pillow`, `PyYAML`), and runner logs/artifacts are captured for faster diagnosis.
+
+For packaged release details, see the [release notes](ReleaseNotes.md).
+
 ## Highlights
 
 | Area | What it provides |
 |:--|:--|
-| 🗺️ Map editing | A Windows desktop editor for OpenTibia maps and client assets. |
-| 🤖 AI Studio and Planner | Semantic map proposals, generation review, and provider/model selection. |
-| 🧱 Client-aware materials | Proposals use the active client's available materials and asset context. |
-| ✅ Validation | Certified edit operations, OTBM validation, preview, and visual QA before changes are committed. |
-| 🔌 MCP integration | A local STDIO proxy for compatible MCP clients, connected to the running editor. |
-| 🧰 Editor tools | Map inspection, brushes, creature and spawn display, and map maintenance utilities. |
+| Map editing | Windows desktop editor for OpenTibia maps and client assets. |
+| AI Studio and Planner | Semantic map proposals, generation review, and provider/model selection. |
+| Client-aware materials | Proposals use the active client's available materials and asset context. |
+| Validation and safety | Certified edit operations, OTBM validation, preview, and visual QA before changes are committed. |
+| MCP integration | Local STDIO proxy for compatible MCP clients, connected to a running editor. |
+| Editor tools | Map inspection, brushes, creature/spawn display, and map maintenance utilities. |
 
 ## AI providers
 
@@ -101,7 +115,7 @@ For development, configure the client to run the proxy with Python and use the r
 }
 ```
 
-Open RME Alpha AI and enable its MCP/IPC bridge before connecting the client. The proxy uses authenticated local IPC; it is not a public HTTP endpoint. See the [MCP integration guide](docs/RME_ALPHA_AI_MCP_INTEGRATION.md) for setup details and the available operations.
+Open RME Alpha AI and enable its MCP/IPC bridge before connecting the client. The proxy uses authenticated local IPC; it is not a public HTTP endpoint. See the [MCP integration guide](docs/RME_ALPHA_AI_MCP_INTEGRATION.md) for setup details and available operations.
 
 ## Requirements
 

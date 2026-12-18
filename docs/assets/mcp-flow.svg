@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">RME Alpha AI MCP request flow</title>
+  <desc id="desc">An MCP client sends a request to the local STDIO proxy, which forwards it through an authenticated local IPC bridge to the running RME Alpha AI desktop app. Certified services validate and preview changes before a result is returned.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #111c34; stroke: #334155; stroke-width: 1.5; }
+      .box { fill: #18263f; stroke: #5b7cfa; stroke-width: 2; rx: 14; ry: 14; }
+      .box-soft { fill: #162338; stroke: #38bdf8; stroke-width: 2; rx: 14; ry: 14; }
+      .box-safe { fill: #16281f; stroke: #34d399; stroke-width: 2; rx: 14; ry: 14; }
+      .title { font: 700 22px "Segoe UI", Arial, sans-serif; fill: #e5eefb; }
+      .label { font: 700 20px "Segoe UI", Arial, sans-serif; fill: #f8fafc; }
+      .sub { font: 400 15px "Segoe UI", Arial, sans-serif; fill: #cbd5e1; }
+      .small { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #93a4bd; }
+      .arrow { stroke: #8aa2c0; stroke-width: 2.5; fill: none; marker-end: url(#arrowhead); }
+      .arrow-accent { stroke: #7dd3fc; stroke-width: 2.5; fill: none; marker-end: url(#arrowheadAccent); }
+      .note { font: 400 14px "Segoe UI", Arial, sans-serif; fill: #a7f3d0; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#8aa2c0" />
+    </marker>
+    <marker id="arrowheadAccent" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 Z" fill="#7dd3fc" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="360" rx="20" ry="20"/>
+  <rect class="panel" x="24" y="24" width="1152" height="312" rx="18" ry="18"/>
+
+  <text class="title" x="48" y="62">MCP flow (local, authenticated)</text>
+  <text class="small" x="48" y="86">The editor must be running. The proxy does not start the desktop app or expose a public HTTP endpoint.</text>
+
+  <!-- Boxes -->
+  <rect class="box" x="48" y="130" width="220" height="120"/>
+  <text class="label" x="158" y="172" text-anchor="middle">MCP Client</text>
+  <text class="sub" x="158" y="198" text-anchor="middle">Claude / IDE / tool</text>
+  <text class="small" x="158" y="222" text-anchor="middle">STDIO MCP request</text>
+
+  <rect class="box-soft" x="340" y="130" width="250" height="120"/>
+  <text class="label" x="465" y="168" text-anchor="middle">Local MCP Proxy</text>
+  <text class="sub" x="465" y="194" text-anchor="middle">RME_Alpha_AI_MCP.exe --stdio</text>
+  <text class="small" x="465" y="218" text-anchor="middle">or mcp_server.py (source)</text>
+
+  <rect class="box-soft" x="662" y="130" width="190" height="120"/>
+  <text class="label" x="757" y="172" text-anchor="middle">IPC Bridge</text>
+  <text class="sub" x="757" y="198" text-anchor="middle">Authenticated local IPC</text>
+  <text class="small" x="757" y="222" text-anchor="middle">running editor only</text>
+
+  <rect class="box-safe" x="924" y="110" width="228" height="160"/>
+  <text class="label" x="1038" y="152" text-anchor="middle">RME Alpha AI</text>
+  <text class="sub" x="1038" y="178" text-anchor="middle">Certified core services</text>
+  <text class="small" x="1038" y="204" text-anchor="middle">validate proposal / preview</text>
+  <text class="small" x="1038" y="226" text-anchor="middle">visual QA / apply on approval</text>
+  <text class="note" x="1038" y="250" text-anchor="middle">no raw OTBM write access</text>
+
+  <!-- Arrows -->
+  <path class="arrow-accent" d="M268 190 L340 190"/>
+  <path class="arrow-accent" d="M590 190 L662 190"/>
+  <path class="arrow-accent" d="M852 190 L924 190"/>
+
+  <!-- Return path -->
+  <path class="arrow" d="M924 255 L852 255 L852 292 L268 292 L268 250"/>
+  <text class="small" x="596" y="314" text-anchor="middle">validated result / preview / error details returned over the same local path</text>
+</svg>
