@@ -172,6 +172,10 @@ def _tunnel(rng: random.Random, a: Cell, b: Cell, width: int, jitter: float = 0.
     return cells
 
 
+def _dilate_cells(cells: set[Cell], radius: int) -> set[Cell]:
+    return {(x + dx, y + dy) for x, y in cells for dx in range(-radius, radius + 1) for dy in range(-radius, radius + 1)}
+
+
 def _l_corridor(rng: random.Random, a: Cell, b: Cell, width: int) -> set[Cell]:
     cells: set[Cell] = set()
     corner = (b[0], a[1]) if rng.random() < 0.5 else (a[0], b[1])
@@ -625,6 +629,36 @@ def _metrics(theme, floors, links, entrance, w, h) -> dict:
     }
 
 
+def _noise(x: int, y: int, scale: int, salt: int) -> float:
+    """Smooth value noise in [0,1] (bilinear over a hashed lattice) used for ground patches."""
+    def lat(ix: int, iy: int) -> float:
+        v = (ix * 374761393 + iy * 668265263 + salt * 2147483647) & 0xFFFFFFFF
+        v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((v ^ (v >> 16)) & 0xFFFF) / 65535.0
+    gx, gy = x / scale, y / scale
+    ix, iy = math.floor(gx), math.floor(gy)
+    fx, fy = gx - ix, gy - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    top = lat(ix, iy) * (1 - fx) + lat(ix + 1, iy) * fx
+    bottom = lat(ix, iy + 1) * (1 - fx) + lat(ix + 1, iy + 1) * fx
+    return top * (1 - fy) + bottom * fy
+
+
+# Human-made underground floors are mostly earth with patches of other grounds (measured on the real map:
+# dirt ~45%, mixed cave floors ~37%, sand ~5%, stone ~4%, paved ~3%, ~2,700 distinct ground ids).
+NATURAL_FLOOR_MIX = (("rock_soil", 0.84), ("krailos_dirt", 0.12), ("sand", 0.04))
+BUILT_FLOOR_MIX = (("floor", 0.70), ("alt1", 0.18), ("alt2", 0.12))
+
+
+def _pick_by_noise(value: float, mix) -> str:
+    acc = 0.0
+    for token, weight in mix:
+        acc += weight
+        if value <= acc:
+            return token
+    return mix[-1][0]
+
+
 # --------------------------------------------------------------------------- blueprint painting
 def paint_hunt_layout(
     blueprint,
@@ -651,20 +685,46 @@ def paint_hunt_layout(
     for index, floor in enumerate(layout.floors):
         fz = z + index
         footprint = floor.walk | (floor.wall if not floor.open_air else set())
-        if index > 0:
-            blueprint.paint(BlueprintLayer.TERRAIN, (world(c, fz) for c in footprint), "mountain")
-        if floor.open_air:
-            blueprint.paint(BlueprintLayer.STRUCTURE_GROUND, (world(c, fz) for c in floor.walk | floor.wall), floor_token)
-            blueprint.paint(BlueprintLayer.ROAD, (world(c, fz) for c in floor.path), path_token)
+        natural = floor.archetype in ("cave", "floating") and index > 0
+        salt = layout.seed * 7 + index
+        if natural:
+            # Rock mass (mountain) around the passages and a patchy earth floor inside, like hand-made caves.
+            rock = {c for c in _dilate_cells(floor.walk, 2)} - floor.walk
+            blueprint.paint(BlueprintLayer.TERRAIN, (world(c, fz) for c in rock), pick("mountain", "mountain"))
+            patches: dict[str, list] = {}
+            for c in floor.walk:
+                token = _pick_by_noise(_noise(c[0], c[1], 13, salt), NATURAL_FLOOR_MIX)
+                token = token if ok(token) else "mountain"
+                patches.setdefault(token, []).append(world(c, fz))
+            for token, cells in patches.items():
+                blueprint.paint(BlueprintLayer.TERRAIN, cells, token)
+            edge = {c for c in rock if any((c[0] + dx, c[1] + dy) in floor.walk for dx, dy in N4)}
+            blueprint.paint(BlueprintLayer.TERRAIN_BORDER, (world(c, fz) for c in edge), "terrain_border")
+            painted += len(rock) + len(floor.walk)
         else:
-            blueprint.paint(BlueprintLayer.STRUCTURE_GROUND, (world(c, fz) for c in footprint), floor_token)
-        blueprint.paint(BlueprintLayer.WALL, (world(c, fz) for c in floor.wall), wall_token)
+            if index > 0:
+                blueprint.paint(BlueprintLayer.TERRAIN, (world(c, fz) for c in footprint), "mountain")
+            variants = {"floor": floor_token, "alt1": pick("krailos_temple_floor", floor_token), "alt2": pick("civic_floor", floor_token)}
+            if floor.open_air:
+                blueprint.paint(BlueprintLayer.STRUCTURE_GROUND, (world(c, fz) for c in floor.walk | floor.wall), floor_token)
+                blueprint.paint(BlueprintLayer.ROAD, (world(c, fz) for c in floor.path), path_token)
+            else:
+                groups: dict[str, list] = {}
+                for c in footprint:
+                    key = _pick_by_noise(_noise(c[0], c[1], 11, salt), BUILT_FLOOR_MIX)
+                    groups.setdefault(variants[key], []).append(world(c, fz))
+                for token, cells in groups.items():
+                    blueprint.paint(BlueprintLayer.STRUCTURE_GROUND, cells, token)
+            # Wall pieces with no 4-neighbour wall (pillar holes, terrain-clipped fragments) are invalid for the
+            # wall brushes and fail the Roshamuul detail QA; their floor stays, only the wall piece is dropped.
+            walls = {c for c in floor.wall if any((c[0] + dx, c[1] + dy) in floor.wall for dx, dy in N4)}
+            blueprint.paint(BlueprintLayer.WALL, (world(c, fz) for c in walls), wall_token)
+            if index > 0:
+                edge = {c for c in footprint if any((c[0] + dx, c[1] + dy) not in footprint for dx, dy in N4)}
+                blueprint.paint(BlueprintLayer.TERRAIN_BORDER, (world(c, fz) for c in edge), "terrain_border")
+            painted += len(footprint) + len(floor.path)
         for n, cell in enumerate(sorted(floor.deco)):
             blueprint.paint(BlueprintLayer.DECORATION, [world(cell, fz)], decos[n % len(decos)])
-        if index > 0:
-            edge = {c for c in footprint if any((c[0] + dx, c[1] + dy) not in footprint for dx, dy in N4)}
-            blueprint.paint(BlueprintLayer.TERRAIN_BORDER, (world(c, fz) for c in edge), "terrain_border")
-        painted += len(footprint) + len(floor.path)
     # connect the hunt entrance to the nearest outside route (on the surface floor only)
     linked = 0
     if layout.entrance and routes:
