@@ -113,6 +113,7 @@ class MapView(QGraphicsView):
         self._clear_brush_after_erase = False
         self._has_document = False
         self._last_painted_tile: tuple[int, int] | None = None
+        self._last_hover_tile: tuple[int, int, int] | None = None
         self._visible_refresh_suspended = False
         self._visible_refresh_timer = QTimer(self)
         self._visible_refresh_timer.setSingleShot(True)
@@ -762,6 +763,11 @@ class MapView(QGraphicsView):
         scene_pos = self.mapToScene(event.position().toPoint())
         gx = int(scene_pos.x() // TILE_SIZE)
         gy = int(scene_pos.y() // TILE_SIZE)
+        # Paridad RME map_update (source/map_display.cpp:467-479): solo
+        # recalcular tooltip/ghost al entrar en un tile distinto.
+        hover_tile = (gx, gy, self._floor)
+        map_update = hover_tile != self._last_hover_tile
+        self._last_hover_tile = hover_tile
         self.mouse_moved_on_tile.emit(gx, gy, self._floor)
         # During a middle-button pan do not query the Core, show tooltips, or
         # rebuild brush previews on every mouse event. Scroll the already
@@ -774,7 +780,7 @@ class MapView(QGraphicsView):
             self._snap_view_to_pixels()
             self._schedule_visible_refresh()
             return
-        if self._map_scene.render_option("show_tooltips"):
+        if map_update and self._map_scene.render_option("show_tooltips"):
             stack = self._map_scene.tile_stack_at(gx, gy)
             ground_id = getattr(stack, "ground_id", None)
             item_ids = []
@@ -802,7 +808,7 @@ class MapView(QGraphicsView):
             self._paint_at_tile(gx, gy)
         elif self._erasing and event.buttons() & (Qt.LeftButton | Qt.RightButton):
             self._erase_at_tile(gx, gy)
-        elif self._map_scene.active_tool() not in ("selection", "move", "paste"):
+        elif map_update and self._map_scene.active_tool() not in ("selection", "move", "paste"):
             self._map_scene.update_brush_preview_at(gx, gy)
 
         super().mouseMoveEvent(event)
@@ -896,6 +902,7 @@ class MapView(QGraphicsView):
         # the map toward a menu or dock; the native tooltip can otherwise
         # momentarily cover and delay menu hover transitions.
         QToolTip.hideText()
+        self._last_hover_tile = None
         try:
             self._map_scene.clear_brush_preview()
         except Exception:
@@ -1098,6 +1105,7 @@ class MapView(QGraphicsView):
         if floor == self._floor:
             return
         self._floor = floor
+        self._last_hover_tile = None
         self.camera.state.floor = floor
         self._map_scene.set_floor(floor)
         self._refresh_visible_region()

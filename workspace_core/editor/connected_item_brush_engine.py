@@ -14,6 +14,14 @@ OFFSETS = (
     (1, 0), (-1, 1), (0, 1), (1, 1),
 )
 
+# Orden de los 12 alineamientos de borde en source/brush_enums.h:21-37,
+# usado por CarpetBrush::getRandomCarpet como último fallback
+# (source/carpet_brush.cpp:296-305).
+CARPET_FALLBACK_ORDER = (
+    "n", "e", "s", "w", "cnw", "cne", "csw", "cse",
+    "dnw", "dne", "dse", "dsw",
+)
+
 SYMBOL_TO_ALIGNMENT = {
     "TABLE_ALONE": "alone", "TABLE_VERTICAL": "vertical",
     "TABLE_HORIZONTAL": "horizontal", "TABLE_NORTH_END": "north",
@@ -55,19 +63,22 @@ class ConnectedItemBrushEngine:
         changed: list[TileCoord] = []
         for coord in tuple(dict.fromkeys(coords)):
             stack = self._services.map.get_tile_stack(coord.x, coord.y, coord.z)
-            if not self._owns(stack.items, definition.id, kind):
+            if stack is None or not self._owns(stack.items, definition.id, kind):
                 continue
             mask = 0
             for bit, (dx, dy) in enumerate(OFFSETS):
                 neighbor = self._services.map.get_tile_stack(coord.x + dx, coord.y + dy, coord.z)
-                if self._owns(neighbor.items, definition.id, kind):
+                if neighbor is not None and self._owns(neighbor.items, definition.id, kind):
                     mask |= 1 << bit
             symbol = self._tables[kind][mask]
             alignment = SYMBOL_TO_ALIGNMENT[symbol]
-            candidates = alignments.get(alignment)
+            candidates = self._candidates_for(alignments, kind, alignment)
             if not candidates:
-                candidates = alignments.get("center" if kind == "carpet" else "alone", ())
-            if not candidates:
+                if kind == "table":
+                    # RME TableBrush omite el tile cuando la alineación no
+                    # tiene item (source/table_brush.cpp:243-247); no revierte
+                    # el gesto completo.
+                    continue
                 return CoreOperationResult(
                     False,
                     f"{kind} brush {definition.name} lacks alignment {alignment}",
@@ -95,6 +106,33 @@ class ConnectedItemBrushEngine:
             f"RME {kind} orientation applied to {len(changed)} tile(s)",
             {"affected_coords": tuple(changed), "diagnostics": (f"{kind}_mask_table=256",)},
         )
+
+    @staticmethod
+    def _candidates_for(
+        alignments: dict[str, tuple[tuple[int, int], ...]],
+        kind: str,
+        alignment: str,
+    ) -> tuple[tuple[int, int], ...]:
+        """Resuelve items con el fallback en cascada de RME.
+
+        CarpetBrush (source/carpet_brush.cpp:271-306): alineación exacta ->
+        CARPET_CENTER -> cualquiera de los 12 alineamientos de borde. Muchos
+        brushes carpet XML (p. ej. ``terracota (tiny)``) no definen ``center``
+        y antes abortaban con rollback atómico en cada máscara ``CARPET_CENTER``.
+        """
+        candidates = alignments.get(alignment)
+        if candidates:
+            return candidates
+        if kind == "carpet":
+            if alignment != "center":
+                candidates = alignments.get("center")
+                if candidates:
+                    return candidates
+            for fallback in CARPET_FALLBACK_ORDER:
+                candidates = alignments.get(fallback)
+                if candidates:
+                    return candidates
+        return ()
 
     @staticmethod
     def _owns(items: tuple[Any, ...], source: str, role: str) -> bool:

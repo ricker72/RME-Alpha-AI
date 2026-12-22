@@ -70,7 +70,8 @@ class MinimapDock(QDockWidget):
         self._viewport_bounds = (0, 0, 64, 64)
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
-        self._timer.setInterval(80)
+        # Paridad RME: MINIMAP_UPDATE_DELAY=333ms (source/minimap_window.cpp:63).
+        self._timer.setInterval(333)
         self._timer.timeout.connect(self.refresh)
         self.visibilityChanged.connect(self._on_visibility_changed)
 

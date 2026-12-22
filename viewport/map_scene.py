@@ -308,6 +308,7 @@ class MapScene(QGraphicsScene):
         self._paint_stroke_active = False
         self._paint_stroke_brush = None
         self._paint_stroke_center_sensitive = False
+        self._paint_stroke_draggable = True
         self._paint_stroke_centers: list[TileCoord] = []
         self._paint_stroke_coords: dict[TileCoord, None] = {}
         # Live-paint (paridad RME): ground-like no estructurales pintan el
@@ -328,6 +329,12 @@ class MapScene(QGraphicsScene):
         # muros); el usuario puede apagarla desde Light Control para volver
         # a la paridad RME pura (radial, sin oclusión).
         self._light_respect_collisions: bool = True
+        # RME reconstruye el buffer de luz una vez por frame de GL
+        # (source/light_drawer.cpp:36-93), no por cada tile mutado.
+        self._light_refresh_timer = QTimer(self)
+        self._light_refresh_timer.setSingleShot(True)
+        self._light_refresh_timer.setInterval(100)
+        self._light_refresh_timer.timeout.connect(self._flush_pending_light_refresh)
         self.document_mutated.connect(self._on_document_mutated_for_lights)
         self._brush_preview_items: list[QGraphicsRectItem] = []
         self._brush_preview_enabled = True
@@ -2238,7 +2245,52 @@ class MapScene(QGraphicsScene):
             self._animation_timer.stop()
 
     def _on_document_mutated_for_lights(self, _coords) -> None:
+        timer = getattr(self, "_light_refresh_timer", None)
+        if timer is None:
+            self.refresh_light_overlay(force=True)
+            return
+        timer.start()
+
+    def _flush_pending_light_refresh(self) -> None:
         self.refresh_light_overlay(force=True)
+
+    def _cached_light_states(
+        self, min_x: int, min_y: int, max_x: int, max_y: int, floor: int,
+    ) -> dict[tuple[int, int], TileState]:
+        """Estados de luz desde el cache de chunks visibles (sin re-leer OTBM).
+
+        ``invalidate_changed_chunks`` parchea ``_chunk_cache`` con los estados
+        recién mutados: reutilizarlos evita una extracción indexada completa
+        del OTBM en cada mutación del arrastre. Los chunks que falten se
+        solicitan a ``_request_chunk`` y se guardan en el mismo cache.
+        """
+        cache = getattr(self, "_chunk_cache", None)
+        if not isinstance(cache, dict):
+            cache = {}
+            self._chunk_cache = cache
+        states: dict[tuple[int, int], TileState] = {}
+        for cy in range(min_y // CHUNK_SIZE, (max_y // CHUNK_SIZE) + 1):
+            for cx in range(min_x // CHUNK_SIZE, (max_x // CHUNK_SIZE) + 1):
+                key = (cx, cy, floor)
+                chunk = cache.get(key)
+                if chunk is None:
+                    try:
+                        chunk = self._request_chunk(
+                            cx * CHUNK_SIZE, cy * CHUNK_SIZE, floor,
+                            CHUNK_SIZE, CHUNK_SIZE,
+                        )
+                    except Exception:
+                        return {}
+                    if chunk is None:
+                        return {}
+                    cache[key] = chunk
+                for state in getattr(chunk, "tiles", ()) or ():
+                    coord = getattr(state, "coord", None)
+                    if coord is not None and (
+                        min_x <= coord.x <= max_x and min_y <= coord.y <= max_y
+                    ):
+                        states[(coord.x, coord.y)] = state
+        return states
 
     def _remove_light_overlay(self) -> None:
         if self._light_overlay_item is not None:
@@ -2306,21 +2358,28 @@ class MapScene(QGraphicsScene):
         width, height = max_x - min_x + 1, max_y - min_y + 1
         if width <= 0 or height <= 0 or width * height > 40000:
             return
-        get_chunk = getattr(getattr(services, "map", None), "get_map_chunk", None)
-        if not callable(get_chunk):
-            return
-        # UN SOLO chunk bulk: get_tile_stack por tile haría miles de
-        # extracciones 1x1 y cada una re-escanea áreas indexadas de 256x256
-        # byte a byte -> cuelgue O(n²) del hilo GUI en mapas grandes.
-        try:
-            chunk = get_chunk(min_x, min_y, floor, width, height)
-        except Exception:
-            return
-        states_by_coord = {}
-        for state in getattr(chunk, "tiles", ()) or ():
-            coord = getattr(state, "coord", None)
-            if coord is not None:
-                states_by_coord[(coord.x, coord.y)] = state
+        if isinstance(getattr(self, "_chunk_cache", None), dict):
+            # Reutiliza chunks ya en memoria (incluidos los parcheados por
+            # invalidate_changed_chunks) en vez de re-extraer el OTBM.
+            states_by_coord = self._cached_light_states(
+                min_x, min_y, max_x, max_y, floor
+            )
+        else:
+            get_chunk = getattr(getattr(services, "map", None), "get_map_chunk", None)
+            if not callable(get_chunk):
+                return
+            # UN SOLO chunk bulk: get_tile_stack por tile haría miles de
+            # extracciones 1x1 y cada una re-escanea áreas indexadas de 256x256
+            # byte a byte -> cuelgue O(n²) del hilo GUI en mapas grandes.
+            try:
+                chunk = get_chunk(min_x, min_y, floor, width, height)
+            except Exception:
+                return
+            states_by_coord = {}
+            for state in getattr(chunk, "tiles", ()) or ():
+                coord = getattr(state, "coord", None)
+                if coord is not None:
+                    states_by_coord[(coord.x, coord.y)] = state
         lights: list[tuple[int, int, int, int]] = []
         for y in range(min_y, max_y + 1):
             for x in range(min_x, max_x + 1):
@@ -2989,6 +3048,11 @@ class MapScene(QGraphicsScene):
             return False
         self.cancel_paint_stroke()
         self.clear_brush_preview()
+        # Paridad RME canSmear()/oneSizeFitsAll() (source/map_display.cpp:847-856,
+        # source/doodad_brush.h:81-87): los flags vienen del brush XML cargado.
+        self._paint_stroke_draggable = bool(getattr(definition, "draggable", True))
+        if bool(getattr(definition, "one_size", False)) and brush.size != 1:
+            brush = replace(brush, size=1)
         self._paint_stroke_active = True
         self._paint_stroke_brush = brush
         self._paint_stroke_center_sensitive = center_sensitive
@@ -3038,28 +3102,39 @@ class MapScene(QGraphicsScene):
         coords = BrushPatternEngine().footprint(
             coord, brush.size, brush.placement_mode
         ).ordered_coords
+        new_coords: list[TileCoord] = [
+            target for target in coords if target not in self._paint_stroke_coords
+        ]
+        # RME canSmear() == false: el click aplica una sola vez y el arrastre
+        # no sigue añadiendo centros al gesto.
+        if not new_coords or (
+            not getattr(self, "_paint_stroke_draggable", True) and self._paint_stroke_centers
+        ):
+            return True
+        # Validar solo las coords nuevas: en un arrastre el footprint se
+        # solapa entre eventos y revalidar todas las coords era O(size²) por
+        # mouse-move (RME valida al aplicar, no en cada movimiento del cursor).
         if not self._paint_stroke_center_sensitive:
-            for target in coords:
+            for target in new_coords:
                 validation = self._services.validator.validate_tile_placement(
                     target.x, target.y, target.z, brush
                 )
                 if not validation.ok:
                     self._render_diagnostics.append(f"paint stroke rejected: {validation.message}")
                     return False
-        new_coords: list[TileCoord] = []
         self._paint_stroke_centers.append(coord)
-        for target in coords:
-            if target not in self._paint_stroke_coords:
-                new_coords.append(target)
+        for target in new_coords:
             self._paint_stroke_coords[target] = None
-        if self._paint_stroke_live and new_coords:
+        if self._paint_stroke_live:
             # El tile aparece al pintar, no al soltar. Si no se puede cubrir
             # el before-state, se degrada al staging diferido clásico.
             if not self._stroke_cover_coords(tuple(new_coords)):
                 self._paint_stroke_live = False
+                self._append_brush_preview(tuple(new_coords))
             else:
                 return self._dispatch_paint_coords(tuple(new_coords), brush, coord)
-        self._append_brush_preview(tuple(new_coords))
+        else:
+            self._append_brush_preview(tuple(new_coords))
         return True
 
     def _append_brush_preview(self, coords: tuple[TileCoord, ...]) -> None:
@@ -3080,6 +3155,7 @@ class MapScene(QGraphicsScene):
         brush = self._paint_stroke_brush
         coords = tuple(self._paint_stroke_coords)
         centers = tuple(self._paint_stroke_centers)
+        center_sensitive = self._paint_stroke_center_sensitive
         live = self._paint_stroke_live
         snapshot = self._paint_stroke_snapshot
         self._reset_paint_stroke()
@@ -3120,7 +3196,7 @@ class MapScene(QGraphicsScene):
             brush,
             center,
             label="PAINT_STROKE",
-            centers=centers if self._paint_stroke_center_sensitive else (),
+            centers=centers if center_sensitive else (),
         )
 
     def cancel_paint_stroke(self) -> None:
@@ -3131,6 +3207,7 @@ class MapScene(QGraphicsScene):
         self._paint_stroke_active = False
         self._paint_stroke_brush = None
         self._paint_stroke_center_sensitive = False
+        self._paint_stroke_draggable = True
         self._paint_stroke_live = False
         self._paint_stroke_snapshot = None
         self._paint_stroke_centers.clear()
@@ -3342,6 +3419,8 @@ class MapScene(QGraphicsScene):
         coord = TileCoord(grid_x, grid_y, self._current_floor)
         self._last_cursor = coord
         brush = self._brush_state.to_brush_data()
+        if bool(getattr(brush.brush_definition, "one_size", False)) and brush.size != 1:
+            brush = replace(brush, size=1)
         controller = getattr(getattr(self._services, "editor", None), "brush_preview_controller", None)
         if controller is not None:
             state = controller.update_preview(coord, brush)

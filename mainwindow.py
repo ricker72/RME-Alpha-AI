@@ -489,6 +489,12 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._viewport_observer_timer.setSingleShot(True)
         self._viewport_observer_timer.setInterval(850)
         self._viewport_observer_timer.timeout.connect(self._run_viewport_observer)
+        # RME no reconstruye los paneles por tile pintado: RefreshView() está
+        # limitado a HARD_REFRESH_RATE=200ms (source/map_display.cpp:157-164).
+        self._shell_refresh_timer = QTimer(self)
+        self._shell_refresh_timer.setSingleShot(True)
+        self._shell_refresh_timer.setInterval(180)
+        self._shell_refresh_timer.timeout.connect(self._refresh_shell_state)
 
         self._core_warmup_timer = QTimer(self)
         self._core_warmup_timer.setInterval(250)
@@ -4242,8 +4248,16 @@ class RmeWorkspaceMainWindow(QMainWindow):
         self._services.editor.document_lifecycle.mark_mutated()
         self._mark_live_tab_mutated()
         self._minimap_dock.schedule_refresh(self._view.floor, self._view.visible_bounds())
-        self._refresh_shell_state()
+        self._schedule_shell_refresh()
         self._schedule_viewport_observer()
+
+    def _schedule_shell_refresh(self) -> None:
+        """Coalesce shell/dock rebuilds during a paint stroke."""
+        timer = getattr(self, "_shell_refresh_timer", None)
+        if timer is None:
+            self._refresh_shell_state()
+            return
+        timer.start()
 
     def _schedule_viewport_observer(self) -> None:
         timer = getattr(self, "_viewport_observer_timer", None)
