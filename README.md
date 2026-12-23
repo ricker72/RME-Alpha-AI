@@ -42,6 +42,8 @@ RME Alpha AI combines a desktop map editor with AI-assisted planning. Describe a
 
 Recent updates integrated on `main` (verified in repository history):
 
+- **Paint parity and viewport performance:** brush strokes follow RME carpet/table alignment fallback and center-sensitive dispatch, respect brush XML `draggable`/`one_size` flags, and coalesce light/shell/minimap refresh work during drags to reduce viewport overhead.
+- **Tibia 15.40 client assets:** added fingerprint identification for the Tibia desktop 15.40 pack (`appearances-*.dat` + `catalog-content.json`), so the asset version detector recognizes it.
 - **Image-to-map reconstruction:** image references can be converted into terrain blueprints for the color-first generation pipeline.
 - **Procedural hunt generation:** hunt/cave layouts now use procedural multi-floor generation with connected routes, floor/ground variation, and validation/QA checks before materialization.
 - **Neon reference search hardening:** reference lookup is more resilient (keyword-based matching and retry on expired anonymous token) with planner bridge diagnostics.
