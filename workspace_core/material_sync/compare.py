@@ -87,12 +87,30 @@ def expand_includes(entry: Path, diagnostics: list[str]) -> tuple[Path, ...]:
 
 
 def referenced_item_ids(root: ET.Element) -> set[int]:
-    """Todos los item="N" del árbol (incluye <borderitem>, <wall>, etc.)."""
+    """Todos los IDs de ítem del árbol.
+
+    Soporta dos dialectos:
+    - RME clásico: atributo item="N" (ej. <borderitem item="1100"/>)
+    - Canary: <item id="N"/> o <item fromid="A" toid="B"/>
+    """
     ids: set[int] = set()
     for element in root.iter():
+        # Dialecto RME clásico: atributo item="N"
         raw = element.attrib.get("item", "")
         if isinstance(raw, str) and _ITEM_ATTR.match(raw.strip()):
             ids.add(int(raw.strip()))
+        # Dialecto Canary: <item id="N"/>
+        raw_id = element.attrib.get("id", "")
+        if isinstance(raw_id, str) and _ITEM_ATTR.match(raw_id.strip()):
+            ids.add(int(raw_id.strip()))
+        # Dialecto Canary: <item fromid="A" toid="B"/>
+        raw_from = element.attrib.get("fromid", "")
+        raw_to = element.attrib.get("toid", "")
+        if isinstance(raw_from, str) and isinstance(raw_to, str):
+            if _ITEM_ATTR.match(raw_from.strip()) and _ITEM_ATTR.match(raw_to.strip()):
+                a, b = int(raw_from.strip()), int(raw_to.strip())
+                if a <= b:
+                    ids.update(range(a, b + 1))
     return ids
 
 
