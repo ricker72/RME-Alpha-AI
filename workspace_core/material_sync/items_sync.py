@@ -317,7 +317,9 @@ def describe_construction(doc: ItemsDoc) -> str:
     )
 
 
-def build_names_prompt(unnamed: list[int], flags_of: dict[int, dict]) -> tuple[str, str]:
+def build_names_prompt(
+    unnamed: list[int], flags_of: dict[int, dict], tag: str | None = None
+) -> tuple[str, str]:
     """Prompt para que la IA proponga nombres a IDs sin nombre del pack."""
     shown = unnamed[:300]
     flag_names = ("unpass", "unmove", "unsight", "stackable", "container", "corpse",
@@ -333,8 +335,9 @@ def build_names_prompt(unnamed: list[int], flags_of: dict[int, dict]) -> tuple[s
         "del objeto Tibia para los IDs que reconozcas por familia de flags; "
         "si dudas de un ID, omítelo. Nada de comentarios ni texto extra."
     )
+    version_label = tag or "15.30"
     prompt = (
-        "IDs sin nombre del pack 15.30 (id [flags]):\n" + "\n".join(rows)
+        f"IDs sin nombre del pack {version_label} (id [flags]):\n" + "\n".join(rows)
         + "\n\nNombra los que reconozcas."
     )
     return system, prompt

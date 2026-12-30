@@ -313,6 +313,7 @@ def build_border_prompt(
     bare_grounds: list[tuple[str, str]],
     groups_sample: list[tuple[str, int]],
     max_grounds: int = 60,
+    tag: str | None = None,
 ) -> tuple[str, str]:
     """Prompt para proponer grupos clonando patrones existentes."""
     shown = bare_grounds[:max_grounds]
@@ -326,12 +327,13 @@ def build_border_prompt(
         f"{list(EDGE_VOCABULARY)} usando SOLO IDs de la lista. "
         "Si dudas, omite el suelo."
     )
+    version_label = tag or "15.30"
     prompt = (
         f"Grupos existentes (id, piezas):\n{inv}\n\n"
         f"Suelos sin borde (fichero / brush):\n"
         + "\n".join(f"- {f} / {b}" for f, b in shown)
-        + "\n\nPropón grupos nuevos. Los IDs de piezas deben salir de "
-        "appearances del pack 15.30 con nombres afines al suelo."
+        + f"\n\nPropón grupos nuevos. Los IDs de piezas deben salir de "
+        f"appearances del pack {version_label} con nombres afines al suelo."
     )
     return system, prompt
 

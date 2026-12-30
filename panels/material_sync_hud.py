@@ -844,7 +844,7 @@ class MaterialSyncHud(QDialog):
                 return {"kind": target, "empty": True}
             flags_of = {i: dict(getattr(by_id.get(i), "flags", None) or {})
                         for i in diff.unnamed}
-            system, prompt = build_names_prompt(diff.unnamed, flags_of)
+            system, prompt = build_names_prompt(diff.unnamed, flags_of, tag)
             proposals = parse_names_response(resolve(system, prompt))
             valid, rejected = validate_name_proposals(proposals, diff, provider.has)
             return {"kind": target, "valid": valid, "rejected": rejected,
@@ -890,7 +890,7 @@ class MaterialSyncHud(QDialog):
         if not bare:
             return {"kind": target, "empty": True}
         sample = [(g.id, len(g.items)) for doc in docs.values() for g in doc.groups][:120]
-        system, prompt = build_border_prompt(bare, sample)
+        system, prompt = build_border_prompt(bare, sample, tag=tag)
         proposals = parse_border_response(resolve(system, prompt))
         valid, rejected = validate_border_proposals(proposals, docs, has_id)
         return {"kind": target, "valid": valid, "rejected": rejected,
