@@ -7298,7 +7298,7 @@
 		</composite>
 	</brush>
 
-	<brush name="fire, ice, energy & earth shrines" type="doodad" server_lookid="146" draggable="true" on_blocking="true" thickness="100/100">
+	<brush name="fire, ice, energy &amp; earth shrines" type="doodad" server_lookid="146" draggable="true" on_blocking="true" thickness="100/100">
 		<alternate>
 			<composite chance="10">
 				<tile x="0" y="0"> <item id="146"/> </tile>

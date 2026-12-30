@@ -1150,7 +1150,7 @@
 		<border align="outer" id="211"/>
 	</brush>
 
-	<brush name="lava (rock soil & cave ground)" type="ground" lookid="21477" z-order="7700">
+	<brush name="lava (rock soil &amp; cave ground)" type="ground" lookid="21477" z-order="7700">
 		<item id="21477" chance="100"/>
 		<item id="729" chance="5"/>
 		<item id="730" chance="5"/>
